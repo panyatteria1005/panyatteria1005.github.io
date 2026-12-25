@@ -3245,7 +3245,7 @@ function inkStroke(a,b,e){
 }
 $('drawMode').addEventListener('change',()=>{canvas.style.cursor=$('drawMode').checked?'crosshair':'grab';inkPointer=null;drag=null;status($('drawMode').checked?'手書きモード':'画像編集モード')});
 $('undoInk').onclick=()=>{if(!inkHistory.length){status('戻せる線がありません');return}save();syncInk();inkCtx.putImageData(inkHistory.pop(),0,0);render()};
-$('clearInk').onclick=()=>{save();syncInk();saveInk();inkCtx.clearRect(0,0,ink.width,ink.height);render();status('手書きを消去しました')};
+$('clearInk').onclick=()=>{save();syncInk();saveInk();inkCtx.clearRect(0,0,ink.width,ink.height);if(window.__markInkDirty)window.__markInkDirty();render();status('手書きを消去しました')};
 function render(){try{syncInk();const z=Number($('zoom').value)||0.5,pad=outputPreviewMode!==0?0:editPad,ew=canvasW+pad*2,eh=canvasH+pad*2;if(canvas.width!==ew)canvas.width=ew;if(canvas.height!==eh)canvas.height=eh;canvas.style.width=ew*z+'px';canvas.style.height=eh*z+'px';ctx.clearRect(0,0,ew,eh);ctx.save();ctx.translate(pad,pad);let p=16;for(let y=0;y<canvasH;y+=p)for(let x=0;x<canvasW;x+=p){ctx.fillStyle=((x/p+y/p)%2===0)?'#fff':'#e8e8e8';ctx.fillRect(x,y,p,p)}if(!$('transparent').checked){ctx.fillStyle=$('bgcolor').value;ctx.fillRect(0,0,canvasW,canvasH)}drawBgMedia(ctx,canvasW,canvasH,false);
 for(const l of layers){ctx.save();ctx.globalAlpha=l.opacity;ctx.translate(l.x+l.w/2,l.y+l.h/2);ctx.rotate((l.angle||0)*Math.PI/180);ctx.drawImage(layerImage(l),-l.w/2,-l.h/2,l.w,l.h);ctx.restore()}ctx.globalAlpha=1;ctx.drawImage(ink,0,0);if(outputPreviewMode!==2){ctx.save();ctx.fillStyle='rgba(13,29,51,0.43)';ctx.fillRect(-editPad,-editPad,canvasW+editPad*2,editPad);ctx.fillRect(-editPad,canvasH,canvasW+editPad*2,editPad);ctx.fillRect(-editPad,0,editPad,canvasH);ctx.fillRect(canvasW,0,editPad,canvasH);ctx.restore();if(clockTemplateStage>0)drawClockGuide(ctx,canvasW,canvasH,clockTemplateStage===2);}const l=outputPreviewMode!==0?null:sel();if(l){ctx.strokeStyle='#1379d4';ctx.lineWidth=2/z;ctx.save();ctx.translate(l.x+l.w/2,l.y+l.h/2);ctx.rotate((l.angle||0)*Math.PI/180);ctx.strokeRect(-l.w/2,-l.h/2,l.w,l.h);ctx.fillStyle='#1379d4';ctx.fillRect(l.w/2-6/z,l.h/2-6/z,12/z,12/z);ctx.save();ctx.strokeStyle='#ffffff';ctx.lineWidth=6/z;ctx.beginPath();ctx.moveTo(0,-l.h/2);ctx.lineTo(0,-l.h/2-40/z);ctx.stroke();ctx.strokeStyle='#0960a5';ctx.lineWidth=3/z;ctx.stroke();ctx.shadowColor='#0a376b99';ctx.shadowBlur=9/z;ctx.shadowOffsetY=2/z;ctx.beginPath();ctx.arc(0,-l.h/2-48/z,18/z,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.shadowColor='transparent';ctx.lineWidth=4/z;ctx.strokeStyle='#147dc3';ctx.stroke();ctx.beginPath();ctx.arc(0,-l.h/2-48/z,9/z,-Math.PI*.85,Math.PI*.55);ctx.strokeStyle='#0d5e9f';ctx.lineWidth=3/z;ctx.stroke();ctx.beginPath();ctx.moveTo(9/z,-l.h/2-55/z);ctx.lineTo(12/z,-l.h/2-43/z);ctx.lineTo(2/z,-l.h/2-47/z);ctx.closePath();ctx.fillStyle='#0d5e9f';ctx.fill();ctx.save();ctx.rotate(-(l.angle||0)*Math.PI/180);ctx.font=`700 ${Math.max(9,Math.round(10/z))}px "Hiragino Maru Gothic ProN","Yu Gothic",sans-serif`;ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=3/z;ctx.strokeStyle='#ffffff';ctx.strokeText('推し時計',0,-l.h/2-26/z);ctx.fillStyle='#004e7c';ctx.fillText('推し時計',0,-l.h/2-26/z);ctx.restore();ctx.restore();ctx.restore()}ctx.restore();$('sizeLabel').textContent=canvasW+' × '+canvasH+' px';const st=document.querySelector('.stage');if(st){const rect=canvas.getBoundingClientRect();const dispW=rect.width||(ew*z);const dispH=rect.height||(eh*z);const padX=Math.max(120,Math.round(dispW*0.65));const padY=0;st.style.setProperty('--stage-pad-x',padX+'px');st.style.setProperty('--stage-pad-y',padY+'px')}}catch(err){status('描画エラー: '+(err&&err.message?err.message:String(err)))}}
 function controls(){const l=sel();for(const id of ['x','y','w','h']){$(id).disabled=!l;$(id).value=l?Math.round(l[id]):''}for(const id of ['tintEnabled','red','green','blue'])$(id).disabled=!l;$('invert').disabled=!l;$('brightness').disabled=!l;$('resetEffects').disabled=!l;$('invert').checked=l?l.invert:false;$('brightness').value=l?l.brightness:0;$('brightnessValue').textContent=$('brightness').value;$('tintEnabled').checked=l?l.tintEnabled:false;for(const k of ['red','green','blue']){$(k).value=l?l[k]:(k==='red'?255:80);$(k+'Value').textContent=$(k).value}$('angle').disabled=!l;$('angle').value=l?l.angle:0;$('rotreset').disabled=!l;$('opacity').disabled=!l;$('opacity').value=l?Math.round(l.opacity*100):100;$('opacityValue').textContent=$('opacity').value+'%';const sc=l?Math.round((l.w/l.img.naturalWidth)*100):100;$('scale').disabled=!l;$('scale').value=clamp(sc,10,300);$('scaleValue').textContent=sc+'%';if($('previewLayerScale')){$('previewLayerScale').disabled=!l;$('previewLayerScale').value=clamp(sc,10,300);}if($('previewLayerScaleValue')){$('previewLayerScaleValue').textContent=sc+'%';}
@@ -3510,7 +3510,7 @@ function list(){
     fs.value=sel()?.folder||'';
   }
 }
-function update(){list();controls();render()}
+function update(){list();controls();render();if(window.__syncExportButtonsState)window.__syncExportButtonsState()}
 let editingLayerId=null;
 function startInlineLayerRename(l){
   if(!l)return;
@@ -3736,17 +3736,7 @@ function bindDeleteModalEvents(){
     onPointerOrTouch(e);
   },{capture:true});
 
-  window.addEventListener('click',e=>{
-    const modalNow=$('deleteConfirmModal');
-    if(!modalNow||!modalNow.classList.contains('is-open'))return;
-    const target=e.target&&e.target.closest?e.target:null;
-    if(!target)return;
-    if(target.closest('#deleteConfirmOk')){
-      handleDeleteModalAction('ok',e);
-    }else if(target.closest('#deleteConfirmCancel')){
-      handleDeleteModalAction('cancel',e);
-    }
-  },{capture:true});
+
 }
 bindDeleteModalEvents();
 document.addEventListener('keydown',e=>{
@@ -4503,19 +4493,23 @@ try{
   };
 
 (function(){
+  let hasInkFlag = false;
+  function markInkDirty(){
+    try{
+      const inkEl = (typeof ink !== 'undefined') ? ink : null;
+      if(!inkEl || !inkEl.width || !inkEl.height){ hasInkFlag = false; return; }
+      const c = inkEl.getContext('2d');
+      const sw = Math.min(inkEl.width, 128), sh = Math.min(inkEl.height, 128);
+      const d = c.getImageData(0, 0, sw, sh).data;
+      hasInkFlag = false;
+      for(let i=3; i<d.length; i+=16){ if(d[i]>0){ hasInkFlag = true; break; } }
+    }catch(_){ hasInkFlag = true; }
+  }
   function hasAnyImageContent(){
     const hasLayers = (typeof layers !== 'undefined' && Array.isArray(layers) && layers.length > 0);
     const hasGif = (typeof gifFrames !== 'undefined' && Array.isArray(gifFrames) && gifFrames.length > 0);
     const hasVid = (typeof bgVideo !== 'undefined' && Boolean(bgVideo));
-    let hasInk = false;
-    try{
-      const inkEl = (typeof ink !== 'undefined') ? ink : null;
-      if(inkEl && inkEl.width && inkEl.height){
-        const d = inkEl.getContext('2d').getImageData(0,0,inkEl.width,inkEl.height).data;
-        for(let i=3;i<d.length;i+=64){ if(d[i]>0){ hasInk=true; break; } }
-      }
-    }catch(_){}
-    return hasLayers || hasGif || hasVid || hasInk;
+    return hasLayers || hasGif || hasVid || hasInkFlag;
   }
   function syncExportButtonsState(){
     const enabled = hasAnyImageContent();
@@ -4527,17 +4521,18 @@ try{
       }
     });
   }
+  window.__syncExportButtonsState = syncExportButtonsState;
+  window.__markInkDirty = markInkDirty;
   const origRender = typeof render === 'function' ? render : null;
   if(origRender){
     window.__origRenderForExportGuard = origRender;
   }
-  setInterval(syncExportButtonsState, 300);
   document.addEventListener('DOMContentLoaded', syncExportButtonsState);
   syncExportButtonsState();
 })();
 
 })();
-</script></script>
+</script>
 
 <div class="confirm-backdrop" id="deleteConfirmModal" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmMessage">
   <div class="confirm-dialog">
@@ -4607,12 +4602,7 @@ try{
     ? window.status
     : (__b.status || function(){});
   const editPad = (__b.editPad !== undefined) ? __b.editPad : 320;
-  const layers = Array.isArray(__b.layers) ? __b.layers : [];
-  let activeInteractionMode = __b.activeInteractionMode || null;
-  let drag = __b.drag || null;
-  let inkPointer = __b.inkPointer || null;
-  let inkLast = __b.inkLast || null;
-  let inkLastWidth = __b.inkLastWidth || null;
+  const getLayers = () => (window.__oshiBridge && Array.isArray(window.__oshiBridge.layers)) ? window.__oshiBridge.layers : [];
 
   if(!drawer)return;
 
@@ -4750,7 +4740,7 @@ try{
       e.stopPropagation();
       imageMoveLocked=!imageMoveLocked;
       if(imageMoveLocked){
-        drag=null;
+        if(window.__oshiBridge)window.__oshiBridge.drag=null;
         releaseInteraction('image');
       }
       syncGestureModeUI();
@@ -4777,7 +4767,7 @@ try{
 
 
     function isTouchOnLayer(touch){
-      if(!canvasEl||typeof layers==='undefined'||!Array.isArray(layers)||!layers.length)return false;
+      const layers=getLayers();if(!canvasEl||!layers.length)return false;
       const r=canvasEl.getBoundingClientRect();
       if(!r.width||!r.height)return false;
       const px=(touch.clientX-r.left)*canvasEl.width/r.width-editPad;
@@ -4840,14 +4830,11 @@ try{
         if(e.cancelable)e.preventDefault();
         e.stopPropagation();
         // 描画・ドラッグ・スクロールを確実に解除し、ピンチを最優先で開始
-        inkPointer=null;
-        inkLast=null;
-        inkLastWidth=null;
-        drag=null;
+        if(window.__oshiBridge){window.__oshiBridge.inkPointer=null;window.__oshiBridge.inkLast=null;window.__oshiBridge.inkLastWidth=null;window.__oshiBridge.drag=null;}
         releaseInteraction('draw');
         releaseInteraction('image');
         releaseInteraction('scroll');
-        activeInteractionMode='pinch';
+        if(window.__oshiBridge)window.__oshiBridge.activeInteractionMode='pinch';
         panActive=false;
         pinchStartDist=Math.max(10,dist(e.touches[0],e.touches[1]));
         pinchStartZoom=Number(zoomSelect.value)||0.5;
@@ -5129,12 +5116,19 @@ try{
     }
   }
   const mo = new MutationObserver(syncMobileFitButtons);
-  window.addEventListener('DOMContentLoaded', ()=>{
+  const bindMobileFitObserver = ()=>{
     syncMobileFitButtons();
     const switches = document.querySelector('.clock-switches');
-    if(switches) mo.observe(switches, {subtree:true, attributes:true, childList:true});
-  });
-  setInterval(syncMobileFitButtons, 300);
+    if(switches && !switches.dataset.fitObserved){
+      switches.dataset.fitObserved = '1';
+      mo.observe(switches, {attributes:true, attributeFilter:['disabled'], subtree:true});
+    }
+  };
+  if(document.readyState === 'loading'){
+    window.addEventListener('DOMContentLoaded', bindMobileFitObserver, {once:true});
+  }else{
+    bindMobileFitObserver();
+  }
   if(mq.addEventListener) mq.addEventListener('change', syncMobileFitButtons);
 })();
 </script>
