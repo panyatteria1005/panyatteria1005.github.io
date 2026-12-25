@@ -1251,6 +1251,11 @@ body.output-preview-mode #status{
   transform:translateY(-2px);
   filter:none;
 }
+.quick-btn[aria-disabled="true"]{
+  opacity:.42;
+  filter:grayscale(100%);
+  pointer-events:none;
+}
 .quick-btn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 .separator{border-top:2px dotted #bfe7f5;margin:14px 0}
@@ -4356,6 +4361,9 @@ try{
   };
   shareInstaBtn?.addEventListener('click', ()=>handleMediaShareApp('Instagram'));
   shareTikTokBtn?.addEventListener('click', ()=>handleMediaShareApp('TikTok'));
+  if(shareInstaGuideBtn){
+    shareInstaGuideBtn.textContent = '画像を保存して手順を確認';
+  }
 
   const shareImageBtn = document.getElementById('shareImageBtn');
   if(shareImageBtn){
@@ -4531,7 +4539,7 @@ try{
 })();
 
 })();
-</script></script>
+</script>
 
 <div class="confirm-backdrop" id="deleteConfirmModal" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmMessage">
   <div class="confirm-dialog">
@@ -4691,6 +4699,7 @@ try{
     if(topStickyEl){
       topStickyEl.classList.toggle('fold-stage-1',foldStage===1);
       topStickyEl.classList.toggle('fold-stage-2',foldStage===2);
+      topStickyEl.dataset.foldStage=String(foldStage);
       const headerInner=topStickyEl.querySelector('header .header-inner');
       const bannerRow=topStickyEl.querySelector('.booth-banner-row');
       const xIconLink=topStickyEl.querySelector('.x-icon-link');
