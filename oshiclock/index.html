@@ -1888,6 +1888,93 @@ body.output-preview-mode .banner-share-btn{
   }
 }
 
+
+#clockBgBtn{white-space:normal;text-align:left}
+#clockBgBtn .slot-label{min-width:4.6em;height:2.4em;line-height:1.15}
+#clockBgBtn .slot-track{height:2.4em}
+#clockBgBtn .slot-item{height:2.4em;line-height:1.15}
+
+
+@media(max-width:800px){
+  /* 左ドロワー：飛び出しすぎ防止 */
+  body.mobile-left-drawer-open aside.panel,
+  body.mobile-left-drawer-open.output-preview-mode aside.panel,
+  aside.panel{
+    left:0 !important;
+    width:min(82vw,320px) !important;
+    max-width:calc(100vw - 44px) !important;
+  }
+  aside.panel{
+    transform:translateX(-100%) !important;
+  }
+  body.mobile-left-drawer-open aside.panel{
+    transform:translateX(0) !important;
+  }
+
+  /* プレビューメニュー：半透明をやめて完全に透明にする（文字・ボタンは視認性のため背景なしor枠付き） */
+  .preview-panel .toolbar,
+  body.output-preview-mode .preview-panel .toolbar{
+    background:transparent !important;
+    backdrop-filter:none !important;
+    -webkit-backdrop-filter:none !important;
+    border:none !important;
+    box-shadow:none !important;
+    top:48px !important;
+    right:34px !important;
+    width:min(86vw,360px) !important;
+    max-width:calc(100vw - 72px) !important;
+  }
+  .preview-panel .toolbar .zoom-control{
+    background:transparent !important;
+    border:none !important;
+    box-shadow:none !important;
+    flex-wrap:wrap !important;
+    gap:6px !important;
+    padding:4px !important;
+  }
+
+  /* previewボタンの右に戻すボタンを配置 */
+  .preview-panel .toolbar .clock-controls{
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:wrap !important;
+    align-items:center !important;
+    gap:8px !important;
+  }
+  #outputPreviewBtn{order:1}
+  #undoBtn{
+    order:2;
+    width:54px !important;
+    height:54px !important;
+    min-height:54px !important;
+  }
+  #clockBgBtn{order:3}
+  .clock-switches{order:4;width:100%}
+
+  /* 回転ダイヤルが枠からはみ出さないようにする */
+  .layer-rotate-dial{
+    margin-left:0 !important;
+    padding-left:0 !important;
+    border-left:none !important;
+    flex-shrink:0;
+  }
+  .rotate-dial-btn{
+    width:38px !important;
+    height:38px !important;
+    min-height:38px !important;
+  }
+  .rotate-dial-btn svg{
+    width:30px !important;
+    height:30px !important;
+  }
+
+  /* 指でキャンバスを動かせるようにする */
+  .preview-panel .stage,
+  .preview-panel .stage canvas{
+    touch-action:none !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -2126,7 +2213,7 @@ body.output-preview-mode .banner-share-btn{
         <small id="sizeLabel">1000 × 700 px</small>
       </div>
       <div class="clock-controls">
-        <button id="clockBgBtn" type="button" class="secondary" aria-pressed="false" title="推し時計ガイド表示"><span class="clock-icon" aria-hidden="true">🕒</span><span class="slot-label"><span class="slot-track"><span class="slot-item">推し時計ガイド</span></span></span></button>
+        <button id="clockBgBtn" type="button" class="secondary" aria-pressed="false" title="推し時計ガイド表示"><span class="clock-icon" aria-hidden="true">🕒</span><span class="slot-label"><span class="slot-track"><span class="slot-item">推し時計<br>ガイド</span></span></span></button>
         <button id="outputPreviewBtn" type="button" class="secondary" aria-pressed="false" title="出力領域のみを表示"><span class="btn-stack"><span class="btn-label"><span class="slot-track"><span class="slot-item">通常</span></span></span><span class="btn-sub">preview</span></span></button>
         <button id="undoBtn" type="button" class="secondary" disabled aria-label="戻す (Ctrl+Z)"><span>↩ 戻す</span><span class="undo-sub">(Ctrl+Z)</span></button>
         <div class="clock-switches">
@@ -2528,7 +2615,7 @@ function syncClockBtn(instant=false){
   btn.setAttribute('aria-pressed',String(isPressed));
   btn.classList.toggle('is-active',isPressed);
   btn.style.outline=isPressed?'2px solid #0077b6':'';
-  const nextText=clockTemplateStage===0?'推し時計ガイド':(clockTemplateStage===1?'ガイド表示中':'時刻表示中');
+  const nextText=clockTemplateStage===0?'推し時計<br>ガイド':(clockTemplateStage===1?'ガイド<br>表示中':'時刻<br>表示中');
   if(!track)return;
   const currentItem=track.querySelector('.slot-item:not(.is-exit)')||track.querySelector('.slot-item');
   const currentText=currentItem?currentItem.textContent:'';
@@ -3507,7 +3594,7 @@ window.addEventListener('error',e=>{status('エラー: '+e.message)});
   }
 
   let dragState = null;
-  stage.style.touchAction = 'pan-x pan-y';
+  if(!window.matchMedia('(max-width:800px)').matches){stage.style.touchAction = 'pan-x pan-y';}
 
   stage.addEventListener('pointerdown', function(e){
     if(e.button !== 0 && e.pointerType === 'mouse') return;
@@ -4257,7 +4344,7 @@ try{
       }else if(e.touches.length===1&&pinchStartDist===0){
         const dm=document.getElementById('drawMode');
         const isDraw=dm&&dm.checked;
-        if(!isDraw&&(imageMoveLocked||!activeInteractionMode||activeInteractionMode==='scroll')&&(e.target===stage||imageMoveLocked||stage.scrollWidth>stage.clientWidth||stage.scrollHeight>stage.clientHeight)){
+        if(!isDraw&&(imageMoveLocked||e.target===stage)){
           panActive=true;
           panStartX=e.touches[0].clientX;
           panStartY=e.touches[0].clientY;
