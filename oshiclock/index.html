@@ -1724,9 +1724,9 @@ body.output-preview-mode .banner-share-btn{
     -webkit-backdrop-filter:blur(8px) !important;
     border:2px solid #7ec9e6 !important;
     box-shadow:0 -6px 26px rgba(0,48,84,.26) !important;
-    transform:translateY(calc(100% + 90px)) !important;
-    visibility:hidden !important;
-    pointer-events:none !important;
+    transform:translateY(0) !important;
+    visibility:visible !important;
+    pointer-events:auto !important;
     transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s;
   }
   body.mobile-bottom-drawer-open .quick-actions{
@@ -1754,7 +1754,7 @@ body.output-preview-mode .banner-share-btn{
     transition:right .24s cubic-bezier(.22,1,.36,1),background .18s ease;
   }
   .mobile-right-tab::before{content:"◂";writing-mode:horizontal-tb;font-size:11px;line-height:1}
-  body.mobile-right-drawer-open .mobile-right-tab{right:min(76vw,310px);margin-right:34px;background:linear-gradient(180deg,#00598c,#003f66)}
+  body.mobile-right-drawer-open .mobile-right-tab{right:min(64vw,268px);margin-right:28px;background:linear-gradient(180deg,#00598c,#003f66)}
   body.mobile-right-drawer-open .mobile-right-tab::before{content:"▸"}
 
   .mobile-index-tab{
@@ -1774,7 +1774,7 @@ body.output-preview-mode .banner-share-btn{
 
   /* クイックメニュータブ：もとから右下に固定 */
   .mobile-bottom-tab{
-    position:fixed;z-index:1215;right:12px;left:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:none;
+    position:fixed;z-index:1320;right:12px;left:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:none;
     display:inline-flex;align-items:center;justify-content:center;gap:6px;
     padding:8px 16px;
     border:2px solid #fff;border-radius:999px;
@@ -1915,7 +1915,7 @@ body.output-preview-mode .banner-share-btn{
     transform:translateX(0) !important;
   }
 
-  /* プレビューメニュー：背景は90%透明（alpha 0.1）、各ボタンは不透明を維持 */
+  /* プレビューメニュー：飛び出し量を抑え、背景90%透明・ボタン不透明 */
   .preview-panel .toolbar,
   body.output-preview-mode .preview-panel .toolbar{
     background:rgba(255,255,255,0.10) !important;
@@ -1924,9 +1924,13 @@ body.output-preview-mode .banner-share-btn{
     border:1.5px solid rgba(126,201,230,0.45) !important;
     box-shadow:-6px 8px 24px rgba(0,48,84,0.14) !important;
     top:48px !important;
-    right:34px !important;
-    width:min(76vw,310px) !important;
-    max-width:calc(100vw - 88px) !important;
+    right:28px !important;
+    width:min(64vw,268px) !important;
+    max-width:calc(100vw - 68px) !important;
+    transform:translateX(calc(100% + 44px)) !important;
+  }
+  body.mobile-right-drawer-open .preview-panel .toolbar{
+    transform:translateX(0) !important;
   }
   .preview-panel .toolbar button,
   .preview-panel .toolbar select,
@@ -1951,7 +1955,7 @@ body.output-preview-mode .banner-share-btn{
     box-shadow:none !important;
   }
 
-  /* previewボタンの右に戻すボタンを配置 */
+  /* ボタン配置：推し時計ガイドをpreviewの左、戻すをpreviewの右 */
   .preview-panel .toolbar .clock-controls{
     display:flex !important;
     flex-direction:row !important;
@@ -1959,22 +1963,34 @@ body.output-preview-mode .banner-share-btn{
     align-items:center !important;
     gap:8px !important;
   }
-  #outputPreviewBtn{order:1}
+  #clockBgBtn{order:1}
+  #outputPreviewBtn{order:2}
   #undoBtn{
-    order:2;
+    order:3;
     width:54px !important;
     height:54px !important;
     min-height:54px !important;
   }
-  #clockBgBtn{order:3}
   .clock-switches{order:4;width:100%}
 
-  /* 回転ダイヤルが枠からはみ出さないようにする */
+  /* ズーム＆レイヤー拡縮シェーダーの右に回転ダイヤルを配置 */
+  .preview-panel .toolbar .zoom-control{
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:8px !important;
+  }
+  .zoom-sliders-col{
+    flex:1 1 auto !important;
+    min-width:0 !important;
+  }
   .layer-rotate-dial{
-    margin-left:0 !important;
-    padding-left:0 !important;
-    border-left:none !important;
-    flex-shrink:0;
+    order:2 !important;
+    margin-left:auto !important;
+    padding-left:8px !important;
+    border-left:1.5px solid #cdeaf7 !important;
+    flex-shrink:0 !important;
   }
   .rotate-dial-btn{
     width:38px !important;
@@ -1986,9 +2002,10 @@ body.output-preview-mode .banner-share-btn{
     height:30px !important;
   }
 
-  /* 指でキャンバスを動かせるようにする（余白はパン、キャンバスは描画/画像操作＋2本指ピンチ） */
+  /* 指で作業領域（.stage）をスクロールできるようにする（最優先） */
   .preview-panel .stage{
     touch-action:pan-x pan-y !important;
+    -webkit-overflow-scrolling:touch !important;
   }
   .preview-panel .stage canvas{
     touch-action:none !important;
@@ -3625,7 +3642,7 @@ window.addEventListener('error',e=>{status('エラー: '+e.message)});
     if(onCanvas && !isClickOnEmptyCanvas(e)) return;
 
     if(activeInteractionMode && activeInteractionMode !== 'scroll') return;
-    if(e.pointerType === 'touch' && window.matchMedia('(max-width:800px)').matches) return;
+
     if(!claimInteraction('scroll')) return;
     if(onCanvas){
       e.stopImmediatePropagation();
