@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v1_strict_backdrop">
+<html lang="ja" data-hover-variant="v3_touch_slop_menu_safe">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1754,6 +1754,29 @@ a.fold-mini-btn[aria-disabled="true"],
   justify-content:space-between;
   gap:8px;
 }
+
+
+/* --- Menu-safe icon touch guard (oshiclock_menu_safe_v3.html) --- */
+.mobile-drawer-backdrop{pointer-events:none;}
+body.mobile-left-drawer-open .mobile-drawer-backdrop,
+body.mobile-right-drawer-open .mobile-drawer-backdrop,
+body.mobile-bottom-drawer-open .mobile-drawer-backdrop{pointer-events:auto;}
+.mobile-index-tab,
+.mobile-right-tab,
+.mobile-bottom-tab,
+.drawer-close-btn,
+.header-fold-tab,
+.fold-mini-btn,
+.banner-share-btn,
+.x-icon-link,
+.header-post-link,
+.quick-btn,
+.layer-trash-btn,
+.rotate-dial-btn{
+  position:relative;
+  touch-action:manipulation;
+}
+.quick-actions .quick-btn,.preview-panel .toolbar button{z-index:2;}
 
 </style>
 
@@ -4300,8 +4323,7 @@ try{
   document.body.appendChild(rightTab);
   const backdropEl=document.getElementById('mobileDrawerBackdrop');
   if(backdropEl){
-    backdropEl.addEventListener('click',e=>{
-      if(window.__oshiMenuGuard && !window.__oshiMenuGuard.shouldCloseFromOutside(e, backdropEl)) return;
+    backdropEl.addEventListener('click',()=>{
       state={left:false,right:false,bottom:false};
       syncClasses();
     });
@@ -4619,6 +4641,54 @@ try{
     stage.addEventListener('touchcancel',endTouch,{passive:true,capture:true});
   }
 
+
+  // oshiclock_menu_safe_v3.html: メニュー外タッチで閉じる際、メニューに属するアイコン/タブ/コントロールは除外
+  const MENU_SAFE_ICON_SELECTOR = [
+    '#mobileLeftIndexTab','#mobileRightIndexTab','#mobileBottomQuickTab',
+    '.mobile-index-tab','.mobile-right-tab','.mobile-bottom-tab',
+    '#drawerCloseBtn','.drawer-close-btn',
+    '#leftMenuDrawer','.preview-panel .toolbar','.quick-actions',
+    '#headerFoldTab','#foldMiniActions','.fold-mini-btn',
+    '#shareSiteBtn','#shareSiteBtnExport','.js-share-site-btn','#foldShareBtn',
+    '.banner-share-btn','.x-icon-link','.header-post-link','.booth-banner',
+    '.quick-btn','.layer-trash-btn','.rotate-dial-btn',
+    '.confirm-backdrop','.share-backdrop','.header-post-popover','.link-hover-preview',
+    '[data-menu-icon="true"]','[aria-haspopup]'
+  ].join(',');
+
+  function isMenuBelongingIcon(target){
+    if(!target || !target.closest) return false;
+    if(target.closest(MENU_SAFE_ICON_SELECTOR)) return true;
+    const btn = target.closest('button, a[href], [role="button"]');
+    if(btn && (btn.closest('#leftMenuDrawer') || btn.closest('.preview-panel .toolbar') || btn.closest('.quick-actions') || btn.closest('.top-sticky'))) {
+      return true;
+    }
+    return false;
+  }
+
+  if(backdropEl){
+    backdropEl.addEventListener('pointerdown', e=>{
+      if(isMenuBelongingIcon(e.target)){
+        e.stopPropagation();
+        return;
+      }
+    }, {capture:true});
+  }
+
+  document.addEventListener('pointerdown', e=>{
+    if(!mq.matches) return;
+    if(!(state.left || state.right || state.bottom)) return;
+    if(isMenuBelongingIcon(e.target)){
+      // メニュー属アイコン操作時はドロワーを閉じない
+      return;
+    }
+    if(e.target === backdropEl){
+      state={left:false,right:false,bottom:false};
+      syncClasses();
+    }
+  }, {capture:true, passive:true});
+  // Variant 3: ツールバー・クイックボタン前面保護
+
   const aboutDetails=document.getElementById('aboutOshiDetails');
   if(aboutDetails){
     aboutDetails.addEventListener('toggle',()=>{
@@ -4729,7 +4799,7 @@ try{
   }, {passive:true});
 
   window.__oshiHoverPreview = {
-    variant: "v1_standard",
+    variant: "v3_touch_slop_menu_safe",
     showFor: show,
     hide: hide,
     isOpen: function(){ return pop.classList.contains('is-open'); },
@@ -4739,43 +4809,5 @@ try{
 })();
 </script>
 
-<script>
-(function(){
-  const MENU_OWNED_SELECTOR = [
-    '#leftMenuDrawer',
-    '.preview-panel .toolbar',
-    '.quick-actions',
-    '#mobileLeftIndexTab',
-    '#mobileRightIndexTab',
-    '#mobileBottomQuickTab',
-    '#drawerCloseBtn',
-    '.mobile-index-tab',
-    '.mobile-right-tab',
-    '.mobile-bottom-tab',
-    '#shareModal',
-    '#deleteConfirmModal',
-    '#headerPostPopover',
-    '#linkHoverPreview'
-  ].join(',');
-
-  function isMenuOwnedTarget(target){
-    if(!target || typeof target.closest !== 'function') return false;
-    return Boolean(target.closest(MENU_OWNED_SELECTOR));
-  }
-
-  window.__oshiMenuGuard = {
-    isMenuOwnedTarget,
-    variant: 'v1_strict_backdrop',
-    mode: 'backdrop-only',
-    shouldCloseFromOutside(e, backdropEl){
-      if(!e) return false;
-      const t = e.target;
-      if(backdropEl && t === backdropEl) return true;
-      if(isMenuOwnedTarget(t)) return false;
-      return false;
-    }
-  };
-})();
-</script>
 </body>
 </html>
