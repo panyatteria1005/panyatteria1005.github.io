@@ -3623,7 +3623,7 @@ $('export').onclick=()=>{try{const out=document.createElement('canvas');out.widt
 async function loadVideoBg(file){try{status('動画読込中...');if(gifTimer){clearTimeout(gifTimer);gifTimer=null;}gifFrames=[];gifDelays=[];gifIndex=0;gifName='';stopBgVideo();const url=URL.createObjectURL(file);const vid=document.createElement('video');vid.src=url;vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload='auto';await new Promise((res,rej)=>{vid.onloadedmetadata=res;vid.onerror=()=>rej(new Error('動画のデコードに失敗しました'));});bgVideo=vid;bgVideoUrl=url;bgVideoName=file.name;$('gifInfo').textContent='動画: '+bgVideoName+' ('+(vid.videoWidth||0)+'×'+(vid.videoHeight||0)+')';const onFrame=()=>{if(!bgVideo)return;render();bgVideoRaf=requestAnimationFrame(onFrame);};await vid.play().catch(()=>{});bgVideoRaf=requestAnimationFrame(onFrame);render();status('動画を背景に読み込みました');}catch(err){stopBgVideo();status('動画読込失敗: '+(err&&err.message?err.message:String(err)));}}async function loadGif(file){if(typeof ImageDecoder==='undefined'){status('非対応ブラウザです');return}try{status('GIF読込中...');stopBgVideo();const decoder=new ImageDecoder({data:await file.arrayBuffer(),type:'image/gif'});await decoder.tracks.ready;const count=Math.min(decoder.tracks.selectedTrack.frameCount||1,100),frames=[],delays=[];for(let i=0;i<count;i++){const res=await decoder.decode({frameIndex:i,completeFramesOnly:true}),fr=res.image,cv=document.createElement('canvas');cv.width=fr.displayWidth;cv.height=fr.displayHeight;cv.getContext('2d').drawImage(fr,0,0);frames.push(cv);delays.push(Math.max(20,Math.round((fr.duration||100000)/1000)));fr.close()}decoder.close();gifFrames=frames;gifDelays=delays;gifIndex=0;gifName=file.name;$('gifInfo').textContent=gifName+' ('+count+'フレーム)';if(gifTimer)clearTimeout(gifTimer);function tick(){if(!gifFrames.length)return;gifIndex=(gifIndex+1)%gifFrames.length;render();gifTimer=setTimeout(tick,gifDelays[gifIndex]||100)}gifTimer=setTimeout(tick,gifDelays[0]||100);render();status('GIFを読み込みました')}catch(err){status('GIF読込失敗: '+(err.message||String(err)))}}
 $('gifFile').addEventListener('change',e=>{const f=e.target.files[0];if(f){const isVid=(f.type&&f.type.startsWith('video/'))||/\.(mp4|webm|mov|m4v)$/i.test(f.name);if(isVid)loadVideoBg(f);else loadGif(f);}e.target.value=''});
 $('removeGif').onclick=()=>{if(gifTimer)clearTimeout(gifTimer);gifTimer=null;gifFrames=[];gifDelays=[];gifIndex=0;gifName='';stopBgVideo();bgVideoName='';$('gifInfo').textContent='GIF・動画未選択';render()};
-function encodeGif(canvases,delays){const w=canvases[0].width,h=canvases[0].height,bytes=[],push=(...v)=>bytes.push(...v),word=n=>push(n&255,(n>>8)&255),str=t=>{for(let i=0;i<t.length;i++)push(t.charCodeAt(i))};str('GIF89a');word(w);word(h);push(0xf7,0,0);for(let i=0;i<256;i++)push(((i>>5)&7)*255/7|0,((i>>2)&7)*255/7|0,(i&3)*255/3|0);push(0x21,0xff,11);str('NETSCAPE2.0');push(3,1,0,0,0);for(let f=0;f<canvases.length;f++){const data=canvases[f].getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,indices=new Uint8Array(w*h);let hasAlpha=false;for(let p=0;p<indices.length;p++){const i=p*4;if(data[i+3]<128){indices[p]=0;hasAlpha=true}else{let k=((data[i]>>5)<<5)|((data[i+1]>>5)<<2)|(data[i+2]>>6);indices[p]=k===0?1:k}}push(0x21,0xf9,4,hasAlpha?9:8);word(Math.max(2,Math.round((delays[f]||100)/10)));push(0,0,0x2c);word(0);word(0);word(w);word(h);push(0,8);let dict=new Map(),next=258,size=9,acc=0,bits=0,packed=[];const emit=code=>{acc|=code<<bits;bits+=size;while(bits>=8){packed.push(acc&255);acc>>>=8;bits-=8}},reset=()=>{dict=new Map();next=258;size=9};emit(256);let prefix=indices[0];for(let i=1;i<indices.length;i++){const k=indices[i],key=prefix*256+k;if(dict.has(key))prefix=dict.get(key);else{emit(prefix);if(next<4096){dict.set(key,next++);if(next>(1<<size)&&size<12)size++}else{emit(256);reset()}prefix=k}}emit(prefix);emit(257);if(bits)packed.push(acc&255);for(let i=0;i<packed.length;i+=255){const chunk=packed.slice(i,i+255);push(chunk.length,...chunk)}push(0)}push(0x3b);return new Blob([new Uint8Array(bytes)],{type:'image/gif'})}
+function encodeGif(canvases,delays){if(!canvases||!canvases.length)throw new Error('GIFフレームがありません');const w=canvases[0].width,h=canvases[0].height,bytes=[],push=(...v)=>bytes.push(...v),word=n=>push(n&255,(n>>8)&255),str=t=>{for(let i=0;i<t.length;i++)push(t.charCodeAt(i))};str('GIF89a');word(w);word(h);push(0xf7,0,0);for(let i=0;i<256;i++)push(((i>>5)&7)*255/7|0,((i>>2)&7)*255/7|0,(i&3)*255/3|0);push(0x21,0xff,11);str('NETSCAPE2.0');push(3,1,0,0,0);for(let f=0;f<canvases.length;f++){const data=canvases[f].getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,indices=new Uint8Array(w*h);let hasAlpha=false;for(let p=0;p<indices.length;p++){const i=p*4;if(data[i+3]<128){indices[p]=0;hasAlpha=true}else{let k=((data[i]>>5)<<5)|((data[i+1]>>5)<<2)|(data[i+2]>>6);indices[p]=k===0?1:k}}push(0x21,0xf9,4,hasAlpha?9:8);word(Math.max(2,Math.round((delays[f]||100)/10)));push(0,0,0x2c);word(0);word(0);word(w);word(h);push(0,8);let dict=new Map(),next=258,size=9,acc=0,bits=0,packed=[];const emit=code=>{acc|=code<<bits;bits+=size;while(bits>=8){packed.push(acc&255);acc>>>=8;bits-=8}},reset=()=>{dict=new Map();next=258;size=9};emit(256);let prefix=indices[0];for(let i=1;i<indices.length;i++){const k=indices[i],key=prefix*256+k;if(dict.has(key))prefix=dict.get(key);else{emit(prefix);if(next<4096){dict.set(key,next++);if(next>(1<<size)&&size<12)size++}else{emit(256);reset()}prefix=k}}emit(prefix);emit(257);if(bits)packed.push(acc&255);for(let i=0;i<packed.length;i+=255){const chunk=packed.slice(i,i+255);push(chunk.length,...chunk)}push(0)}push(0x3b);return new Blob([new Uint8Array(bytes)],{type:'image/gif'})}
 $('exportGif').onclick=()=>{
   if(bgVideo){status('動画背景はGIF保存に未対応です（PNG保存をご利用ください）');return}
   const hasGifBg=gifFrames.length>0;
@@ -4282,8 +4282,27 @@ try{
   });
 })();
 
+
+  window.__oshiBridge = {
+    get layers(){ return layers; },
+    get editPad(){ return editPad; },
+    get drag(){ return drag; },
+    set drag(v){ drag = v; },
+    get inkPointer(){ return inkPointer; },
+    set inkPointer(v){ inkPointer = v; },
+    get inkLast(){ return inkLast; },
+    set inkLast(v){ inkLast = v; },
+    get inkLastWidth(){ return inkLastWidth; },
+    set inkLastWidth(v){ inkLastWidth = v; },
+    get activeInteractionMode(){ return activeInteractionMode; },
+    set activeInteractionMode(v){ activeInteractionMode = v; },
+    releaseInteraction,
+    render,
+    syncStickyOffset,
+    status
+  };
 })();
-</script>
+</script></script>
 
 <div class="confirm-backdrop" id="deleteConfirmModal" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmMessage">
   <div class="confirm-dialog">
@@ -4338,6 +4357,28 @@ try{
   const closeBtn=document.getElementById('drawerCloseBtn');
   const stage=document.querySelector('.stage');
   const zoomSelect=document.getElementById('zoom');
+
+  const __b = window.__oshiBridge || {};
+  const releaseInteraction = typeof window.releaseInteraction === 'function'
+    ? window.releaseInteraction
+    : (__b.releaseInteraction || function(){});
+  const syncStickyOffset = typeof window.syncStickyOffset === 'function'
+    ? window.syncStickyOffset
+    : (__b.syncStickyOffset || function(){});
+  const render = typeof window.render === 'function'
+    ? window.render
+    : (__b.render || function(){});
+  const status = typeof window.status === 'function'
+    ? window.status
+    : (__b.status || function(){});
+  const editPad = (__b.editPad !== undefined) ? __b.editPad : 320;
+  const layers = Array.isArray(__b.layers) ? __b.layers : [];
+  let activeInteractionMode = __b.activeInteractionMode || null;
+  let drag = __b.drag || null;
+  let inkPointer = __b.inkPointer || null;
+  let inkLast = __b.inkLast || null;
+  let inkLastWidth = __b.inkLastWidth || null;
+
   if(!drawer)return;
 
   const leftTab=document.createElement('button');
@@ -4468,7 +4509,7 @@ try{
       gestureModeBtn.classList.toggle('is-active',imageMoveLocked);
     }
     if(stageGestureText){
-      stageGestureText.textContent=''
+      stageGestureText.textContent=imageMoveLocked
         ?'操作：画像移動ロック中（1本指＝スクロール／2本指＝ピンチ拡縮）'
         :'操作：1本指＝画像移動（余白はスクロール）／2本指＝ピンチ拡縮（画像選択中でも動作）';
     }
@@ -4490,8 +4531,8 @@ try{
   // 2本指ピンチは画像選択の有無にかかわらず常に動作（スマホ版のみ）
   if(stage&&zoomSelect){
     const canvasEl=document.getElementById('canvas');
-    const zoomSteps=[...zoomSelect.options].map(o=>Number(o.value)).sort((a,b)=>a-b);
-    const minZoom=zoomSteps[0],maxZoom=zoomSteps[zoomSteps.length-1];
+    const pinchZoomSteps=[...zoomSelect.options].map(o=>Number(o.value)).sort((a,b)=>a-b);
+    const minZoom=pinchZoomSteps[0],maxZoom=pinchZoomSteps[pinchZoomSteps.length-1];
     let pinchStartDist=0;
     let pinchStartZoom=Number(zoomSelect.value)||0.5;
     let pinchAnchorRatioX=0.5,pinchAnchorRatioY=0.5;
@@ -4530,7 +4571,7 @@ try{
     function nearestZoom(val){
       const clamped=Math.max(minZoom,Math.min(maxZoom,val));
       let best=zoomSteps[0],bestDiff=Math.abs(clamped-best);
-      for(const z of zoomSteps){
+      for(const z of pinchZoomSteps){
         const d=Math.abs(clamped-z);
         if(d<bestDiff){best=z;bestDiff=d;}
       }
