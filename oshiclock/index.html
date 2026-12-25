@@ -1754,7 +1754,7 @@ body.output-preview-mode .banner-share-btn{
     transition:right .24s cubic-bezier(.22,1,.36,1),background .18s ease;
   }
   .mobile-right-tab::before{content:"◂";writing-mode:horizontal-tb;font-size:11px;line-height:1}
-  body.mobile-right-drawer-open .mobile-right-tab{right:min(calc(var(--mobile-right-drawer-w) + 34px),calc(100vw - 42px));background:linear-gradient(180deg,#00598c,#003f66)}
+  body.mobile-right-drawer-open .mobile-right-tab{right:min(76vw,310px);margin-right:34px;background:linear-gradient(180deg,#00598c,#003f66)}
   body.mobile-right-drawer-open .mobile-right-tab::before{content:"▸"}
 
   .mobile-index-tab{
@@ -1830,7 +1830,11 @@ body.output-preview-mode .banner-share-btn{
 }
 .top-sticky.fold-stage-1 .booth-banner-wrap{display:none !important}
 .top-sticky.fold-stage-2 .booth-banner-wrap,
-.top-sticky.fold-stage-2 header{display:none !important}
+.top-sticky.fold-stage-2 .header-post-group,
+.top-sticky.fold-stage-2 header p{display:none !important}
+.top-sticky.fold-stage-2 header{padding:6px 14px !important}
+.top-sticky.fold-stage-2 header h1{font-size:clamp(18px,5vw,24px) !important}
+.top-sticky.fold-stage-2 header .byline{font-size:clamp(11px,3.2vw,14px) !important;padding:2px 9px !important}
 
 .stage-gesture-hint{display:none !important;}
 .stage-lock-btn{
@@ -1911,26 +1915,40 @@ body.output-preview-mode .banner-share-btn{
     transform:translateX(0) !important;
   }
 
-  /* プレビューメニュー：半透明をやめて完全に透明にする（文字・ボタンは視認性のため背景なしor枠付き） */
+  /* プレビューメニュー：背景は90%透明（alpha 0.1）、各ボタンは不透明を維持 */
   .preview-panel .toolbar,
   body.output-preview-mode .preview-panel .toolbar{
-    background:transparent !important;
-    backdrop-filter:none !important;
-    -webkit-backdrop-filter:none !important;
-    border:none !important;
-    box-shadow:none !important;
+    background:rgba(255,255,255,0.10) !important;
+    backdrop-filter:blur(4px) !important;
+    -webkit-backdrop-filter:blur(4px) !important;
+    border:1.5px solid rgba(126,201,230,0.45) !important;
+    box-shadow:-6px 8px 24px rgba(0,48,84,0.14) !important;
     top:48px !important;
     right:34px !important;
-    width:min(86vw,360px) !important;
-    max-width:calc(100vw - 72px) !important;
+    width:min(76vw,310px) !important;
+    max-width:calc(100vw - 88px) !important;
   }
+  .preview-panel .toolbar button,
+  .preview-panel .toolbar select,
+  .preview-panel .toolbar .preview-title-stack,
+  .preview-panel .toolbar .layer-rotate-dial,
+  .preview-panel .toolbar .layer-scale-shader{
+    opacity:1 !important;
+  }
+  .preview-panel .toolbar button:not(.is-active),
   .preview-panel .toolbar .zoom-control{
+    background:rgba(255,255,255,0.96) !important;
+    border:1.5px solid rgba(126,201,230,0.85) !important;
+    box-shadow:0 2px 8px rgba(0,48,84,0.12) !important;
+    flex-wrap:wrap !important;
+    gap:6px !important;
+    padding:6px !important;
+  }
+  .preview-panel .toolbar .zoom-control .zoom-control-row,
+  .preview-panel .toolbar .zoom-control .layer-scale-shader{
     background:transparent !important;
     border:none !important;
     box-shadow:none !important;
-    flex-wrap:wrap !important;
-    gap:6px !important;
-    padding:4px !important;
   }
 
   /* previewボタンの右に戻すボタンを配置 */
@@ -1968,8 +1986,10 @@ body.output-preview-mode .banner-share-btn{
     height:30px !important;
   }
 
-  /* 指でキャンバスを動かせるようにする */
-  .preview-panel .stage,
+  /* 指でキャンバスを動かせるようにする（余白はパン、キャンバスは描画/画像操作＋2本指ピンチ） */
+  .preview-panel .stage{
+    touch-action:pan-x pan-y !important;
+  }
   .preview-panel .stage canvas{
     touch-action:none !important;
   }
@@ -4284,6 +4304,24 @@ try{
     let panActive=false;
     let panStartX=0,panStartY=0,panStartScrollL=0,panStartScrollT=0;
 
+
+    function isTouchOnLayer(touch){
+      if(!canvasEl||typeof layers==='undefined'||!Array.isArray(layers)||!layers.length)return false;
+      const r=canvasEl.getBoundingClientRect();
+      if(!r.width||!r.height)return false;
+      const px=(touch.clientX-r.left)*canvasEl.width/r.width-editPad;
+      const py=(touch.clientY-r.top)*canvasEl.height/r.height-editPad;
+      for(let i=layers.length-1;i>=0;i--){
+        const l=layers[i];
+        const a=-((l.angle||0)*Math.PI)/180;
+        const cx=l.x+l.w/2, cy=l.y+l.h/2;
+        const rx=(px-cx)*Math.cos(a)-(py-cy)*Math.sin(a);
+        const ry=(px-cx)*Math.sin(a)+(py-cy)*Math.cos(a);
+        if(Math.abs(rx)<=l.w/2&&Math.abs(ry)<=l.h/2)return true;
+      }
+      return false;
+    }
+
     function dist(t0,t1){
       return Math.hypot(t1.clientX-t0.clientX,t1.clientY-t0.clientY);
     }
@@ -4344,7 +4382,10 @@ try{
       }else if(e.touches.length===1&&pinchStartDist===0){
         const dm=document.getElementById('drawMode');
         const isDraw=dm&&dm.checked;
-        if(!isDraw&&(imageMoveLocked||e.target===stage)){
+        const onLayer=isTouchOnLayer(e.touches[0]);
+        if(!isDraw&&(imageMoveLocked||e.target===stage||!onLayer)){
+          drag=null;
+          releaseInteraction('image');
           panActive=true;
           panStartX=e.touches[0].clientX;
           panStartY=e.touches[0].clientY;
@@ -4371,7 +4412,8 @@ try{
       }else if(e.touches.length===1&&panActive){
         const dx=e.touches[0].clientX-panStartX;
         const dy=e.touches[0].clientY-panStartY;
-        if(Math.hypot(dx,dy)>4){
+        if(Math.hypot(dx,dy)>3){
+          if(e.cancelable)e.preventDefault();
           const maxL=Math.max(0,stage.scrollWidth-stage.clientWidth);
           const maxT=Math.max(0,stage.scrollHeight-stage.clientHeight);
           stage.scrollLeft=Math.max(0,Math.min(maxL,panStartScrollL-dx));
