@@ -1514,26 +1514,33 @@ body.output-preview-mode .banner-share-btn{
 }
 
 
+/* --- Mobile Drawer & Quick Menu Upgrades (<=800px only) --- */
 .mobile-drawer-backdrop{
   display:none;
   position:fixed;
   inset:0;
   z-index:1190;
-  background:rgba(5,28,46,.42);
+  background:rgba(5,28,46,.32);
   opacity:0;
   pointer-events:none;
   transition:opacity .22s ease;
 }
-body.mobile-left-drawer-open .mobile-drawer-backdrop{
-  display:block;
-  opacity:1;
-  pointer-events:auto;
-}
 .mobile-index-tab{display:none}
+.mobile-right-tab{display:none}
+.mobile-bottom-tab{display:none}
 .drawer-close-btn{display:none}
+
 @media(max-width:800px){
-  :root{--mobile-drawer-w:min(82vw,336px)}
-  main{display:block;padding:10px 10px 88px 36px}
+  :root{--mobile-drawer-w:min(84vw,344px);--mobile-right-drawer-w:min(92vw,420px)}
+  body.mobile-left-drawer-open .mobile-drawer-backdrop,
+  body.mobile-right-drawer-open .mobile-drawer-backdrop{
+    display:block;
+    opacity:1;
+    pointer-events:none;
+  }
+  main{display:block;padding:10px 36px 56px 36px}
+
+  /* 左ドロワー：明るく視認性高く、内部タップでは閉じない */
   aside.panel{
     position:fixed;
     top:0;left:0;bottom:0;
@@ -1542,26 +1549,86 @@ body.mobile-left-drawer-open .mobile-drawer-backdrop{
     height:100dvh;
     overflow-y:auto;
     border-radius:0 18px 18px 0;
+    background:rgba(255,255,255,.99) !important;
+    border-color:#8ed4ee !important;
+    color:#0c3554 !important;
     transform:translateX(-100%);
     visibility:hidden;
     pointer-events:none;
     transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s;
     box-shadow:10px 0 32px rgba(0,38,72,.28);
   }
+  aside.panel .setting-group{background:#f4fcff !important;border-color:#bfe8f7 !important}
+  aside.panel .setting-group>summary{background:linear-gradient(90deg,#e0f6ff,#eefaff) !important;color:#073b5c !important}
+  aside.panel .setting-group[open]>summary{background:linear-gradient(90deg,#005282,#0079b8) !important;color:#ffffff !important}
+  aside.panel .setting-content{background:#ffffff !important;color:#0c3554 !important}
   body.mobile-left-drawer-open aside.panel{
     transform:translateX(0);
     visibility:visible;
     pointer-events:auto;
     transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s;
   }
-  .drawer-close-btn{
-    display:inline-flex;align-items:center;justify-content:center;
-    width:100%;min-height:40px;margin-bottom:10px;
-    border-radius:12px;background:#e8f7fd;color:#005b8f;
-    border:1.5px solid #9bd8f0;font-size:13px;font-weight:800;
+
+  /* 右ドロワー：プレビューメニュー */
+  .preview-panel{
+    position:fixed;
+    top:0;right:0;bottom:0;
+    z-index:1205;
+    width:var(--mobile-right-drawer-w);
+    max-width:94vw;
+    height:100dvh;
+    overflow-y:auto;
+    border-radius:18px 0 0 18px;
+    background:rgba(255,255,255,.99) !important;
+    border-color:#8ed4ee !important;
+    transform:translateX(100%);
+    visibility:hidden;
+    pointer-events:none;
+    transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s;
+    box-shadow:-10px 0 32px rgba(0,38,72,.28);
+    padding:12px;
   }
+  body.mobile-right-drawer-open .preview-panel{
+    transform:translateX(0);
+    visibility:visible;
+    pointer-events:auto;
+    transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s;
+  }
+  .preview-panel .toolbar{position:sticky;top:0;z-index:20}
+  .preview-panel .stage{min-height:42svh;height:42svh;max-height:52svh;touch-action:none}
+
+  /* 下部ドロワー：クイックメニュー（スマホは横4×縦2の8個） */
+  .quick-actions{
+    position:fixed;
+    left:10px;right:10px;bottom:0;
+    z-index:1208;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-template-rows:repeat(2,minmax(0,1fr));
+    gap:6px;
+    margin-top:0;
+    padding:10px 8px calc(10px + env(safe-area-inset-bottom));
+    border-radius:18px 18px 0 0;
+    background:rgba(244,252,255,.99);
+    border:2px solid #7ec9e6;
+    border-bottom:none;
+    box-shadow:0 -8px 28px rgba(0,48,84,.24);
+    transform:translateY(100%);
+    visibility:hidden;
+    pointer-events:none;
+    transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s;
+  }
+  body.mobile-bottom-drawer-open .quick-actions{
+    transform:translateY(0);
+    visibility:visible;
+    pointer-events:auto;
+    transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s;
+  }
+  .quick-btn{min-height:56px;padding:6px 4px;font-size:11px;gap:3px}
+
+  /* タブ（開閉はタブ操作のみで判定） */
   .mobile-index-tab{
-    position:fixed;z-index:1210;left:0;top:52%;transform:translateY(-50%);
+    position:fixed;z-index:1215;left:0;top:50%;transform:translateY(-50%);
     display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
     writing-mode:vertical-rl;padding:14px 7px;
     border:2px solid #fff;border-left:none;border-radius:0 16px 16px 0;
@@ -1573,9 +1640,38 @@ body.mobile-left-drawer-open .mobile-drawer-backdrop{
   .mobile-index-tab::after{content:"▸";writing-mode:horizontal-tb;font-size:11px;line-height:1}
   body.mobile-left-drawer-open .mobile-index-tab{left:var(--mobile-drawer-w);background:linear-gradient(180deg,#00598c,#003b61)}
   body.mobile-left-drawer-open .mobile-index-tab::after{content:"◂"}
-  .preview-panel .stage{min-height:46svh;height:46svh;max-height:56svh}
-}
 
+  .mobile-right-tab{
+    position:fixed;z-index:1215;right:0;top:50%;transform:translateY(-50%);
+    display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    writing-mode:vertical-rl;padding:14px 7px;
+    border:2px solid #fff;border-right:none;border-radius:16px 0 0 16px;
+    font-size:12px;font-weight:900;letter-spacing:.08em;color:#fff;
+    background:linear-gradient(180deg,#0088c7,#00598c);
+    box-shadow:-4px 6px 18px rgba(0,55,95,.32);cursor:pointer;touch-action:none;
+    transition:right .24s cubic-bezier(.22,1,.36,1),background .18s ease;
+  }
+  .mobile-right-tab::before{content:"◂";writing-mode:horizontal-tb;font-size:11px;line-height:1}
+  body.mobile-right-drawer-open .mobile-right-tab{right:var(--mobile-right-drawer-w);background:linear-gradient(180deg,#00598c,#003b61)}
+  body.mobile-right-drawer-open .mobile-right-tab::before{content:"▸"}
+
+  .mobile-bottom-tab{
+    position:fixed;z-index:1215;left:50%;bottom:0;transform:translateX(-50%);
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:7px 22px calc(7px + env(safe-area-inset-bottom));
+    border:2px solid #fff;border-bottom:none;border-radius:16px 16px 0 0;
+    font-size:12px;font-weight:900;letter-spacing:.06em;color:#fff;
+    background:linear-gradient(90deg,#0088c7,#00598c);
+    box-shadow:0 -4px 18px rgba(0,55,95,.32);cursor:pointer;touch-action:none;
+    transition:bottom .24s cubic-bezier(.22,1,.36,1),background .18s ease;
+  }
+  .mobile-bottom-tab::before{content:"▴";font-size:11px;line-height:1}
+  body.mobile-bottom-drawer-open .mobile-bottom-tab{
+    bottom:164px;
+    background:linear-gradient(90deg,#00598c,#003b61);
+  }
+  body.mobile-bottom-drawer-open .mobile-bottom-tab::before{content:"▾"}
+}
 </style>
 </head>
 <body>
@@ -3701,31 +3797,133 @@ try{
 
 <script>
 (()=>{
-  const backdrop=document.getElementById('mobileDrawerBackdrop');
-  const closeBtn=document.getElementById('drawerCloseBtn');
-  const drawer=document.getElementById('leftMenuDrawer');
-  if(!drawer)return;
-  const tab=document.createElement('button');
-  tab.type='button';
-  tab.id='mobileLeftIndexTab';
-  tab.className='mobile-index-tab';
-  tab.textContent='メニュー';
-  tab.setAttribute('aria-controls','leftMenuDrawer');
-  tab.setAttribute('aria-expanded','false');
-  function setOpen(open){
-    document.body.classList.toggle('mobile-left-drawer-open',Boolean(open));
-    tab.setAttribute('aria-expanded',open?'true':'false');
-  }
-  tab.addEventListener('click',()=>setOpen(!document.body.classList.contains('mobile-left-drawer-open')));
-  if(backdrop)backdrop.addEventListener('click',()=>setOpen(false));
-  if(closeBtn)closeBtn.addEventListener('click',()=>setOpen(false));
-  document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&document.body.classList.contains('mobile-left-drawer-open'))setOpen(false);
-  });
   const mq=window.matchMedia('(max-width:800px)');
-  const onChange=()=>{if(!mq.matches)setOpen(false)};
+  const drawer=document.getElementById('leftMenuDrawer');
+  const previewPanel=document.querySelector('.preview-panel');
+  const quickActions=document.querySelector('.quick-actions');
+  const closeBtn=document.getElementById('drawerCloseBtn');
+  const stage=document.querySelector('.stage');
+  const zoomSelect=document.getElementById('zoom');
+  if(!drawer)return;
+
+  const leftTab=document.createElement('button');
+  leftTab.type='button';
+  leftTab.id='mobileLeftIndexTab';
+  leftTab.className='mobile-index-tab';
+  leftTab.textContent='メニュー';
+  leftTab.setAttribute('aria-controls','leftMenuDrawer');
+  leftTab.setAttribute('aria-expanded','false');
+
+  const rightTab=document.createElement('button');
+  rightTab.type='button';
+  rightTab.id='mobileRightIndexTab';
+  rightTab.className='mobile-right-tab';
+  rightTab.textContent='プレビュー';
+  rightTab.setAttribute('aria-expanded','false');
+
+  const bottomTab=document.createElement('button');
+  bottomTab.type='button';
+  bottomTab.id='mobileBottomQuickTab';
+  bottomTab.className='mobile-bottom-tab';
+  bottomTab.textContent='クイックメニュー';
+  bottomTab.setAttribute('aria-expanded','false');
+
+  let state={left:false,right:false,bottom:false};
+  function syncClasses(){
+    if(!mq.matches){
+      state={left:false,right:false,bottom:false};
+    }
+    document.body.classList.toggle('mobile-left-drawer-open',state.left);
+    document.body.classList.toggle('mobile-right-drawer-open',state.right);
+    document.body.classList.toggle('mobile-bottom-drawer-open',state.bottom);
+    leftTab.setAttribute('aria-expanded',state.left?'true':'false');
+    rightTab.setAttribute('aria-expanded',state.right?'true':'false');
+    bottomTab.setAttribute('aria-expanded',state.bottom?'true':'false');
+  }
+  function toggleDrawer(which){
+    if(!mq.matches)return;
+    const next=!state[which];
+    state={left:false,right:false,bottom:false};
+    state[which]=next;
+    syncClasses();
+  }
+
+  leftTab.addEventListener('click',e=>{e.stopPropagation();toggleDrawer('left');});
+  rightTab.addEventListener('click',e=>{e.stopPropagation();toggleDrawer('right');});
+  bottomTab.addEventListener('click',e=>{e.stopPropagation();toggleDrawer('bottom');});
+  if(closeBtn){
+    closeBtn.addEventListener('click',e=>{e.stopPropagation();state.left=false;syncClasses();});
+  }
+
+  // ドロワー内のタップ/クリックでは絶対に閉じない
+  [drawer,previewPanel,quickActions].forEach(el=>{
+    if(!el)return;
+    el.addEventListener('click',e=>e.stopPropagation());
+    el.addEventListener('pointerdown',e=>e.stopPropagation());
+  });
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&(state.left||state.right||state.bottom)){
+      state={left:false,right:false,bottom:false};
+      syncClasses();
+    }
+  });
+
+  const onChange=()=>{if(!mq.matches){state={left:false,right:false,bottom:false};syncClasses();}};
   if(mq.addEventListener)mq.addEventListener('change',onChange);
-  document.body.appendChild(tab);
+
+  document.body.appendChild(leftTab);
+  document.body.appendChild(rightTab);
+  document.body.appendChild(bottomTab);
+
+  // 2本指ピンチでキャンバス拡大縮小（スマホ版のみ）
+  if(stage&&zoomSelect){
+    const zoomSteps=[...zoomSelect.options].map(o=>Number(o.value)).sort((a,b)=>a-b);
+    let pinchStartDist=0;
+    let pinchStartZoom=Number(zoomSelect.value)||0.5;
+    let lastAppliedZoom=pinchStartZoom;
+
+    function dist(t0,t1){
+      return Math.hypot(t1.clientX-t0.clientX,t1.clientY-t0.clientY);
+    }
+    function nearestZoom(val){
+      const clamped=Math.max(zoomSteps[0],Math.min(zoomSteps[zoomSteps.length-1],val));
+      let best=zoomSteps[0],bestDiff=Math.abs(clamped-best);
+      for(const z of zoomSteps){
+        const d=Math.abs(clamped-z);
+        if(d<bestDiff){best=z;bestDiff=d;}
+      }
+      return best;
+    }
+
+    stage.addEventListener('touchstart',e=>{
+      if(!mq.matches)return;
+      if(e.touches.length===2){
+        pinchStartDist=Math.max(10,dist(e.touches[0],e.touches[1]));
+        pinchStartZoom=Number(zoomSelect.value)||0.5;
+        lastAppliedZoom=pinchStartZoom;
+      }
+    },{passive:true});
+
+    stage.addEventListener('touchmove',e=>{
+      if(!mq.matches)return;
+      if(e.touches.length===2&&pinchStartDist>0){
+        e.preventDefault();
+        const curDist=dist(e.touches[0],e.touches[1]);
+        const scale=curDist/pinchStartDist;
+        const target=nearestZoom(pinchStartZoom*scale);
+        if(target!==lastAppliedZoom){
+          lastAppliedZoom=target;
+          zoomSelect.value=String(target);
+          zoomSelect.dispatchEvent(new Event('change'));
+        }
+      }
+    },{passive:false});
+
+    stage.addEventListener('touchend',e=>{
+      if(e.touches.length<2)pinchStartDist=0;
+    },{passive:true});
+  }
 })();
 </script>
 
