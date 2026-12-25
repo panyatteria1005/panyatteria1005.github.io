@@ -1705,7 +1705,7 @@ body.output-preview-mode .banner-share-btn{
     background:rgba(255,255,255,.82);
   }
 
-  /* 下部ドロワー：クイックメニュー（左メニュータブの手前に表示） */
+  /* 下部ドロワー：クイックメニュー（ボタンを押した時のみ表示・メニュータブより前面） */
   .quick-actions{
     position:fixed !important;
     left:8px !important;
@@ -1724,9 +1724,9 @@ body.output-preview-mode .banner-share-btn{
     -webkit-backdrop-filter:blur(8px) !important;
     border:2px solid #7ec9e6 !important;
     box-shadow:0 -6px 26px rgba(0,48,84,.26) !important;
-    transform:translateY(0) !important;
-    visibility:visible !important;
-    pointer-events:auto !important;
+    transform:translateY(calc(100% + 90px)) !important;
+    visibility:hidden !important;
+    pointer-events:none !important;
     transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s;
   }
   body.mobile-bottom-drawer-open .quick-actions{
@@ -1828,9 +1828,9 @@ body.output-preview-mode .banner-share-btn{
 .header-fold-tab{
   display:none;
 }
-.top-sticky.fold-stage-1 .booth-banner-wrap{display:none !important}
-.top-sticky.fold-stage-2 .booth-banner-wrap,
+.top-sticky.fold-stage-1 .header-post-group{display:none !important}
 .top-sticky.fold-stage-2 .header-post-group,
+.top-sticky.fold-stage-2 .booth-banner-wrap,
 .top-sticky.fold-stage-2 header p{display:none !important}
 .top-sticky.fold-stage-2 header{padding:6px 14px !important}
 .top-sticky.fold-stage-2 header h1{font-size:clamp(18px,5vw,24px) !important}
@@ -2010,6 +2010,36 @@ body.output-preview-mode .banner-share-btn{
   .preview-panel .stage canvas{
     touch-action:none !important;
   }
+
+  /* ガイドに合わせてキャンバスを設定：合わせてで改行＋右側にON/OFF */
+  #clockCanvasFitBtn{
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:8px !important;
+    width:100% !important;
+    text-align:left !important;
+    line-height:1.25 !important;
+    padding:6px 12px !important;
+  }
+  #clockCanvasFitBtn .fit-btn-label{
+    display:inline-block;
+    line-height:1.25;
+  }
+  #clockCanvasFitBtn .fit-btn-state{
+    flex-shrink:0;
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:900;
+    padding:2px 7px;
+    border-radius:999px;
+    background:rgba(0,119,182,.14);
+    color:#004e7c;
+  }
+  #clockCanvasFitBtn[aria-pressed="true"] .fit-btn-state{
+    background:#007fb8;
+    color:#ffffff;
+  }
 }
 
 </style>
@@ -2075,7 +2105,7 @@ body.output-preview-mode .banner-share-btn{
     </a>
   </div>
 </div>
-<button type="button" class="header-fold-tab" id="headerFoldTab" aria-label="ヘッダーとバナーを折りたたむ" title="1回目：バナーを折りたたむ / 2回目：タイトルも折りたたむ / 3回目：戻す">▾ 折りたたむ（バナー→タイトル）</button>
+<button type="button" class="header-fold-tab" id="headerFoldTab" aria-label="ヘッダーとバナーを折りたたむ" title="1回目：Xの素材リンクを折りたたむ / 2回目：バナーも折りたたむ / 3回目：戻す">▾ 折りたたむ（バナー→タイトル）</button>
 </div>
 
 <main>
@@ -2254,7 +2284,7 @@ body.output-preview-mode .banner-share-btn{
         <button id="outputPreviewBtn" type="button" class="secondary" aria-pressed="false" title="出力領域のみを表示"><span class="btn-stack"><span class="btn-label"><span class="slot-track"><span class="slot-item">通常</span></span></span><span class="btn-sub">preview</span></span></button>
         <button id="undoBtn" type="button" class="secondary" disabled aria-label="戻す (Ctrl+Z)"><span>↩ 戻す</span><span class="undo-sub">(Ctrl+Z)</span></button>
         <div class="clock-switches">
-          <button id="clockCanvasFitBtn" type="button" class="secondary clock-fit-btn" aria-pressed="false" title="ガイドに合わせてキャンバスを設定">ガイドに合わせてキャンバスを設定: OFF</button>
+          <button id="clockCanvasFitBtn" type="button" class="secondary clock-fit-btn" aria-pressed="false" title="ガイドに合わせてキャンバスを設定"><span class="fit-btn-label">ガイドに合わせて<br>キャンバスを設定</span><span class="fit-btn-state">OFF</span></button>
           <button id="clockImageFitBtn" type="button" class="secondary clock-fit-btn" title="ガイドに合わせて画像をフィット">ガイドに合わせて画像をフィット</button>
         </div>
       </div>
@@ -2610,7 +2640,8 @@ function syncClockFitAvailability(){
   if(canvasFitBtn){
     canvasFitBtn.disabled=(clockTemplateStage===0);
     canvasFitBtn.setAttribute('aria-pressed',String(clockTemplateStage>0&&clockCanvasFitEnabled));
-    canvasFitBtn.textContent='ガイドに合わせてキャンバスを設定: '+((clockTemplateStage>0&&clockCanvasFitEnabled)?'ON':'OFF');
+    const isOn=(clockTemplateStage>0&&clockCanvasFitEnabled);
+    canvasFitBtn.innerHTML='<span class="fit-btn-label">ガイドに合わせて<br>キャンバスを設定</span><span class="fit-btn-state">'+(isOn?'ON':'OFF')+'</span>';
     canvasFitBtn.style.outline=(clockTemplateStage>0&&clockCanvasFitEnabled)?'2px solid #0077b6':'';
   }
   if(imageFitBtn){
