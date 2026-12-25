@@ -2042,6 +2042,139 @@ body.output-preview-mode .banner-share-btn{
   }
 }
 
+
+/* --- Fold tab mini action buttons (Share & BOOTH) on mobile --- */
+.header-fold-bar{
+  display:none;
+}
+@media(max-width:800px){
+  .header-fold-bar{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:0 10px 4px;
+    margin-top:-1px;
+  }
+  .header-fold-bar .header-fold-tab{
+    margin:0;
+    flex:0 0 auto;
+    width:auto;
+    min-width:96px;
+  }
+  .fold-mini-actions{
+    display:none;
+    align-items:center;
+    gap:6px;
+    margin-left:auto;
+  }
+  .top-sticky.fold-stage-2 .fold-mini-actions{
+    display:inline-flex;
+  }
+  .fold-mini-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    height:24px;
+    min-height:24px !important;
+    padding:0 8px !important;
+    border-radius:6px !important;
+    border:1.5px solid #7ec9e6 !important;
+    background:rgba(255,255,255,.95) !important;
+    color:#005282 !important;
+    font-family:"Kiwi Maru","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+    font-size:10px !important;
+    font-weight:800 !important;
+    line-height:1 !important;
+    text-decoration:none;
+    white-space:nowrap;
+    box-shadow:0 2px 6px rgba(0,78,124,.14) !important;
+  }
+  .fold-mini-btn.is-share{
+    background:linear-gradient(135deg,#ff5c93,#ff944d) !important;
+    color:#fff !important;
+    border-color:#fff !important;
+  }
+
+  /* Left drawer & tab flush alignment */
+  body.mobile-left-drawer-open .mobile-index-tab{
+    left:min(82vw,320px) !important;
+    max-width:none;
+  }
+  body.mobile-left-drawer-open aside.panel,
+  body.mobile-left-drawer-open.output-preview-mode aside.panel{
+    width:min(82vw,320px) !important;
+    max-width:calc(100vw - 36px) !important;
+  }
+
+  /* Preview menu right edge aligned to screen edge & no overflow */
+  .preview-panel .toolbar,
+  body.output-preview-mode .preview-panel .toolbar{
+    right:0 !important;
+    top:48px !important;
+    width:min(84vw,330px) !important;
+    max-width:calc(100vw - 32px) !important;
+    border-radius:16px 0 0 16px !important;
+    border-right:none !important;
+    transform:translateX(100%) !important;
+  }
+  body.mobile-right-drawer-open .preview-panel .toolbar{
+    transform:translateX(0) !important;
+  }
+  body.mobile-right-drawer-open .mobile-right-tab{
+    right:min(84vw,330px) !important;
+    max-width:calc(100vw - 32px);
+    margin-right:0 !important;
+  }
+
+  /* Button order inside preview toolbar: clockBg -> outputPreview -> undo */
+  .preview-panel .toolbar .clock-controls{
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:wrap !important;
+    align-items:center !important;
+    gap:8px !important;
+  }
+  #clockBgBtn{order:1 !important}
+  #outputPreviewBtn{order:2 !important}
+  #undoBtn{
+    order:3 !important;
+    width:54px !important;
+    height:54px !important;
+    min-height:54px !important;
+  }
+  .clock-switches{order:4 !important;width:100% !important}
+
+  /* Rotate dial: make left margin completely transparent while keeping zoom-control opaque */
+  .preview-panel .toolbar .zoom-control{
+    background:rgba(255,255,255,.97) !important;
+    gap:0 !important;
+    padding:6px 8px 6px 10px !important;
+  }
+  .preview-panel .toolbar .layer-rotate-dial{
+    background:transparent !important;
+    border-left:none !important;
+    margin-left:0 !important;
+    padding-left:0 !important;
+    width:0;
+    overflow:visible;
+    position:relative;
+  }
+  .preview-panel .toolbar .layer-rotate-dial .rotate-dial-btn,
+  .preview-panel .toolbar .layer-rotate-dial .rotate-dial-angle{
+    position:relative;
+    left:10px;
+  }
+
+  /* Quick menu: shift right and slightly higher so it never overlaps menu tabs or buttons */
+  .quick-actions{
+    left:52px !important;
+    right:10px !important;
+    bottom:calc(62px + env(safe-area-inset-bottom)) !important;
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    grid-template-rows:repeat(2,minmax(0,1fr)) !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -2105,7 +2238,13 @@ body.output-preview-mode .banner-share-btn{
     </a>
   </div>
 </div>
-<button type="button" class="header-fold-tab" id="headerFoldTab" aria-label="ヘッダーとバナーを折りたたむ" title="1回目：Xの素材リンクを折りたたむ / 2回目：バナーも折りたたむ / 3回目：戻す">▾ 折りたたむ（バナー→タイトル）</button>
+<div class="header-fold-bar">
+  <button type="button" class="header-fold-tab" id="headerFoldTab" aria-label="ヘッダーとバナーを折りたたむ" title="1回目：Xの素材リンクを折りたたむ / 2回目：バナーも折りたたむ / 3回目：戻す">▾ 折りたたむ（バナー→タイトル）</button>
+  <div class="fold-mini-actions" id="foldMiniActions">
+    <button type="button" class="fold-mini-btn is-share js-share-site-btn" id="foldShareBtn">シェア</button>
+    <a class="fold-mini-btn" href="https://booth.pm/ja/items/8890036" target="_blank" rel="noopener noreferrer">BOOTH</a>
+  </div>
+</div>
 </div>
 
 <main>
@@ -4280,6 +4419,18 @@ try{
     if(topStickyEl){
       topStickyEl.classList.toggle('fold-stage-1',foldStage===1);
       topStickyEl.classList.toggle('fold-stage-2',foldStage===2);
+      const headerInner=topStickyEl.querySelector('header .header-inner');
+      const bannerRow=topStickyEl.querySelector('.booth-banner-row');
+      const xIconLink=topStickyEl.querySelector('.x-icon-link');
+      const shareBtn=topStickyEl.querySelector('#shareSiteBtn');
+      if(headerInner&&bannerRow&&xIconLink){
+        if(foldStage===2){
+          if(xIconLink.parentElement!==headerInner)headerInner.appendChild(xIconLink);
+        }else if(xIconLink.parentElement!==bannerRow){
+          if(shareBtn&&shareBtn.nextSibling)bannerRow.insertBefore(xIconLink,shareBtn.nextSibling);
+          else bannerRow.prepend(xIconLink);
+        }
+      }
     }
     if(foldTabBtn){
       if(foldStage===0){
@@ -4385,6 +4536,18 @@ try{
       }
       return best;
     }
+    let pinchBadge=document.getElementById('pinchZoomBadge');
+    if(!pinchBadge&&stage){
+      pinchBadge=document.createElement('div');
+      pinchBadge.id='pinchZoomBadge';
+      pinchBadge.style.cssText='position:sticky;top:10px;left:10px;z-index:40;display:none;align-self:flex-start;padding:4px 10px;border-radius:999px;background:rgba(0,78,124,.88);color:#fff;font-family:var(--mono);font-size:12px;font-weight:800;pointer-events:none;box-shadow:0 3px 10px rgba(0,30,52,.28);';
+      stage.prepend(pinchBadge);
+    }
+    function setPinchBadge(pct,visible){
+      if(!pinchBadge)return;
+      pinchBadge.textContent=Math.round(pct)+'%';
+      pinchBadge.style.display=visible?'inline-flex':'none';
+    }
     function stepPinchFrame(){
       const diff=targetScale-currentScale;
       if(Math.abs(diff)<0.0025){
@@ -4397,10 +4560,10 @@ try{
       if(!canvasEl)return;
       canvasEl.style.transformOrigin=(pinchAnchorRatioX*100).toFixed(2)+'% '+(pinchAnchorRatioY*100).toFixed(2)+'%';
       canvasEl.style.transform='translate3d(0,0,0) scale('+currentScale.toFixed(4)+')';
+      setPinchBadge(pinchStartZoom*currentScale*100,true);
     }
 
     stage.addEventListener('touchstart',e=>{
-      if(!mq.matches)return;
       if(e.touches.length>=2){
         if(e.cancelable)e.preventDefault();
         e.stopPropagation();
@@ -4426,6 +4589,7 @@ try{
           pinchOriginX=m.x;
           pinchOriginY=m.y;
           canvasEl.style.willChange='transform';
+          setPinchBadge(pinchStartZoom*100,true);
         }
       }else if(e.touches.length===1&&pinchStartDist===0){
         const dm=document.getElementById('drawMode');
@@ -4444,7 +4608,6 @@ try{
     },{passive:false,capture:true});
 
     stage.addEventListener('touchmove',e=>{
-      if(!mq.matches)return;
       if(e.touches.length>=2&&pinchStartDist>0){
         e.preventDefault();
         e.stopPropagation();
@@ -4471,7 +4634,6 @@ try{
     },{passive:false,capture:true});
 
     const endTouch=e=>{
-      if(!mq.matches)return;
       if(pinchStartDist>0&&e.touches.length<2){
         if(rafId){cancelAnimationFrame(rafId);rafId=0;}
         const effectiveZoom=pinchStartZoom*targetScale;
@@ -4479,6 +4641,7 @@ try{
         pinchStartDist=0;
         targetScale=1;
         currentScale=1;
+        setPinchBadge(100,false);
         if(canvasEl){
           canvasEl.style.transform='';
           canvasEl.style.transformOrigin='';
@@ -4505,6 +4668,7 @@ try{
       }
       if(e.touches.length===0){
         panActive=false;
+        setPinchBadge(100,false);
         releaseInteraction('pinch');
       }
     };
