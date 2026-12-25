@@ -1705,8 +1705,22 @@ a.fold-mini-btn[aria-disabled="true"],
   #clockImageFitBtn{grid-area:image;width:100% !important}
   .preview-panel .toolbar .clock-switches .layer-rotate-dial{grid-area:dial;order:unset;margin-left:0;padding:0 0 0 6px !important;border-left:1.5px solid #cdeaf7;border-right:none;width:auto !important;height:auto !important;overflow:visible !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;flex-shrink:0 !important}
   /* Keep zoom-control clean without duplicate dial */ .preview-panel .toolbar .zoom-control > .layer-rotate-dial{display:none !important}
-  /* Gray out disabled guide-fit buttons clearly */ #clockCanvasFitBtn:disabled, #clockImageFitBtn:disabled, #clockCanvasFitBtn.is-guide-off, #clockImageFitBtn.is-guide-off{background:#d6dde3;color:#6b7785;border-color:#b8c2cc;opacity:0.65;filter:grayscale(100%);cursor:not-allowed;pointer-events:none;box-shadow:none}
-  #clockCanvasFitBtn:disabled .fit-btn-state, #clockCanvasFitBtn.is-guide-off .fit-btn-state{background:#bcc6d0;color:#525e6a}
+  /* Gray out disabled guide-fit buttons clearly on mobile */
+  #clockCanvasFitBtn:disabled, #clockImageFitBtn:disabled, #clockCanvasFitBtn.is-guide-off, #clockImageFitBtn.is-guide-off{
+    background:#cfd6dc !important;
+    color:#6b7785 !important;
+    border-color:#b3bcc5 !important;
+    opacity:0.62 !important;
+    filter:grayscale(100%) !important;
+    cursor:not-allowed !important;
+    pointer-events:none !important;
+    box-shadow:none !important;
+  }
+  #clockCanvasFitBtn:disabled .fit-btn-state, #clockCanvasFitBtn.is-guide-off .fit-btn-state,
+  #clockImageFitBtn:disabled .fit-btn-state, #clockImageFitBtn.is-guide-off .fit-btn-state{
+    background:#b5bec7 !important;
+    color:#525e6a !important;
+  }
 }
 .share-backdrop:not(.is-open){display:none !important;opacity:0 !important;visibility:hidden !important;pointer-events:none !important;}
 </style>
@@ -2324,10 +2338,11 @@ function syncClockFitAvailability(){
     prevLayerRect=null;
   }
   const guideOff=(clockTemplateStage===0);
+  const isMobileGuideOff = guideOff && window.matchMedia && window.matchMedia('(max-width:800px)').matches;
   if(canvasFitBtn){
     canvasFitBtn.disabled=guideOff;
     canvasFitBtn.setAttribute('aria-disabled',String(guideOff));
-    canvasFitBtn.classList.toggle('is-guide-off',guideOff);
+    canvasFitBtn.classList.toggle('is-guide-off',guideOff||isMobileGuideOff);
     canvasFitBtn.setAttribute('aria-pressed',String(clockTemplateStage>0&&clockCanvasFitEnabled));
     const isOn=(clockTemplateStage>0&&clockCanvasFitEnabled);
     canvasFitBtn.innerHTML='<span class="fit-btn-label">ガイドに合わせて<br>キャンバスを設定</span><span class="fit-btn-state">'+(isOn?'ON':'OFF')+'</span>';
@@ -2336,7 +2351,7 @@ function syncClockFitAvailability(){
   if(imageFitBtn){
     imageFitBtn.disabled=guideOff;
     imageFitBtn.setAttribute('aria-disabled',String(guideOff));
-    imageFitBtn.classList.toggle('is-guide-off',guideOff);
+    imageFitBtn.classList.toggle('is-guide-off',guideOff||isMobileGuideOff);
     imageFitBtn.textContent='ガイドに合わせて画像をフィット';
     imageFitBtn.style.outline='';
   }
