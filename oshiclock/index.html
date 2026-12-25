@@ -257,8 +257,10 @@ header p{
   position:relative;
   z-index:2;
   display:flex;
+  flex-direction:column;
   align-items:center;
   justify-content:center;
+  gap:1px;
   width:74px;
   min-height:64px;
   flex-shrink:0;
@@ -269,6 +271,20 @@ header p{
   box-shadow:none;
   filter:drop-shadow(0 0 2px #fff) drop-shadow(0 5px 12px rgba(0,55,95,.34));
   transition:transform .16s ease,filter .16s ease;
+}
+.x-author-label{
+  display:inline-block;
+  margin-top:-2px;
+  padding:1px 6px;
+  border-radius:999px;
+  background:rgba(255,255,255,.94);
+  color:#004e7c;
+  font-family:"Kiwi Maru","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+  font-size:10px;
+  font-weight:800;
+  line-height:1.15;
+  letter-spacing:.04em;
+  box-shadow:0 2px 6px rgba(0,38,72,.22);
 }
 .x-icon-link:hover{
   transform:translateY(-2px) scale(1.04);
@@ -1581,7 +1597,7 @@ body.output-preview-mode .banner-share-btn{
   }
   .preview-panel>.hint{display:block;margin:6px 0 0}
 
-  /* 左ドロワー */
+  /* 左ドロワー（半透明でキャンバスが透ける） */
   body.mobile-left-drawer-open aside.panel,
   body.mobile-left-drawer-open.output-preview-mode aside.panel,
   aside.panel{
@@ -1592,13 +1608,14 @@ body.output-preview-mode .banner-share-btn{
     height:100dvh !important;
     overflow-y:auto !important;
     border-radius:0 18px 18px 0 !important;
-    background:#ffffff !important;
+    background:rgba(255,255,255,.78) !important;
+    backdrop-filter:blur(8px) !important;
+    -webkit-backdrop-filter:blur(8px) !important;
     background-image:none !important;
-    backdrop-filter:none !important;
     filter:none !important;
-    border:2px solid #7ec9e6 !important;
+    border:2px solid rgba(126,201,230,.85) !important;
     color:#0c3554 !important;
-    box-shadow:10px 0 32px rgba(0,38,72,.22) !important;
+    box-shadow:10px 0 32px rgba(0,38,72,.18) !important;
   }
   aside.panel{
     transform:translateX(-100%) !important;
@@ -1614,28 +1631,28 @@ body.output-preview-mode .banner-share-btn{
   }
   aside.panel .setting-group,
   body.output-preview-mode aside.panel .setting-group{
-    background:#f4fcff !important;
-    border-color:#bfe8f7 !important;
+    background:rgba(244,252,255,.76) !important;
+    border-color:rgba(191,232,247,.85) !important;
   }
   aside.panel .setting-group>summary,
   body.output-preview-mode aside.panel .setting-group>summary{
-    background:linear-gradient(90deg,#e0f6ff,#eefaff) !important;
+    background:linear-gradient(90deg,rgba(224,246,255,.88),rgba(238,250,255,.88)) !important;
     color:#073b5c !important;
   }
   aside.panel .setting-group[open]>summary,
   body.output-preview-mode aside.panel .setting-group[open]>summary{
-    background:linear-gradient(90deg,#005282,#0079b8) !important;
+    background:linear-gradient(90deg,rgba(0,82,130,.9),rgba(0,121,184,.9)) !important;
     color:#ffffff !important;
   }
   aside.panel .setting-content,
   body.output-preview-mode aside.panel .setting-content{
-    background:#ffffff !important;
+    background:rgba(255,255,255,.72) !important;
     color:#0c3554 !important;
   }
   aside.panel .layers li,
   body.output-preview-mode aside.panel .layers li{
-    background:#f7fdff !important;
-    border-color:#c6ebf8 !important;
+    background:rgba(247,253,255,.82) !important;
+    border-color:rgba(198,235,248,.85) !important;
     color:#0c3554 !important;
   }
   aside.panel input[type=number],
@@ -1644,19 +1661,19 @@ body.output-preview-mode .banner-share-btn{
   body.output-preview-mode aside.panel input[type=number],
   body.output-preview-mode aside.panel input[type=text],
   body.output-preview-mode aside.panel select{
-    background:#f5fcff !important;
+    background:rgba(245,252,255,.88) !important;
     color:#0c3554 !important;
     border-color:#aedcf0 !important;
   }
 
-  /* 右ドロワー：プレビューメニュー */
+  /* 右ドロワー：プレビューメニュー（半透明＋画面内に収める） */
   .preview-panel .toolbar{
     position:fixed !important;
     top:48px !important;
-    right:0 !important;
+    right:34px !important;
     z-index:1206 !important;
-    width:var(--mobile-right-drawer-w) !important;
-    max-width:calc(100vw - 44px) !important;
+    width:min(82vw,340px) !important;
+    max-width:calc(100vw - 76px) !important;
     max-height:calc(100dvh - 156px) !important;
     overflow-y:auto !important;
     flex-direction:column !important;
@@ -1664,11 +1681,13 @@ body.output-preview-mode .banner-share-btn{
     gap:10px !important;
     margin-bottom:0 !important;
     padding:14px !important;
-    border-radius:18px 0 0 18px !important;
-    background:#ffffff !important;
-    border:2px solid #7ec9e6 !important;
-    box-shadow:-10px 8px 30px rgba(0,48,84,.26) !important;
-    transform:translateX(100%) !important;
+    border-radius:18px !important;
+    background:rgba(255,255,255,.78) !important;
+    backdrop-filter:blur(8px) !important;
+    -webkit-backdrop-filter:blur(8px) !important;
+    border:2px solid rgba(126,201,230,.85) !important;
+    box-shadow:-8px 8px 28px rgba(0,48,84,.2) !important;
+    transform:translateX(calc(100% + 48px)) !important;
     visibility:hidden !important;
     pointer-events:none !important;
     transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s;
@@ -1683,15 +1702,16 @@ body.output-preview-mode .banner-share-btn{
     margin-left:0 !important;
     width:100%;
     justify-content:space-between;
+    background:rgba(255,255,255,.82);
   }
 
-  /* 下部ドロワー：クイックメニュー（右上2アイコンとの被り防止のため右端を少し空ける） */
+  /* 下部ドロワー：クイックメニュー（左メニュータブの手前に表示） */
   .quick-actions{
     position:fixed !important;
-    left:42px !important;
+    left:8px !important;
     right:148px !important;
     bottom:calc(8px + env(safe-area-inset-bottom)) !important;
-    z-index:1240 !important;
+    z-index:1310 !important;
     display:grid !important;
     grid-template-columns:repeat(4,minmax(0,1fr)) !important;
     grid-template-rows:repeat(2,minmax(0,1fr)) !important;
@@ -1699,7 +1719,9 @@ body.output-preview-mode .banner-share-btn{
     margin-top:0 !important;
     padding:8px 6px !important;
     border-radius:18px !important;
-    background:rgba(255,255,255,.99) !important;
+    background:rgba(255,255,255,.92) !important;
+    backdrop-filter:blur(8px) !important;
+    -webkit-backdrop-filter:blur(8px) !important;
     border:2px solid #7ec9e6 !important;
     box-shadow:0 -6px 26px rgba(0,48,84,.26) !important;
     transform:translateY(calc(100% + 90px)) !important;
@@ -1708,14 +1730,14 @@ body.output-preview-mode .banner-share-btn{
     transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s;
   }
   body.mobile-bottom-drawer-open .quick-actions{
-    z-index:1300 !important;
+    z-index:1330 !important;
     transform:translateY(0) !important;
     visibility:visible !important;
     pointer-events:auto !important;
     transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s;
   }
   body.mobile-bottom-drawer-open .mobile-bottom-tab{
-    z-index:1265 !important;
+    z-index:1335 !important;
   }
   .quick-btn{min-height:52px;padding:5px 3px;font-size:10px;gap:2px}
 
@@ -1732,7 +1754,7 @@ body.output-preview-mode .banner-share-btn{
     transition:right .24s cubic-bezier(.22,1,.36,1),background .18s ease;
   }
   .mobile-right-tab::before{content:"◂";writing-mode:horizontal-tb;font-size:11px;line-height:1}
-  body.mobile-right-drawer-open .mobile-right-tab{right:min(var(--mobile-right-drawer-w),calc(100vw - 44px));background:linear-gradient(180deg,#00598c,#003f66)}
+  body.mobile-right-drawer-open .mobile-right-tab{right:min(calc(var(--mobile-right-drawer-w) + 34px),calc(100vw - 42px));background:linear-gradient(180deg,#00598c,#003f66)}
   body.mobile-right-drawer-open .mobile-right-tab::before{content:"▸"}
 
   .mobile-index-tab{
@@ -1810,16 +1832,7 @@ body.output-preview-mode .banner-share-btn{
 .top-sticky.fold-stage-2 .booth-banner-wrap,
 .top-sticky.fold-stage-2 header{display:none !important}
 
-.stage-gesture-hint{
-  font-size:11px;
-  color:#3b6987;
-  margin:4px 2px 0;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  flex-wrap:wrap;
-}
+.stage-gesture-hint{display:none !important;}
 .stage-lock-btn{
   display:none;
 }
@@ -1840,25 +1853,25 @@ body.output-preview-mode .banner-share-btn{
     display:flex;
     align-items:center;
     justify-content:center;
-    gap:6px;
-    width:min(48vw,220px);
+    gap:4px;
+    width:min(44vw,180px);
     margin:-1px auto 0 10px;
-    padding:3px 12px;
-    min-height:26px;
-    border-radius:0 0 14px 14px;
-    border:2px solid #d4a017;
+    padding:3px 10px;
+    min-height:24px;
+    border-radius:0 0 12px 12px;
+    border:1.5px solid #7ec9e6;
     border-top:none;
-    background:linear-gradient(180deg,#ffe46b 0%,#f5c400 100%);
-    color:#4a2c00;
+    background:rgba(240,250,255,.94);
+    color:#005282;
     font-family:"Kiwi Maru","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
-    font-size:11px;
-    font-weight:800;
+    font-size:10.5px;
+    font-weight:700;
     line-height:1.1;
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
     text-shadow:none;
-    box-shadow:0 4px 12px rgba(130,92,0,.22);
+    box-shadow:0 3px 10px rgba(0,78,124,.14);
     cursor:pointer;
     touch-action:manipulation;
   }
@@ -1919,10 +1932,11 @@ body.output-preview-mode .banner-share-btn{
 <div class="booth-banner-wrap">
   <div class="booth-banner-row">
     <button id="shareSiteBtn" type="button" class="banner-share-btn" aria-label="サイトをシェア" title="サイトをシェア"><span class="share-sparkle" aria-hidden="true">✦</span><span>サイトを<br>シェア</span></button>
-    <a class="x-icon-link" href="https://x.com/panyatteria" target="_blank" rel="noopener noreferrer" aria-label="X（@panyatteria）を開く" title="X（@panyatteria）">
+    <a class="x-icon-link" href="https://x.com/panyatteria" target="_blank" rel="noopener noreferrer" aria-label="作者のX（@panyatteria）を開く" title="作者のX（@panyatteria）">
       <span class="x-cat-shape" aria-hidden="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       </span>
+      <span class="x-author-label">作者</span>
     </a>
     <a class="booth-banner" href="https://booth.pm/ja/items/8890036" target="_blank" rel="noopener noreferrer">
       <div class="booth-meta">
@@ -2161,10 +2175,7 @@ body.output-preview-mode .banner-share-btn{
       <canvas id="canvas" width="1000" height="700" style="width:605px;height:455px" aria-label="画像合成プレビュー"></canvas>
     </div>
 
-    <div class="stage-gesture-hint" id="stageGestureHint">
-      <span id="stageGestureText">操作：1本指＝画像移動（枠外/余白はスクロール）／2本指＝ピンチ拡縮（どこでも動作）</span>
-      
-    </div>
+    
 
     <div class="quick-actions" aria-label="クイックメニュー">
       <button type="button" class="quick-btn" id="quickAddImage" data-action="add-image">
@@ -3311,7 +3322,7 @@ $('applypreset').addEventListener('click',()=>{$('resize').click()});
 $('resize').onclick=()=>{const w=Math.round(num('cw',canvasW)),h=Math.round(num('ch',canvasH));if(w<1||h<1||w>12000||h>12000||w*h>30000000){status('各辺1～12000px、3000万画素以内にしてください');return}save();canvasW=w;canvasH=h;clockCanvasFitEnabled=false;prevCanvasSize=null;syncClockFitBtn();render();status('キャンバスサイズを変更しました')};
 $('fit').onclick=()=>{if(!layers.length){status('画像を追加してください');return}let minX=Math.floor(Math.min(...layers.map(l=>l.x))),minY=Math.floor(Math.min(...layers.map(l=>l.y))),maxX=Math.ceil(Math.max(...layers.map(l=>l.x+l.w))),maxY=Math.ceil(Math.max(...layers.map(l=>l.y+l.h)));let w=maxX-minX,h=maxY-minY;if(w>12000||h>12000||w*h>30000000){status('画像全体が大きすぎます');return}save();for(const l of layers){l.x-=minX;l.y-=minY}canvasW=w;canvasH=h;$('cw').value=w;$('ch').value=h;update();status('画像全体に合わせました')};
 function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width-editPad,y:(e.clientY-r.top)*canvas.height/r.height-editPad}}
-canvas.addEventListener('pointerdown',e=>{if(e.target!==canvas||(e.target.closest&&e.target.closest('.toolbar,.quick-actions')))return;if(document.getElementById('gestureModeBtn')?.getAttribute('aria-pressed')==='true'&&!$('drawMode').checked)return;if($('drawMode').checked){if(!claimInteraction('draw'))return;save();syncInk();saveInk();inkPointer=e.pointerId;inkLastWidth=null;inkLast=inkPoint(e);inkStroke(inkLast,inkLast,e);try{canvas.setPointerCapture(e.pointerId)}catch(err){}render();return}const p=point(e),z=Number($('zoom').value);let target=null,mode='move';const current=sel();if(current){const a=(current.angle||0)*Math.PI/180,cx=current.x+current.w/2,cy=current.y+current.h/2,rx=cx+(current.h/2+48/z)*Math.sin(a),ry=cy-(current.h/2+48/z)*Math.cos(a);if(Math.hypot(p.x-rx,p.y-ry)<14/z){if(!claimInteraction('image'))return;selected=current.id;drag={id:current.id,mode:'rotate',cx,cy,lastAngle:Math.atan2(p.y-cy,p.x-cx),moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update();return}}if(current&&Math.hypot(p.x-(current.x+current.w/2+(current.w/2)*Math.cos((current.angle||0)*Math.PI/180)-(current.h/2)*Math.sin((current.angle||0)*Math.PI/180)),p.y-(current.y+current.h/2+(current.w/2)*Math.sin((current.angle||0)*Math.PI/180)+(current.h/2)*Math.cos((current.angle||0)*Math.PI/180)))<10/z){target=current;mode='resize'}else for(let i=layers.length-1;i>=0;i--){const l=layers[i],a=-(l.angle||0)*Math.PI/180,cx=l.x+l.w/2,cy=l.y+l.h/2,rx=(p.x-cx)*Math.cos(a)-(p.y-cy)*Math.sin(a),ry=(p.x-cx)*Math.sin(a)+(p.y-cy)*Math.cos(a);if(Math.abs(rx)<=l.w/2&&Math.abs(ry)<=l.h/2){target=l;break}}if(!target){selected=null;update();return}if(!claimInteraction('image'))return;selected=target.id;drag={id:target.id,mode,start:p,x:target.x,y:target.y,w:target.w,h:target.h,moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update()});
+canvas.addEventListener('pointerdown',e=>{if(e.target!==canvas||(e.target.closest&&e.target.closest('.toolbar,.quick-actions')))return;if(activeInteractionMode==='pinch')return;if(document.getElementById('gestureModeBtn')?.getAttribute('aria-pressed')==='true'&&!$('drawMode').checked)return;if($('drawMode').checked){if(!claimInteraction('draw'))return;save();syncInk();saveInk();inkPointer=e.pointerId;inkLastWidth=null;inkLast=inkPoint(e);inkStroke(inkLast,inkLast,e);try{canvas.setPointerCapture(e.pointerId)}catch(err){}render();return}const p=point(e),z=Number($('zoom').value);let target=null,mode='move';const current=sel();if(current){const a=(current.angle||0)*Math.PI/180,cx=current.x+current.w/2,cy=current.y+current.h/2,rx=cx+(current.h/2+48/z)*Math.sin(a),ry=cy-(current.h/2+48/z)*Math.cos(a);if(Math.hypot(p.x-rx,p.y-ry)<14/z){if(!claimInteraction('image'))return;selected=current.id;drag={id:current.id,mode:'rotate',cx,cy,lastAngle:Math.atan2(p.y-cy,p.x-cx),moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update();return}}if(current&&Math.hypot(p.x-(current.x+current.w/2+(current.w/2)*Math.cos((current.angle||0)*Math.PI/180)-(current.h/2)*Math.sin((current.angle||0)*Math.PI/180)),p.y-(current.y+current.h/2+(current.w/2)*Math.sin((current.angle||0)*Math.PI/180)+(current.h/2)*Math.cos((current.angle||0)*Math.PI/180)))<10/z){target=current;mode='resize'}else for(let i=layers.length-1;i>=0;i--){const l=layers[i],a=-(l.angle||0)*Math.PI/180,cx=l.x+l.w/2,cy=l.y+l.h/2,rx=(p.x-cx)*Math.cos(a)-(p.y-cy)*Math.sin(a),ry=(p.x-cx)*Math.sin(a)+(p.y-cy)*Math.cos(a);if(Math.abs(rx)<=l.w/2&&Math.abs(ry)<=l.h/2){target=l;break}}if(!target){selected=null;update();return}if(!claimInteraction('image'))return;selected=target.id;drag={id:target.id,mode,start:p,x:target.x,y:target.y,w:target.w,h:target.h,moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update()});
 canvas.addEventListener('pointermove',e=>{if(inkPointer===e.pointerId){const evs=(typeof e.getCoalescedEvents==='function'&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];for(const ce of evs){const p=inkPoint(ce);inkStroke(inkLast,p,ce);inkLast=p;}if(e.pointerType==='pen'&&$('pressure').checked){status('手書き中（筆圧 '+Math.round((e.pressure||0)*100)+'%）')}render();return}if(!drag)return;try{const l=sel();if(!l)return;if(!drag.moved){save();drag.moved=true}const p=point(e);if(drag.mode==='rotate'){const a=Math.atan2(p.y-drag.cy,p.x-drag.cx);let d=a-drag.lastAngle;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;l.angle=((l.angle+d*180/Math.PI)%360+360)%360;drag.lastAngle=a}else if(drag.mode==='move'){l.x=Math.round(drag.x+p.x-drag.start.x);l.y=Math.round(drag.y+p.y-drag.start.y)}else{const dx=p.x-drag.start.x,dy=p.y-drag.start.y;let w=Math.max(1,drag.w+dx),h=Math.max(1,drag.h+dy);if($('lock').checked){const r=drag.w/drag.h;if(Math.abs(dx)>Math.abs(dy))h=w/r;else w=h*r}l.w=Math.round(w);l.h=Math.round(h)}controls();render()}catch(err){drag=null;status('エラー: '+(err&&err.message?err.message:String(err)))}});
 for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>{drag=null;inkPointer=null;inkLast=null;inkLastWidth=null;releaseInteraction('image');releaseInteraction('draw');});
 $('export').onclick=()=>{try{const out=document.createElement('canvas');out.width=canvasW;out.height=canvasH;const c=out.getContext('2d');if(!$('transparent').checked){c.fillStyle=$('bgcolor').value;c.fillRect(0,0,canvasW,canvasH)}drawBgMedia(c,canvasW,canvasH,false);for(const l of layers){c.save();c.globalAlpha=l.opacity;c.translate(l.x+l.w/2,l.y+l.h/2);c.rotate((l.angle||0)*Math.PI/180);c.drawImage(layerImage(l),-l.w/2,-l.h/2,l.w,l.h);c.restore()}c.drawImage(ink,0,0);out.toBlob(blob=>{if(!blob){status('PNG作成に失敗しました');return}if(downloadUrl)URL.revokeObjectURL(downloadUrl);downloadUrl=URL.createObjectURL(blob);const a=$('downloadLink');a.href=downloadUrl;a.download='oshiclock.png';a.style.display='inline-block';a.click();status('PNGを保存しました')},'image/png')}catch(err){status('出力に失敗しました')}};
@@ -3500,12 +3511,14 @@ window.addEventListener('error',e=>{status('エラー: '+e.message)});
 
   stage.addEventListener('pointerdown', function(e){
     if(e.button !== 0 && e.pointerType === 'mouse') return;
+    if(e.pointerType === 'touch' && activeInteractionMode === 'pinch') return;
     const t = e.target;
     if(t.closest('button,a,input,select,textarea,label,.toolbar,.quick-actions,.preview-panel>.hint')) return;
     const onCanvas = (t === canvasEl || (canvasEl && canvasEl.contains(t)));
     if(onCanvas && !isClickOnEmptyCanvas(e)) return;
 
     if(activeInteractionMode && activeInteractionMode !== 'scroll') return;
+    if(e.pointerType === 'touch' && window.matchMedia('(max-width:800px)').matches) return;
     if(!claimInteraction('scroll')) return;
     if(onCanvas){
       e.stopImmediatePropagation();
@@ -4115,13 +4128,13 @@ try{
     }
     if(foldTabBtn){
       if(foldStage===0){
-        foldTabBtn.textContent='▾ 折りたたむ（バナー→タイトル）';
+        foldTabBtn.textContent='▾ 折りたたむ';
         foldTabBtn.setAttribute('aria-expanded','true');
       }else if(foldStage===1){
-        foldTabBtn.textContent='▾ タイトルも折りたたむ';
+        foldTabBtn.textContent='▾ 折りたたむ';
         foldTabBtn.setAttribute('aria-expanded','true');
       }else{
-        foldTabBtn.textContent='▴ すべて開く';
+        foldTabBtn.textContent='▴ 開く';
         foldTabBtn.setAttribute('aria-expanded','false');
       }
     }
@@ -4149,7 +4162,7 @@ try{
       gestureModeBtn.classList.toggle('is-active',imageMoveLocked);
     }
     if(stageGestureText){
-      stageGestureText.textContent=imageMoveLocked
+      stageGestureText.textContent=''
         ?'操作：画像移動ロック中（1本指＝スクロール／2本指＝ピンチ拡縮）'
         :'操作：1本指＝画像移動（余白はスクロール）／2本指＝ピンチ拡縮（画像選択中でも動作）';
     }
@@ -4256,7 +4269,7 @@ try{
 
     stage.addEventListener('touchmove',e=>{
       if(!mq.matches)return;
-      if(e.touches.length===2&&pinchStartDist>0){
+      if(e.touches.length>=2&&pinchStartDist>0){
         e.preventDefault();
         e.stopPropagation();
         const curDist=dist(e.touches[0],e.touches[1]);
