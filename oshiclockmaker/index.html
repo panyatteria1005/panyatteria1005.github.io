@@ -13,7 +13,7 @@
 <meta property="og:title" content="推し時計メイカー by ぱにゃまりあん">
 <meta property="og:description" content="お気に入りの画像や背景で推し時計を作れるWebツール（ローカル処理・外部送信なし）">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://booth.pm/ja/items/8890036">
+<meta property="og:url" content="https://panyatteria1005.github.io/oshiclockmaker/index.html">
 <meta property="og:image" content="https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="推し時計メイカー by ぱにゃまりあん">
@@ -65,13 +65,7 @@ body{
   backdrop-filter:blur(10px);
   border-bottom:2px solid #59a8cf;
   box-shadow:0 6px 20px rgba(0,119,182,.12);
-  overflow:hidden;
-  transform:translateZ(0);
-  will-change:transform;
   overscroll-behavior:none;
-}
-.top-sticky-bg{
-  display:none;
 }
 header{
   position:relative;
@@ -119,7 +113,6 @@ header .byline{
   box-shadow:0 4px 12px rgba(255,79,139,.28);
 }
 
-
 .header-post-label{
   font-family:var(--font-pop);
   font-size:clamp(13px,1.45vw,17px);
@@ -130,7 +123,6 @@ header .byline{
   text-shadow:0 2px 6px rgba(0,38,72,.55);
   white-space:nowrap;
 }
-
 
 .header-post-group{
   display:inline-flex;
@@ -245,22 +237,16 @@ header p{
   align-items:stretch;
   gap:10px;
 }
-.booth-banner-row::before{
-  content:none;
-}
-.booth-banner-row:has(.booth-banner:hover)::before,
-.booth-banner-row:has(.booth-banner:focus-visible)::before{
-  opacity:1;
-  transform:scale(1.02);
-}
 .x-icon-link{
   position:relative;
   z-index:2;
   display:flex;
+  flex-direction:column;
   align-items:center;
   justify-content:center;
-  width:74px;
-  min-height:64px;
+  gap:2px;
+  width:78px;
+  min-height:68px;
   flex-shrink:0;
   color:#fff;
   text-decoration:none;
@@ -269,6 +255,23 @@ header p{
   box-shadow:none;
   filter:drop-shadow(0 0 2px #fff) drop-shadow(0 5px 12px rgba(0,55,95,.34));
   transition:transform .16s ease,filter .16s ease;
+}
+.x-author-label{
+  display:inline-block;
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  font-size:13px;
+  font-weight:900;
+  line-height:1.2;
+  letter-spacing:.08em;
+  color:#004e7c;
+  background:#ffffff;
+  border:2px solid #0079b8;
+  border-radius:999px;
+  padding:2px 10px;
+  white-space:nowrap;
+  box-shadow:0 3px 8px rgba(0,40,72,.26);
+  -webkit-text-stroke:0;
+  text-shadow:none;
 }
 .x-icon-link:hover{
   transform:translateY(-2px) scale(1.04);
@@ -317,10 +320,6 @@ header p{
   transform:translateY(-2px);
   border-color:#ffffff;
   box-shadow:0 10px 24px rgba(0,119,182,.35);
-}
-.booth-banner img,
-.booth-banner::after{
-  display:none;
 }
 .booth-meta{position:relative;z-index:2;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .booth-headline-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -414,7 +413,6 @@ header p{
   paint-order:stroke fill;
   text-shadow:0 0 2px #fff,0 0 4px #fff,0 2px 4px rgba(0,25,52,.45);
 }
-.booth-sub{display:none}
 .booth-cta{
   position:relative;
   z-index:2;
@@ -536,7 +534,8 @@ button.secondary{
   border:1.5px solid #a8dcf0;
   box-shadow:none;
 }
-button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none;background:#dce6ed;color:#6c8494;border-color:#c2d1dc;filter:none;transform:none}
+.quick-btn:disabled{opacity:.52;cursor:not-allowed;background:#e4edf2;color:#6c8494;border-color:#c4d3dc;box-shadow:none;transform:none;filter:none}
 button:not(:disabled):hover{filter:brightness(1.06);transform:translateY(-1px)}
 button:not(:disabled):active{transform:translateY(1px)}
 button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,.booth-banner:focus-visible,.quick-btn:focus-visible,.x-icon-link:focus-visible{
@@ -617,15 +616,15 @@ label,.setting-content p{line-height:1.65}
 .layers li.folder-title .folder-chevron{display:inline-block;width:12px;text-align:center;font-size:10px;opacity:.85}
 .layers li.folder-title .folder-icon{display:inline-flex;align-items:center;flex:0 0 auto;color:#0077b6}
 .layers li.layer-in-folder{margin-left:18px;border-left:3px solid #79c5e8;background:#f2fbff}
-.layers li .layer-icon{display:inline-flex;align-items:center;flex:0 0 auto;color:#3d7294;margin-right:5px;vertical-align:middle}
+.layers li .layer-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:0 0 16px;color:#3d7294;margin-right:0}
 .layers li.active .layer-icon{color:#0069a3}
-.layers li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.layers li>span:first-child{display:inline-flex;align-items:center;gap:6px;flex:1;min-width:0;overflow:hidden;font-weight:600}
+.layers li .layer-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .layers button{padding:4px 9px;min-height:28px;font-size:11px}
 .layers li.drag-over-top{border-top:3px solid #007fb8}
 .layers li.drag-over-bottom{border-bottom:3px solid #007fb8}
 .layers li.dragging{opacity:.5}
 .layers li.folder-title.drag-over-folder{background:#cceeff;border-color:#007fb8}
-
 
 .rgb label{display:flex;align-items:center;gap:7px;font-size:12px;margin:8px 0;color:#124566}
 .rgb input{flex:1;min-width:60px}
@@ -636,7 +635,7 @@ label,.setting-content p{line-height:1.65}
 
 .preview-panel{
   align-self:start;
-  overflow:visible;
+  overflow:clip;
   border-top:4px solid #00b4d8;
   touch-action:pan-y;
 }
@@ -646,8 +645,7 @@ label,.setting-content p{line-height:1.65}
   touch-action:manipulation;
 }
 .preview-panel .toolbar{
-  position:sticky;
-  top:var(--sticky-top);
+  position:static;
   z-index:35;
   display:flex;gap:10px;flex-wrap:wrap;align-items:center;
   width:100%;
@@ -1028,7 +1026,6 @@ body.output-preview-mode #status{
   opacity:.85;
 }
 
-
 .zoom-control{
   display:inline-flex;
   flex-direction:row;
@@ -1199,7 +1196,7 @@ body.output-preview-mode #status{
   position:relative;
   z-index:20;
   display:grid;
-  grid-template-columns:repeat(7,minmax(0,1fr));
+  grid-template-columns:repeat(8,minmax(0,1fr));
   gap:8px;
   margin-top:8px;
   padding:8px;
@@ -1244,21 +1241,16 @@ body.output-preview-mode #status{
   min-height:20px;
   padding:8px 10px 2px;
 }
-#downloadLink{
-  background:#dff6ff !important;
-  border:2px solid #00a8e0 !important;
-  color:#0069a3 !important;
-  border-radius:999px !important;
-}
 
 @media(max-width:960px){
-  .quick-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .quick-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(max-width:800px){
   header{padding:10px 14px}
   .booth-banner-wrap{padding:0 10px;margin:4px auto 6px}
   .booth-banner-row{gap:6px}
-  .x-icon-link{width:56px;min-height:48px}
+  .x-icon-link{width:64px;min-height:58px}
+  .x-author-label{font-size:11.5px;padding:2px 8px}
   .x-cat-shape{width:52px;height:45px;clip-path:path("M10.4 3 L17.8 11.3 Q26 9.1 34.2 11.3 L41.6 3 L44.6 16.5 Q49 22.5 48.1 30.3 Q47.2 41.6 26 42.5 Q4.8 41.6 3.9 30.3 Q3 22.5 7.4 16.5 Z")}
   .x-icon-link svg{width:16px;height:16px;transform:translateY(2px)}
   .booth-banner{min-height:58px;height:auto;padding:6px 10px;overflow:hidden}
@@ -1270,11 +1262,11 @@ body.output-preview-mode #status{
   main>.panel{width:100%}
   .panel{border-radius:16px;padding:10px;touch-action:pan-y}
   aside.panel .layers li{touch-action:pan-y}
-  .preview-panel{order:-1;position:static;max-height:none;overflow:visible;padding:8px;border-top:4px solid #00b4d8}
+  .preview-panel{order:-1;position:static;max-height:none;overflow:clip;padding:8px;border-top:4px solid #00b4d8}
   .preview-panel .stage{min-height:175px;height:30vh;max-height:34vh;padding-top:6px;padding-bottom:14px;padding-inline:max(20px,var(--stage-pad-x,120px))}
   .preview-panel>.hint{display:none}
-  .preview-panel .toolbar{position:sticky;top:var(--sticky-top);z-index:35;width:100%;background:#eaf8ff;margin-bottom:6px;padding:7px 10px}
-  .quick-actions{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:6px;margin-top:8px}
+  .preview-panel .toolbar{position:static;z-index:35;width:100%;background:#eaf8ff;margin-bottom:6px;padding:7px 10px}
+  .quick-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:6px;margin-top:8px}
   .quick-btn{min-height:60px;padding:7px 3px;font-size:11px;gap:4px}
   .quick-btn svg{width:20px;height:20px}
   .setting-group>summary{padding:14px 12px;font-size:14px}
@@ -1361,7 +1353,6 @@ body.output-preview-mode #status{
   stroke-linecap:round;stroke-linejoin:round;
 }
 
-
 .share-backdrop{
   position:fixed;inset:0;z-index:10001;
   display:none;align-items:center;justify-content:center;
@@ -1369,7 +1360,7 @@ body.output-preview-mode #status{
   background:rgba(5,28,46,.56);
   backdrop-filter:blur(3px);
 }
-.share-backdrop.is-open{display:flex}
+.share-backdrop.is-open{display:flex !important}
 .share-dialog{
   width:min(440px,100%);
   background:#ffffff;
@@ -1419,11 +1410,8 @@ body.output-preview-mode #status{
   filter:brightness(1.06);
 }
 .share-site-link.is-x{background:#0f1419;color:#ffffff}
-.share-site-link.is-line{background:#06c755;color:#ffffff}
-.share-site-link.is-fb{background:#1877f2;color:#ffffff}
-.share-site-link.is-bsky{background:#0085ff;color:#ffffff}
-.share-site-link.is-threads{background:#222222;color:#ffffff}
-.share-site-link.is-hatena{background:#00a4de;color:#ffffff}
+.share-site-link.is-ig{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#ffffff}
+.share-site-link.is-tt{background:#111111;color:#ffffff;border:1.5px solid #25f4ee}
 .share-sub-actions{
   display:flex;
   gap:8px;
@@ -1440,7 +1428,80 @@ body.output-preview-mode #status{
   justify-content:flex-end;
   gap:8px;
 }
-
+.share-preview-box{
+  margin:0 0 14px;
+  padding:8px;
+  border-radius:14px;
+  background:#eef8fd;
+  border:1.5px solid #b8e2f4;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  max-height:240px;
+  overflow:hidden;
+}
+.share-preview-box img{
+  max-width:100%;
+  max-height:220px;
+  object-fit:contain;
+  border-radius:8px;
+  display:block;
+  box-shadow:0 4px 12px rgba(0,40,72,.14);
+}
+.site-share-card{
+  margin:0 0 14px;
+  border-radius:14px;
+  overflow:hidden;
+  border:1.5px solid #b8e2f4;
+  background:#f3fafe;
+}
+.site-share-card img{
+  width:100%;
+  max-height:176px;
+  object-fit:cover;
+  display:block;
+  background:#dceff8;
+}
+.site-share-card-body{
+  padding:10px 12px;
+}
+.site-share-card-title{
+  font-size:13.5px;
+  font-weight:800;
+  color:#004e7c;
+  line-height:1.35;
+}
+.site-share-card-desc{
+  margin-top:3px;
+  font-size:11.5px;
+  color:#3b6987;
+  line-height:1.45;
+}
+.site-share-url-row{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  margin:0 0 14px;
+}
+.site-share-url-input{
+  flex:1;
+  min-width:0;
+  font-family:var(--mono);
+  font-size:12px;
+  padding:8px 10px;
+  border-radius:10px;
+  border:1.5px solid #a8dcf0;
+  background:#ffffff !important;
+  color:#0c3554 !important;
+}
+.site-share-copy-btn{
+  flex-shrink:0;
+  min-height:36px;
+  padding:7px 12px;
+  border-radius:10px;
+  font-size:12px;
+  font-weight:800;
+}
 
 .banner-share-btn{
   position:relative;
@@ -1449,7 +1510,7 @@ body.output-preview-mode #status{
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:1px;
+  gap:2px;
   width:76px;
   min-height:64px;
   flex-shrink:0;
@@ -1516,7 +1577,6 @@ body.output-preview-mode .banner-share-btn{
 </head>
 <body>
 <div class="top-sticky" id="topSticky">
-<div class="top-sticky-bg" id="topStickyBg" aria-hidden="true"></div>
 <header>
   <div class="header-inner">
     <div class="title-group">
@@ -1554,11 +1614,12 @@ body.output-preview-mode .banner-share-btn{
 
 <div class="booth-banner-wrap">
   <div class="booth-banner-row">
-    <button id="shareSiteBtn" type="button" class="banner-share-btn" aria-label="サイトをシェア" title="サイトをシェア"><span class="share-sparkle" aria-hidden="true">✦</span><span>サイトを<br>シェア</span></button>
-    <a class="x-icon-link" href="https://x.com/panyatteria" target="_blank" rel="noopener noreferrer" aria-label="X（@panyatteria）を開く" title="X（@panyatteria）">
+    <button id="shareSiteBtn" type="button" class="banner-share-btn" aria-label="サイトをシェア" title="サイトをシェア"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>サイトを<br>シェア</span></button>
+    <a class="x-icon-link" href="https://x.com/panyatteria" target="_blank" rel="noopener noreferrer" aria-label="X（作者・@panyatteria）を開く" title="X（作者・@panyatteria）">
       <span class="x-cat-shape" aria-hidden="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       </span>
+      <span class="x-author-label">作者</span>
     </a>
     <a class="booth-banner" href="https://booth.pm/ja/items/8890036" target="_blank" rel="noopener noreferrer">
       <div class="booth-meta">
@@ -1567,7 +1628,6 @@ body.output-preview-mode .banner-share-btn{
           <div class="booth-lead"><span class="oshi-clock"><span class="oshi-kanji">推</span>し時計</span>の素材はこちら</div>
         </div>
         <div class="booth-title">素材はBOOTHでも販売しています（Xで一部無料配布中）</div>
-        <div class="booth-sub">https://booth.pm/ja/items/8890036</div>
       </div>
       <span class="booth-cta">BOOTHを見る ↗</span>
     </a>
@@ -1590,8 +1650,50 @@ body.output-preview-mode .banner-share-btn{
         <p class="hint">PNG・JPG/JPEGを複数読み込み、背景GIFの上に合成できます。</p>
       </div>
     </details>
+    <details class="setting-group" id="secCanvas">
+      <summary>2. キャンバス</summary>
+      <div class="setting-content">
+        <div class="row">
+          <label><input id="transparent" type="checkbox" checked> 背景を透明にする</label>
+          <label>背景色 <input id="bgcolor" type="color" value="#ffffff" disabled></label>
+        </div>
+        <div class="row">
+          <label>サイズのプリセット <select id="preset">
+            <option value="custom">カスタム</option>
+            <option value="1080x1920">1080 × 1920</option>
+            <option value="1920x1080">スマホ横 16:9（1920 × 1080）</option>
+            <option value="1080x1350">縦長 4:5（1080 × 1350）</option>
+            <option value="1080x1080">正方形 1:1（1080 × 1080）</option>
+          </select></label>
+          <button id="applypreset" type="button" class="secondary">適用</button>
+        </div>
+        <div class="row">
+          <label>縦横比 <select id="ratio">
+            <option value="9:16">スマホ縦 9:16</option>
+            <option value="16:9">スマホ横 16:9</option>
+            <option value="9:19.5">縦長スマホ 9:19.5</option>
+            <option value="4:5">縦長 4:5</option>
+            <option value="1:1">正方形 1:1</option>
+            <option value="custom">自由設定</option>
+          </select></label>
+          <label>基準 <select id="anchor">
+            <option value="width">横幅を固定</option>
+            <option value="height">高さを固定</option>
+          </select></label>
+        </div>
+        <div class="row"><button id="applyRatio" class="secondary" type="button">縦横比を適用</button></div>
+        <div class="fields">
+          <label>横幅 (px)<input id="cw" type="number" min="1" max="12000" value="1000"></label>
+          <label>高さ (px)<input id="ch" type="number" min="1" max="12000" value="700"></label>
+        </div>
+        <div class="row">
+          <button id="resize" class="secondary">キャンバス変更</button>
+          <button id="fit" class="secondary">画像全体に合わせる</button>
+        </div>
+      </div>
+    </details>
     <details class="setting-group" id="secLayers">
-      <summary>2. レイヤー（上が手前）</summary>
+      <summary>3. レイヤー（上が手前）</summary>
       <div class="setting-content">
         <div class="row">
           <input id="newFolderName" type="text" placeholder="新しいフォルダ名" aria-label="新しいフォルダ名" style="width:100%;padding:8px 10px;border:1px solid #b6cde4;border-radius:8px">
@@ -1685,54 +1787,13 @@ body.output-preview-mode .banner-share-btn{
       </div>
     </details>
     <details class="setting-group" id="secExport">
-      <summary>5. キャンバスと出力</summary>
+      <summary>6. 出力</summary>
       <div class="setting-content">
-        <div class="row">
-          <label><input id="transparent" type="checkbox" checked> 背景を透明にする</label>
-          <label>背景色 <input id="bgcolor" type="color" value="#ffffff" disabled></label>
-        </div>
-        <div class="row">
-          <label>サイズのプリセット <select id="preset">
-            <option value="custom">カスタム</option>
-            <option value="1080x1920">スマホ縦 9:16（1080 × 1920）</option>
-            <option value="1920x1080">スマホ横 16:9（1920 × 1080）</option>
-            <option value="1080x1350">縦長 4:5（1080 × 1350）</option>
-            <option value="1080x1080">正方形 1:1（1080 × 1080）</option>
-            <option value="1170x2532">スマホ縦 1170 × 2532</option>
-            <option value="720x1280">軽量スマホ縦 9:16（720 × 1280）</option>
-          </select></label>
-          <button id="applypreset" type="button" class="secondary">適用</button>
-        </div>
-        <div class="row">
-          <label>縦横比 <select id="ratio">
-            <option value="9:16">スマホ縦 9:16</option>
-            <option value="16:9">スマホ横 16:9</option>
-            <option value="9:19.5">縦長スマホ 9:19.5</option>
-            <option value="4:5">縦長 4:5</option>
-            <option value="1:1">正方形 1:1</option>
-            <option value="custom">自由設定</option>
-          </select></label>
-          <label>基準 <select id="anchor">
-            <option value="width">横幅を固定</option>
-            <option value="height">高さを固定</option>
-          </select></label>
-        </div>
-        <div class="row"><button id="applyRatio" class="secondary" type="button">縦横比を適用</button></div>
-        <div class="fields">
-          <label>横幅 (px)<input id="cw" type="number" min="1" max="12000" value="1000"></label>
-          <label>高さ (px)<input id="ch" type="number" min="1" max="12000" value="700"></label>
-        </div>
-        <div class="row">
-          <button id="resize" class="secondary">キャンバス変更</button>
-          <button id="fit" class="secondary">画像全体に合わせる</button>
-        </div>
         <div class="row">
           <button id="export" type="button">PNG保存</button>
           <button id="exportGif" type="button">GIF保存</button>
-          <button id="shareSiteBtnExport" type="button" class="secondary js-share-site-btn">サイトをシェア</button>
           <button id="shareImageBtn" type="button" class="secondary">画像をシェア</button>
-          <a id="downloadLink" href="#" download="oshiclock.png" style="display:none;background:#d9efff;border:1px solid #4b9bd4;color:#064a80;padding:10px;border-radius:8px;font-weight:700;text-decoration:none">保存リンク</a>
-        </div>
+                  </div>
         <p class="hint">GIF出力は最大100フレーム・各辺1200pxまで。</p>
       </div>
     </details>
@@ -1799,6 +1860,10 @@ body.output-preview-mode .banner-share-btn{
       <button type="button" class="quick-btn" id="quickAddImage" data-action="add-image">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-4.5-4.5L7 20"/></svg>
         <span>画像を追加</span>
+      </button>
+      <button type="button" class="quick-btn" data-target="secCanvas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+        <span>キャンバス</span>
       </button>
       <button type="button" class="quick-btn" data-target="secLayers">
         <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 3 2 8.5 12 14 22 8.5 12 3"/><polyline points="2 13 12 18.5 22 13"/><polyline points="2 17.5 12 22 22 17.5"/></svg>
@@ -1935,14 +2000,13 @@ function syncStickyBgClip(){}
 function syncStickyOffset(){
   const top=$('topSticky');
   if(!top)return;
-  const h=Math.round(top.getBoundingClientRect().height||top.offsetHeight||0);
-  document.documentElement.style.setProperty('--sticky-top',(h+8)+'px');
+  const h=Math.max(0,Math.round(top.getBoundingClientRect().height||top.offsetHeight||0));
+  document.documentElement.style.setProperty('--sticky-top',h+'px');
   const tb=document.querySelector('.preview-panel .toolbar');
   if(tb){
     const th=Math.round(tb.getBoundingClientRect().height||tb.offsetHeight||0);
     document.documentElement.style.setProperty('--toolbar-h',(th+10)+'px');
   }
-  syncStickyBgClip();
 }
 syncStickyOffset();
 window.addEventListener('resize',syncStickyOffset);
@@ -2053,7 +2117,6 @@ function syncUndo(){$('undoBtn').disabled=!hist.length}
 function undo(){if(!hist.length){status('戻せる操作がありません');return}const s=hist.pop();layers=s.layers.map(l=>({...l}));folders=s.folders.map(f=>({collapsed:false,...f}));folderSeq=s.folderSeq;selected=s.selected;canvasW=s.canvasW;canvasH=s.canvasH;seq=s.seq;$('cw').value=canvasW;$('ch').value=canvasH;$('transparent').checked=s.transparent;$('bgcolor').disabled=s.transparent;$('bgcolor').value=s.bgcolor;ink.width=canvasW;ink.height=canvasH;inkCtx=ink.getContext('2d');inkCtx.clearRect(0,0,ink.width,ink.height);if(s.ink&&s.ink.width&&s.ink.height)inkCtx.drawImage(s.ink,0,0);syncUndo();update();status('元に戻しました')}
 $('undoBtn').onclick=undo;
 let clockCanvasFitEnabled=false,prevCanvasSize=null;
-let clockImageFitEnabled=false,prevLayerRect=null;
 function syncClockFitAvailability(){
   const canvasFitBtn=$('clockCanvasFitBtn');
   const imageFitBtn=$('clockImageFitBtn');
@@ -2079,9 +2142,7 @@ function syncClockFitAvailability(){
       prevCanvasSize=null;
     }
     clockCanvasFitEnabled=false;
-    clockImageFitEnabled=false;
-    prevLayerRect=null;
-  }
+}
   if(canvasFitBtn){
     canvasFitBtn.disabled=(clockTemplateStage===0);
     canvasFitBtn.setAttribute('aria-pressed',String(clockTemplateStage>0&&clockCanvasFitEnabled));
@@ -2213,9 +2274,6 @@ function toggleClockCanvasFit(){
     status('キャンバスサイズを元に戻しました（'+canvasW+' × '+canvasH+' px）');
   }
 }
-function syncClockImageFitBtn(){
-  syncClockFitAvailability();
-}
 function toggleClockImageFit(){
   if(clockTemplateStage===0){status('先に「推し時計ガイドを表示」をONにしてください');return}
   const l=sel();
@@ -2233,10 +2291,7 @@ function toggleClockImageFit(){
   l.h=nh;
   l.x=Math.round(r.dx+(targetW-nw)/2);
   l.y=Math.round(r.dy);
-  clockImageFitEnabled=false;
-  prevLayerRect=null;
-  syncClockImageFitBtn();
-  update();
+update();
   status('縦幅基準・アスペクト比維持で画像をフィットしました（'+nw+' × '+nh+' px）');
 }
 let outputPreviewSlotTimer=null;
@@ -2374,7 +2429,7 @@ function inkStroke(a,b,e){
 }
 $('drawMode').addEventListener('change',()=>{canvas.style.cursor=$('drawMode').checked?'crosshair':'grab';inkPointer=null;drag=null;status($('drawMode').checked?'手書きモード':'画像編集モード')});
 $('undoInk').onclick=()=>{if(!inkHistory.length){status('戻せる線がありません');return}save();syncInk();inkCtx.putImageData(inkHistory.pop(),0,0);render()};
-$('clearInk').onclick=()=>{save();syncInk();saveInk();inkCtx.clearRect(0,0,ink.width,ink.height);render();status('手書きを消去しました')};
+$('clearInk').onclick=()=>{save();syncInk();saveInk();inkCtx.clearRect(0,0,ink.width,ink.height);render();syncShareImageAvailability();status('手書きを消去しました')};
 function render(){try{syncInk();const z=Number($('zoom').value)||0.5,pad=outputPreviewMode!==0?0:editPad,ew=canvasW+pad*2,eh=canvasH+pad*2;if(canvas.width!==ew)canvas.width=ew;if(canvas.height!==eh)canvas.height=eh;canvas.style.width=ew*z+'px';canvas.style.height=eh*z+'px';ctx.clearRect(0,0,ew,eh);ctx.save();ctx.translate(pad,pad);let p=16;for(let y=0;y<canvasH;y+=p)for(let x=0;x<canvasW;x+=p){ctx.fillStyle=((x/p+y/p)%2===0)?'#fff':'#e8e8e8';ctx.fillRect(x,y,p,p)}if(!$('transparent').checked){ctx.fillStyle=$('bgcolor').value;ctx.fillRect(0,0,canvasW,canvasH)}drawBgMedia(ctx,canvasW,canvasH,false);
 for(const l of layers){ctx.save();ctx.globalAlpha=l.opacity;ctx.translate(l.x+l.w/2,l.y+l.h/2);ctx.rotate((l.angle||0)*Math.PI/180);ctx.drawImage(layerImage(l),-l.w/2,-l.h/2,l.w,l.h);ctx.restore()}ctx.globalAlpha=1;ctx.drawImage(ink,0,0);if(outputPreviewMode!==2){ctx.save();ctx.fillStyle='rgba(13,29,51,0.43)';ctx.fillRect(-editPad,-editPad,canvasW+editPad*2,editPad);ctx.fillRect(-editPad,canvasH,canvasW+editPad*2,editPad);ctx.fillRect(-editPad,0,editPad,canvasH);ctx.fillRect(canvasW,0,editPad,canvasH);ctx.restore();if(clockTemplateStage>0)drawClockGuide(ctx,canvasW,canvasH,clockTemplateStage===2);}const l=outputPreviewMode!==0?null:sel();if(l){ctx.strokeStyle='#1379d4';ctx.lineWidth=2/z;ctx.save();ctx.translate(l.x+l.w/2,l.y+l.h/2);ctx.rotate((l.angle||0)*Math.PI/180);ctx.strokeRect(-l.w/2,-l.h/2,l.w,l.h);ctx.fillStyle='#1379d4';ctx.fillRect(l.w/2-6/z,l.h/2-6/z,12/z,12/z);ctx.save();ctx.strokeStyle='#ffffff';ctx.lineWidth=6/z;ctx.beginPath();ctx.moveTo(0,-l.h/2);ctx.lineTo(0,-l.h/2-40/z);ctx.stroke();ctx.strokeStyle='#0960a5';ctx.lineWidth=3/z;ctx.stroke();ctx.shadowColor='#0a376b99';ctx.shadowBlur=9/z;ctx.shadowOffsetY=2/z;ctx.beginPath();ctx.arc(0,-l.h/2-48/z,18/z,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.shadowColor='transparent';ctx.lineWidth=4/z;ctx.strokeStyle='#147dc3';ctx.stroke();ctx.beginPath();ctx.arc(0,-l.h/2-48/z,9/z,-Math.PI*.85,Math.PI*.55);ctx.strokeStyle='#0d5e9f';ctx.lineWidth=3/z;ctx.stroke();ctx.beginPath();ctx.moveTo(9/z,-l.h/2-55/z);ctx.lineTo(12/z,-l.h/2-43/z);ctx.lineTo(2/z,-l.h/2-47/z);ctx.closePath();ctx.fillStyle='#0d5e9f';ctx.fill();ctx.save();ctx.rotate(-(l.angle||0)*Math.PI/180);ctx.font=`700 ${Math.max(9,Math.round(10/z))}px "Hiragino Maru Gothic ProN","Yu Gothic",sans-serif`;ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=3/z;ctx.strokeStyle='#ffffff';ctx.strokeText('推し時計',0,-l.h/2-26/z);ctx.fillStyle='#004e7c';ctx.fillText('推し時計',0,-l.h/2-26/z);ctx.restore();ctx.restore();ctx.restore()}ctx.restore();$('sizeLabel').textContent=canvasW+' × '+canvasH+' px';const st=document.querySelector('.stage');if(st){const rect=canvas.getBoundingClientRect();const dispW=rect.width||(ew*z);const dispH=rect.height||(eh*z);const padX=Math.max(120,Math.round(dispW*0.65));const padY=0;st.style.setProperty('--stage-pad-x',padX+'px');st.style.setProperty('--stage-pad-y',padY+'px')}}catch(err){status('描画エラー: '+(err&&err.message?err.message:String(err)))}}
 function controls(){const l=sel();for(const id of ['x','y','w','h']){$(id).disabled=!l;$(id).value=l?Math.round(l[id]):''}for(const id of ['tintEnabled','red','green','blue'])$(id).disabled=!l;$('invert').disabled=!l;$('brightness').disabled=!l;$('resetEffects').disabled=!l;$('invert').checked=l?l.invert:false;$('brightness').value=l?l.brightness:0;$('brightnessValue').textContent=$('brightness').value;$('tintEnabled').checked=l?l.tintEnabled:false;for(const k of ['red','green','blue']){$(k).value=l?l[k]:(k==='red'?255:80);$(k+'Value').textContent=$(k).value}$('angle').disabled=!l;$('angle').value=l?l.angle:0;$('rotreset').disabled=!l;$('opacity').disabled=!l;$('opacity').value=l?Math.round(l.opacity*100):100;$('opacityValue').textContent=$('opacity').value+'%';const sc=l?Math.round((l.w/l.img.naturalWidth)*100):100;$('scale').disabled=!l;$('scale').value=clamp(sc,10,300);$('scaleValue').textContent=sc+'%';if($('previewLayerScale')){$('previewLayerScale').disabled=!l;$('previewLayerScale').value=clamp(sc,10,300);}if($('previewLayerScaleValue')){$('previewLayerScaleValue').textContent=sc+'%';}
@@ -2444,7 +2499,10 @@ function list(){
     icon.className='layer-icon';
     icon.setAttribute('aria-hidden','true');
     icon.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-4.5-4.5L7 20"/></svg>';
-    span.append(icon,document.createTextNode(l.name));
+    let label=document.createElement('span');
+    label.className='layer-name';
+    label.textContent=l.name;
+    span.append(icon,label);
     li.append(span);
     let trash=document.createElement('button');
     trash.type='button';
@@ -2639,8 +2697,58 @@ function list(){
     fs.value=sel()?.folder||'';
   }
 }
-function update(){list();controls();render()}
-let editingLayerId=null;
+function hasCreatedImage(){
+  const hasLayers = Array.isArray(layers) && layers.length > 0;
+  const hasGif = Array.isArray(gifFrames) && gifFrames.length > 0;
+  const hasVideo = Boolean(bgVideo);
+  const hasInk = (() => {
+    try {
+      if(!ink || !ink.width || !ink.height) return false;
+      const d = ink.getContext('2d').getImageData(0, 0, ink.width, ink.height).data;
+      for(let i = 3; i < d.length; i += 4){
+        if(d[i] !== 0) return true;
+      }
+      return false;
+    } catch(_) {
+      return false;
+    }
+  })();
+  return hasLayers || hasGif || hasVideo || hasInk;
+}
+function syncShareImageAvailability(){
+  const available = hasCreatedImage();
+  const shareBtn = $('shareImageBtn');
+  if(shareBtn){
+    shareBtn.disabled = !available;
+    shareBtn.setAttribute('aria-disabled', String(!available));
+    shareBtn.title = available ? '' : '画像・背景・手書きを作成するとシェアできます';
+  }
+  const quickShare = $('quickShareImage');
+  if(quickShare){
+    quickShare.disabled = !available;
+    quickShare.setAttribute('aria-disabled', String(!available));
+    quickShare.title = available ? '' : '画像・背景・手書きを作成するとシェアできます';
+  }
+  const exportBtn = $('export');
+  if(exportBtn){
+    exportBtn.disabled = !available;
+    exportBtn.setAttribute('aria-disabled', String(!available));
+    exportBtn.title = available ? '' : '画像・背景・手書きを作成するとPNG出力できます';
+  }
+  const quickExport = $('quickExportPng');
+  if(quickExport){
+    quickExport.disabled = !available;
+    quickExport.setAttribute('aria-disabled', String(!available));
+    quickExport.title = available ? '' : '画像・背景・手書きを作成するとPNG出力できます';
+  }
+  const exportGifBtn = $('exportGif');
+  if(exportGifBtn){
+    exportGifBtn.disabled = !available;
+    exportGifBtn.setAttribute('aria-disabled', String(!available));
+    exportGifBtn.title = available ? '' : '画像・背景・手書きを作成するとGIF出力できます';
+  }
+}
+function update(){list();controls();render();syncShareImageAvailability()}
 function startInlineLayerRename(l){
   if(!l)return;
   editingLayerId=l.id;
@@ -2660,8 +2768,7 @@ function startInlineLayerRename(l){
     if(committed)return;
     committed=true;
     const next=input.value.trim();
-    editingLayerId=null;
-    if(apply&&next&&next!==l.name){
+if(apply&&next&&next!==l.name){
       save();
       l.name=next;
       update();
@@ -2921,13 +3028,15 @@ $('applypreset').addEventListener('click',()=>{$('resize').click()});
 $('resize').onclick=()=>{const w=Math.round(num('cw',canvasW)),h=Math.round(num('ch',canvasH));if(w<1||h<1||w>12000||h>12000||w*h>30000000){status('各辺1～12000px、3000万画素以内にしてください');return}save();canvasW=w;canvasH=h;clockCanvasFitEnabled=false;prevCanvasSize=null;syncClockFitBtn();render();status('キャンバスサイズを変更しました')};
 $('fit').onclick=()=>{if(!layers.length){status('画像を追加してください');return}let minX=Math.floor(Math.min(...layers.map(l=>l.x))),minY=Math.floor(Math.min(...layers.map(l=>l.y))),maxX=Math.ceil(Math.max(...layers.map(l=>l.x+l.w))),maxY=Math.ceil(Math.max(...layers.map(l=>l.y+l.h)));let w=maxX-minX,h=maxY-minY;if(w>12000||h>12000||w*h>30000000){status('画像全体が大きすぎます');return}save();for(const l of layers){l.x-=minX;l.y-=minY}canvasW=w;canvasH=h;$('cw').value=w;$('ch').value=h;update();status('画像全体に合わせました')};
 function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width-editPad,y:(e.clientY-r.top)*canvas.height/r.height-editPad}}
-canvas.addEventListener('pointerdown',e=>{if(e.target!==canvas||(e.target.closest&&e.target.closest('.toolbar,.quick-actions')))return;if($('drawMode').checked){save();syncInk();saveInk();inkPointer=e.pointerId;inkLastWidth=null;inkLast=inkPoint(e);inkStroke(inkLast,inkLast,e);try{canvas.setPointerCapture(e.pointerId)}catch(err){}render();return}const p=point(e),z=Number($('zoom').value);let target=null,mode='move';const current=sel();if(current){const a=(current.angle||0)*Math.PI/180,cx=current.x+current.w/2,cy=current.y+current.h/2,rx=cx+(current.h/2+48/z)*Math.sin(a),ry=cy-(current.h/2+48/z)*Math.cos(a);if(Math.hypot(p.x-rx,p.y-ry)<27/z){selected=current.id;drag={id:current.id,mode:'rotate',cx,cy,lastAngle:Math.atan2(p.y-cy,p.x-cx),moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update();return}}if(current&&Math.hypot(p.x-(current.x+current.w/2+(current.w/2)*Math.cos((current.angle||0)*Math.PI/180)-(current.h/2)*Math.sin((current.angle||0)*Math.PI/180)),p.y-(current.y+current.h/2+(current.w/2)*Math.sin((current.angle||0)*Math.PI/180)+(current.h/2)*Math.cos((current.angle||0)*Math.PI/180)))<13/z){target=current;mode='resize'}else for(let i=layers.length-1;i>=0;i--){const l=layers[i],a=-(l.angle||0)*Math.PI/180,cx=l.x+l.w/2,cy=l.y+l.h/2,rx=(p.x-cx)*Math.cos(a)-(p.y-cy)*Math.sin(a),ry=(p.x-cx)*Math.sin(a)+(p.y-cy)*Math.cos(a);if(Math.abs(rx)<=l.w/2&&Math.abs(ry)<=l.h/2){target=l;break}}if(!target){selected=null;update();return}selected=target.id;drag={id:target.id,mode,start:p,x:target.x,y:target.y,w:target.w,h:target.h,moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update()});
+canvas.addEventListener('pointerdown',e=>{if(e.target!==canvas||(e.target.closest&&e.target.closest('.toolbar,.quick-actions,.preview-panel .toolbar')))return;if($('drawMode').checked){save();syncInk();saveInk();inkPointer=e.pointerId;inkLastWidth=null;inkLast=inkPoint(e);inkStroke(inkLast,inkLast,e);try{canvas.setPointerCapture(e.pointerId)}catch(err){}render();return}const p=point(e),z=Number($('zoom').value);let target=null,mode='move';const current=sel();if(current){const a=(current.angle||0)*Math.PI/180,cx=current.x+current.w/2,cy=current.y+current.h/2,rx=cx+(current.h/2+48/z)*Math.sin(a),ry=cy-(current.h/2+48/z)*Math.cos(a);if(Math.hypot(p.x-rx,p.y-ry)<27/z){selected=current.id;drag={id:current.id,mode:'rotate',cx,cy,lastAngle:Math.atan2(p.y-cy,p.x-cx),moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update();return}}if(current&&Math.hypot(p.x-(current.x+current.w/2+(current.w/2)*Math.cos((current.angle||0)*Math.PI/180)-(current.h/2)*Math.sin((current.angle||0)*Math.PI/180)),p.y-(current.y+current.h/2+(current.w/2)*Math.sin((current.angle||0)*Math.PI/180)+(current.h/2)*Math.cos((current.angle||0)*Math.PI/180)))<13/z){target=current;mode='resize'}else for(let i=layers.length-1;i>=0;i--){const l=layers[i],a=-(l.angle||0)*Math.PI/180,cx=l.x+l.w/2,cy=l.y+l.h/2,rx=(p.x-cx)*Math.cos(a)-(p.y-cy)*Math.sin(a),ry=(p.x-cx)*Math.sin(a)+(p.y-cy)*Math.cos(a);if(Math.abs(rx)<=l.w/2&&Math.abs(ry)<=l.h/2){target=l;break}}if(!target){selected=null;update();return}selected=target.id;drag={id:target.id,mode,start:p,x:target.x,y:target.y,w:target.w,h:target.h,moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update()});
 canvas.addEventListener('pointermove',e=>{if(inkPointer===e.pointerId){const evs=(typeof e.getCoalescedEvents==='function'&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];for(const ce of evs){const p=inkPoint(ce);inkStroke(inkLast,p,ce);inkLast=p;}if(e.pointerType==='pen'&&$('pressure').checked){status('手書き中（筆圧 '+Math.round((e.pressure||0)*100)+'%）')}render();return}if(!drag)return;try{const l=sel();if(!l)return;if(!drag.moved){save();drag.moved=true}const p=point(e);if(drag.mode==='rotate'){const a=Math.atan2(p.y-drag.cy,p.x-drag.cx);let d=a-drag.lastAngle;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;l.angle=((l.angle+d*180/Math.PI)%360+360)%360;drag.lastAngle=a}else if(drag.mode==='move'){l.x=Math.round(drag.x+p.x-drag.start.x);l.y=Math.round(drag.y+p.y-drag.start.y)}else{const dx=p.x-drag.start.x,dy=p.y-drag.start.y;let w=Math.max(1,drag.w+dx),h=Math.max(1,drag.h+dy);if($('lock').checked){const r=drag.w/drag.h;if(Math.abs(dx)>Math.abs(dy))h=w/r;else w=h*r}l.w=Math.round(w);l.h=Math.round(h)}controls();render()}catch(err){drag=null;status('エラー: '+(err&&err.message?err.message:String(err)))}});
-for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>{drag=null;inkPointer=null;inkLast=null;inkLastWidth=null});
-$('export').onclick=()=>{try{const out=document.createElement('canvas');out.width=canvasW;out.height=canvasH;const c=out.getContext('2d');if(!$('transparent').checked){c.fillStyle=$('bgcolor').value;c.fillRect(0,0,canvasW,canvasH)}drawBgMedia(c,canvasW,canvasH,false);for(const l of layers){c.save();c.globalAlpha=l.opacity;c.translate(l.x+l.w/2,l.y+l.h/2);c.rotate((l.angle||0)*Math.PI/180);c.drawImage(layerImage(l),-l.w/2,-l.h/2,l.w,l.h);c.restore()}c.drawImage(ink,0,0);out.toBlob(blob=>{if(!blob){status('PNG作成に失敗しました');return}if(downloadUrl)URL.revokeObjectURL(downloadUrl);downloadUrl=URL.createObjectURL(blob);const a=$('downloadLink');a.href=downloadUrl;a.download='oshiclock.png';a.style.display='inline-block';a.click();status('PNGを保存しました')},'image/png')}catch(err){status('出力に失敗しました')}};
-async function loadVideoBg(file){try{status('動画読込中...');if(gifTimer){clearTimeout(gifTimer);gifTimer=null;}gifFrames=[];gifDelays=[];gifIndex=0;gifName='';stopBgVideo();const url=URL.createObjectURL(file);const vid=document.createElement('video');vid.src=url;vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload='auto';await new Promise((res,rej)=>{vid.onloadedmetadata=res;vid.onerror=()=>rej(new Error('動画のデコードに失敗しました'));});bgVideo=vid;bgVideoUrl=url;bgVideoName=file.name;$('gifInfo').textContent='動画: '+bgVideoName+' ('+(vid.videoWidth||0)+'×'+(vid.videoHeight||0)+')';const onFrame=()=>{if(!bgVideo)return;render();bgVideoRaf=requestAnimationFrame(onFrame);};await vid.play().catch(()=>{});bgVideoRaf=requestAnimationFrame(onFrame);render();status('動画を背景に読み込みました');}catch(err){stopBgVideo();status('動画読込失敗: '+(err&&err.message?err.message:String(err)));}}async function loadGif(file){if(typeof ImageDecoder==='undefined'){status('非対応ブラウザです');return}try{status('GIF読込中...');stopBgVideo();const decoder=new ImageDecoder({data:await file.arrayBuffer(),type:'image/gif'});await decoder.tracks.ready;const count=Math.min(decoder.tracks.selectedTrack.frameCount||1,100),frames=[],delays=[];for(let i=0;i<count;i++){const res=await decoder.decode({frameIndex:i,completeFramesOnly:true}),fr=res.image,cv=document.createElement('canvas');cv.width=fr.displayWidth;cv.height=fr.displayHeight;cv.getContext('2d').drawImage(fr,0,0);frames.push(cv);delays.push(Math.max(20,Math.round((fr.duration||100000)/1000)));fr.close()}decoder.close();gifFrames=frames;gifDelays=delays;gifIndex=0;gifName=file.name;$('gifInfo').textContent=gifName+' ('+count+'フレーム)';if(gifTimer)clearTimeout(gifTimer);function tick(){if(!gifFrames.length)return;gifIndex=(gifIndex+1)%gifFrames.length;render();gifTimer=setTimeout(tick,gifDelays[gifIndex]||100)}gifTimer=setTimeout(tick,gifDelays[0]||100);render();status('GIFを読み込みました')}catch(err){status('GIF読込失敗: '+(err.message||String(err)))}}
+for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>{drag=null;inkPointer=null;inkLast=null;inkLastWidth=null;syncShareImageAvailability()});
+function renderExportPngCanvas(){const out=document.createElement('canvas');out.width=canvasW;out.height=canvasH;const c=out.getContext('2d');if(!$('transparent').checked){c.fillStyle=$('bgcolor').value;c.fillRect(0,0,canvasW,canvasH)}drawBgMedia(c,canvasW,canvasH,false);for(const l of layers){c.save();c.globalAlpha=l.opacity;c.translate(l.x+l.w/2,l.y+l.h/2);c.rotate((l.angle||0)*Math.PI/180);c.drawImage(layerImage(l),-l.w/2,-l.h/2,l.w,l.h);c.restore()}c.drawImage(ink,0,0);return out;}
+window.renderExportPngCanvas=renderExportPngCanvas;
+$('export').onclick=()=>{if(!hasCreatedImage()){syncShareImageAvailability();status('画像・背景・手書きを作成してからPNG出力してください');return;}try{const out=renderExportPngCanvas();out.toBlob(blob=>{if(!blob){status('PNG作成に失敗しました');return}if(downloadUrl)URL.revokeObjectURL(downloadUrl);downloadUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=downloadUrl;a.download='oshiclock.png';a.click();status('PNGを保存しました')},'image/png')}catch(err){status('出力に失敗しました')}};
+async function loadVideoBg(file){try{status('動画読込中...');if(gifTimer){clearTimeout(gifTimer);gifTimer=null;}gifFrames=[];gifDelays=[];gifIndex=0;gifName='';stopBgVideo();const url=URL.createObjectURL(file);const vid=document.createElement('video');vid.src=url;vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload='auto';await new Promise((res,rej)=>{vid.onloadedmetadata=res;vid.onerror=()=>rej(new Error('動画のデコードに失敗しました'));});bgVideo=vid;bgVideoUrl=url;bgVideoName=file.name;$('gifInfo').textContent='動画: '+bgVideoName+' ('+(vid.videoWidth||0)+'×'+(vid.videoHeight||0)+')';syncShareImageAvailability();const onFrame=()=>{if(!bgVideo)return;render();bgVideoRaf=requestAnimationFrame(onFrame);};await vid.play().catch(()=>{});bgVideoRaf=requestAnimationFrame(onFrame);render();status('動画を背景に読み込みました');}catch(err){stopBgVideo();status('動画読込失敗: '+(err&&err.message?err.message:String(err)));}}async function loadGif(file){if(typeof ImageDecoder==='undefined'){status('非対応ブラウザです');return}try{status('GIF読込中...');stopBgVideo();const decoder=new ImageDecoder({data:await file.arrayBuffer(),type:'image/gif'});await decoder.tracks.ready;const count=Math.min(decoder.tracks.selectedTrack.frameCount||1,100),frames=[],delays=[];for(let i=0;i<count;i++){const res=await decoder.decode({frameIndex:i,completeFramesOnly:true}),fr=res.image,cv=document.createElement('canvas');cv.width=fr.displayWidth;cv.height=fr.displayHeight;cv.getContext('2d').drawImage(fr,0,0);frames.push(cv);delays.push(Math.max(20,Math.round((fr.duration||100000)/1000)));fr.close()}decoder.close();gifFrames=frames;gifDelays=delays;gifIndex=0;gifName=file.name;$('gifInfo').textContent=gifName+' ('+count+'フレーム)';syncShareImageAvailability();if(gifTimer)clearTimeout(gifTimer);function tick(){if(!gifFrames.length)return;gifIndex=(gifIndex+1)%gifFrames.length;render();gifTimer=setTimeout(tick,gifDelays[gifIndex]||100)}gifTimer=setTimeout(tick,gifDelays[0]||100);render();status('GIFを読み込みました')}catch(err){status('GIF読込失敗: '+(err.message||String(err)))}}
 $('gifFile').addEventListener('change',e=>{const f=e.target.files[0];if(f){const isVid=(f.type&&f.type.startsWith('video/'))||/\.(mp4|webm|mov|m4v)$/i.test(f.name);if(isVid)loadVideoBg(f);else loadGif(f);}e.target.value=''});
-$('removeGif').onclick=()=>{if(gifTimer)clearTimeout(gifTimer);gifTimer=null;gifFrames=[];gifDelays=[];gifIndex=0;gifName='';stopBgVideo();bgVideoName='';$('gifInfo').textContent='GIF・動画未選択';render()};
+$('removeGif').onclick=()=>{if(gifTimer)clearTimeout(gifTimer);gifTimer=null;gifFrames=[];gifDelays=[];gifIndex=0;gifName='';stopBgVideo();bgVideoName='';$('gifInfo').textContent='GIF・動画未選択';render();syncShareImageAvailability()};
 function encodeGif(canvases,delays){const w=canvases[0].width,h=canvases[0].height,bytes=[],push=(...v)=>bytes.push(...v),word=n=>push(n&255,(n>>8)&255),str=t=>{for(let i=0;i<t.length;i++)push(t.charCodeAt(i))};str('GIF89a');word(w);word(h);push(0xf7,0,0);for(let i=0;i<256;i++)push(((i>>5)&7)*255/7|0,((i>>2)&7)*255/7|0,(i&3)*255/3|0);push(0x21,0xff,11);str('NETSCAPE2.0');push(3,1,0,0,0);for(let f=0;f<canvases.length;f++){const data=canvases[f].getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,indices=new Uint8Array(w*h);let hasAlpha=false;for(let p=0;p<indices.length;p++){const i=p*4;if(data[i+3]<128){indices[p]=0;hasAlpha=true}else{let k=((data[i]>>5)<<5)|((data[i+1]>>5)<<2)|(data[i+2]>>6);indices[p]=k===0?1:k}}push(0x21,0xf9,4,hasAlpha?9:8);word(Math.max(2,Math.round((delays[f]||100)/10)));push(0,0,0x2c);word(0);word(0);word(w);word(h);push(0,8);let dict=new Map(),next=258,size=9,acc=0,bits=0,packed=[];const emit=code=>{acc|=code<<bits;bits+=size;while(bits>=8){packed.push(acc&255);acc>>>=8;bits-=8}},reset=()=>{dict=new Map();next=258;size=9};emit(256);let prefix=indices[0];for(let i=1;i<indices.length;i++){const k=indices[i],key=prefix*256+k;if(dict.has(key))prefix=dict.get(key);else{emit(prefix);if(next<4096){dict.set(key,next++);if(next>(1<<size)&&size<12)size++}else{emit(256);reset()}prefix=k}}emit(prefix);emit(257);if(bits)packed.push(acc&255);for(let i=0;i<packed.length;i+=255){const chunk=packed.slice(i,i+255);push(chunk.length,...chunk)}push(0)}push(0x3b);return new Blob([new Uint8Array(bytes)],{type:'image/gif'})}
 $('exportGif').onclick=()=>{
   if(bgVideo){status('動画背景はGIF保存に未対応です（PNG保存をご利用ください）');return}
@@ -2988,10 +3097,9 @@ $('exportGif').onclick=()=>{
       const blob=encodeGif(frames,frameDelays);
       if(downloadUrl)URL.revokeObjectURL(downloadUrl);
       downloadUrl=URL.createObjectURL(blob);
-      const a=$('downloadLink');
+      const a=document.createElement('a');
       a.href=downloadUrl;
       a.download='combined_animated.gif';
-      a.style.display='inline-block';
       a.click();
       status(cropToGuide?'ガイド部分のみを切り出してGIFを保存しました':'GIFを保存しました');
     }catch(err){
@@ -3148,7 +3256,6 @@ window.addEventListener('error',e=>{status('エラー: '+e.message)});
       stage.scrollTop -= dy;
       clampStageScroll();
 
-
       dragState.lastX = e.clientX;
       dragState.lastY = e.clientY;
     }
@@ -3209,8 +3316,6 @@ window.addEventListener('error',e=>{status('エラー: '+e.message)});
   stage.addEventListener('pointercancel', finishDrag);
 })();
 
-
-
 // 左側メニュー（.setting-group）は選択されている1つ以外は常に折りたたむ
 (function(){
   const groups = [...document.querySelectorAll('aside.panel .setting-group')];
@@ -3248,7 +3353,7 @@ window.addEventListener('error',e=>{status('エラー: '+e.message)});
 setInterval(()=>{if(clockTemplateStage===2)render();},15000);
 try{
   if(!canvas||!ctx)throw new Error('canvasまたは2Dコンテキストが取得できません');
-  syncClockFitAvailability();render();controls();syncUndo();
+  syncClockFitAvailability();render();controls();syncUndo();syncShareImageAvailability();
   const stInit=document.querySelector('.stage');
   if(stInit){
     const maxL=Math.max(0,stInit.scrollWidth-stInit.clientWidth);
@@ -3310,238 +3415,358 @@ try{
   window.addEventListener('scroll',()=>{if(pop.classList.contains('is-open'))positionPop(activeLink);},{passive:true});
 })();
 
-
 (function(){
-  const shareModal = $('shareModal');
-  const shareModalTitle = $('shareModalTitle');
-  const shareModalDesc = $('shareModalDesc');
-  const shareUrlBox = $('shareUrlBox');
-  const shareOsBtn = $('shareOsBtn');
-  const shareXBtn = $('shareXBtn');
-  const shareLineBtn = $('shareLineBtn');
-  const shareFacebookBtn = $('shareFacebookBtn');
-  const shareCopyBtn = $('shareCopyBtn');
-  const shareInstaGuideBtn = $('shareInstaGuideBtn');
-  const shareModalClose = $('shareModalClose');
-  let shareState = { mode: 'site', file: null, blobUrl: null };
+  const DEFAULT_HASHTAG = '推し時計メイカー';
+
+  function ensureShareModal(){
+    let modal = document.getElementById('shareModal');
+    if(!modal){
+      modal = document.createElement('div');
+      modal.id = 'shareModal';
+      modal.className = 'share-backdrop';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-labelledby', 'shareModalTitle');
+      modal.innerHTML = `
+        <div class="share-dialog">
+          <h3 id="shareModalTitle">シェア先を選択</h3>
+          <p id="shareModalDesc">選んだサイトの投稿画面が別のタブで開きます（定型ハッシュタグ: #推し時計メイカー）。</p>
+          <div id="siteSharePreviewWrap" style="display:none;">
+            <div class="site-share-card">
+              <img id="siteSharePreviewImg" src="https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg" alt="推し時計メイカー プレビュー">
+              <div class="site-share-card-body">
+                <div class="site-share-card-title" id="siteSharePreviewTitle">推し時計メイカー by ぱにゃまりあん</div>
+              </div>
+            </div>
+            <div class="site-share-url-row">
+              <input type="text" id="siteShareUrlInput" class="site-share-url-input" readonly aria-label="サイトURL">
+              <button type="button" id="siteShareCopyBtn" class="site-share-copy-btn">URLコピー</button>
+            </div>
+          </div>
+          <div class="share-actions-grid">
+            <a id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-site-link is-x">X でシェア</a>
+            <a id="shareIgBtn" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="share-site-link is-ig">Instagram</a>
+            <a id="shareTtBtn" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="share-site-link is-tt">TikTok</a>
+          </div>
+          
+          <div class="share-footer">
+            <button type="button" class="secondary" id="shareModalClose">閉じる</button>
+          </div>
+        </div>`;
+    }
+    if(modal.parentElement !== document.body){
+      document.body.appendChild(modal);
+    }
+    return modal;
+  }
+
+  let shareState = { mode: 'site', file: null, blobUrl: null, opener: null };
+
+  function setShareStatus(msg){
+    const st = document.getElementById('status');
+    if(st) st.textContent = msg;
+  }
 
   function getShareUrl(){
     try{
+      const canonical = document.querySelector('link[rel="canonical"]')?.href;
+      if(canonical && /^https?:/.test(canonical)) return canonical;
       if(window.location && /^https?:/.test(window.location.href)){
-        return window.location.href;
+        return window.location.href.split('#')[0];
       }
     }catch(_){}
-    return 'https://booth.pm/ja/items/8890036';
+    const ogUrl = document.querySelector('meta[property="og:url"]')?.content;
+    if(ogUrl && /^https?:/.test(ogUrl)) return ogUrl;
+    return 'https://panyatteria1005.github.io/oshiclockmaker/index.html';
+  }
+
+  function getShareTexts(mode, url){
+    const title = document.title || '推し時計メイカー by ぱにゃまりあん';
+    const shareText = `#${DEFAULT_HASHTAG}`;
+    const copyText = url ? `#${DEFAULT_HASHTAG}\n${url}` : shareText;
+    return { title, shareText, copyText };
   }
 
   function buildComposedPngBlob(cb){
-    const out = document.createElement('canvas');
-    out.width = canvasW;
-    out.height = canvasH;
-    const c = out.getContext('2d');
-    if(!$('transparent').checked){
-      c.fillStyle = $('bgcolor').value;
-      c.fillRect(0, 0, canvasW, canvasH);
-    }
-    drawBgMedia(c, canvasW, canvasH, false);
-    for(const l of layers){
-      c.save();
-      c.globalAlpha = l.opacity;
-      c.translate(l.x + l.w/2, l.y + l.h/2);
-      c.rotate((l.angle || 0) * Math.PI / 180);
-      c.drawImage(layerImage(l), -l.w/2, -l.h/2, l.w, l.h);
-      c.restore();
-    }
-    c.drawImage(ink, 0, 0);
-    out.toBlob(cb, 'image/png');
+    try{
+      if(typeof window.renderExportPngCanvas === 'function'){
+        const out = window.renderExportPngCanvas();
+        out.toBlob(cb, 'image/png');
+        return;
+      }
+    }catch(_){}
+    const srcCanvas = document.getElementById('canvas');
+    if(!srcCanvas){ cb(null); return; }
+    srcCanvas.toBlob(cb, 'image/png');
   }
 
   function closeShareModal(){
-    if(shareModal) shareModal.classList.remove('is-open');
+    const shareModal = document.getElementById('shareModal');
+    if(shareModal){
+      shareModal.classList.remove('is-open');
+      shareModal.style.cssText = 'display:none;';
+    }
     if(shareState.blobUrl){
       try{ URL.revokeObjectURL(shareState.blobUrl); }catch(_){}
       shareState.blobUrl = null;
     }
     shareState.file = null;
+    const opener = shareState.opener;
+    shareState.opener = null;
+    if(opener && opener.isConnected && typeof opener.focus === 'function'){
+      requestAnimationFrame(()=>opener.focus());
+    }
   }
 
   function updateShareLinks(mode, url){
-    const text = mode === 'image'
-      ? '推し時計メイカーで画像を作成しました！ #推し時計メイカー'
-      : '推し時計メイカー #推し時計メイカー';
-    const title = '推し時計メイカー by ぱにゃまりあん';
+    const { shareText } = getShareTexts(mode, url);
+    const u = encodeURIComponent(url);
+    const h = encodeURIComponent(DEFAULT_HASHTAG);
+    const xText = '';
+
+    const shareXBtn = document.getElementById('shareXBtn');
     if(shareXBtn){
-      shareXBtn.href = 'https://x.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
-    }
-    if(shareLineBtn){
-      shareLineBtn.href = 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
-    }
-    if(shareFacebookBtn){
-      shareFacebookBtn.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
-    }
-    if($('shareBskyBtn')){
-      $('shareBskyBtn').href = 'https://bsky.app/intent/compose?text=' + encodeURIComponent(text + ' ' + url);
-    }
-    if($('shareThreadsBtn')){
-      $('shareThreadsBtn').href = 'https://www.threads.net/intent/post?text=' + encodeURIComponent(text + ' ' + url);
-    }
-    if($('shareHatenaBtn')){
-      $('shareHatenaBtn').href = 'https://b.hatena.ne.jp/entry/panel/?url=' + encodeURIComponent(url) + '&btitle=' + encodeURIComponent(title);
+      const tweetBody = url ? `#${DEFAULT_HASHTAG}\n${url}` : `#${DEFAULT_HASHTAG}`;
+      shareXBtn.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetBody)}`;
     }
   }
 
-  function openShareModal(mode, file){
+  function openShareModal(mode, file, openerEl){
+    const shareModal = ensureShareModal();
+    if(!shareModal){
+      setShareStatus('シェアウィンドウを生成できませんでした');
+      return;
+    }
     shareState.mode = mode;
     shareState.file = file || null;
+    shareState.opener = openerEl || document.activeElement;
+
     const shareUrl = getShareUrl();
+    const { copyText } = getShareTexts(mode, shareUrl);
     updateShareLinks(mode, shareUrl);
-    if(shareUrlBox){
-      shareUrlBox.textContent = '共有URL: ' + shareUrl;
-    }
+
+    const shareModalTitle = document.getElementById('shareModalTitle');
+    const shareModalDesc = document.getElementById('shareModalDesc');
+    const shareXBtn = document.getElementById('shareXBtn');
+    const shareModalClose = document.getElementById('shareModalClose');
+
     if(shareModalTitle){
-      shareModalTitle.textContent = mode === 'image' ? '作成した画像をシェア' : 'どの媒体でサイトをシェアしますか？';
+      shareModalTitle.textContent = mode === 'image' ? '作成した「推し時計」をシェア' : 'シェア先を選択';
+    }
+    const sitePreviewWrap = document.getElementById('siteSharePreviewWrap');
+    const sitePreviewImg = document.getElementById('siteSharePreviewImg');
+    const sitePreviewTitle = document.getElementById('siteSharePreviewTitle');
+    const sitePreviewDesc = document.getElementById('siteSharePreviewDesc');
+    const siteUrlInput = document.getElementById('siteShareUrlInput');
+    const siteCopyBtn = document.getElementById('siteShareCopyBtn');
+    if(sitePreviewWrap){
+      const isSite = mode !== 'image';
+      sitePreviewWrap.style.display = isSite ? 'block' : 'none';
+      if(isSite){
+        const ogTitle = document.querySelector('meta[property="og:title"]')?.content || document.title || '推し時計メイカー';
+        const ogImg = document.querySelector('meta[property="og:image"]')?.content || 'https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg';
+        if(sitePreviewTitle) sitePreviewTitle.textContent = ogTitle;
+        if(sitePreviewDesc) sitePreviewDesc.remove();
+        if(sitePreviewImg) sitePreviewImg.src = ogImg;
+        if(siteUrlInput) siteUrlInput.value = shareUrl;
+        if(siteCopyBtn) siteCopyBtn.textContent = 'URLコピー';
+      }
     }
     if(shareModalDesc){
       shareModalDesc.textContent = mode === 'image'
-        ? 'oshiclock.png を準備しました。共有先を選択してください。'
-        : 'X・LINE・Facebook・リンクコピー・端末の共有シートから選択できます。';
+        ? '一部環境非対応'
+        : '下のリンクをコピーするか、シェア先を選んでサイトを共有できます。';
     }
-    if(shareOsBtn){
-      const canShare = typeof navigator.share === 'function' && (
-        mode === 'site' || (typeof navigator.canShare === 'function' && file && navigator.canShare({ files: [file] }))
-      );
-      shareOsBtn.disabled = !canShare;
-      shareOsBtn.textContent = canShare ? 'OSの共有シート' : '共有シート非対応';
-    }
-    if(shareLineBtn){
-      shareLineBtn.style.display = mode === 'site' ? '' : 'none';
-    }
-    if(shareFacebookBtn){
-      shareFacebookBtn.style.display = mode === 'site' ? '' : 'none';
-    }
-    if($('shareBskyBtn')) $('shareBskyBtn').style.display = mode === 'site' ? '' : 'none';
-    if($('shareThreadsBtn')) $('shareThreadsBtn').style.display = mode === 'site' ? '' : 'none';
-    if($('shareHatenaBtn')) $('shareHatenaBtn').style.display = mode === 'site' ? '' : 'none';
-    if(shareInstaGuideBtn){
-      shareInstaGuideBtn.style.display = mode === 'image' ? '' : 'none';
-    }
-    if(shareModal) shareModal.classList.add('is-open');
+
+    // Force top-most visibility regardless of any conflicting CSS/transform
+    shareModal.style.cssText = [
+      'position:fixed',
+      'inset:0',
+      'top:0',
+      'left:0',
+      'width:100vw',
+      'height:100vh',
+      'z-index:2147483647',
+      'display:flex',
+      'align-items:center',
+      'justify-content:center',
+      'padding:16px',
+      'background:rgba(5,28,46,0.62)',
+      'backdrop-filter:blur(3px)',
+      'opacity:1',
+      'visibility:visible',
+      'pointer-events:auto'
+    ].join(';');
+    shareModal.classList.add('is-open');
+
+    (shareXBtn || shareModalClose)?.focus();
   }
 
-  document.querySelectorAll('#shareSiteBtn, .js-share-site-btn').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      openShareModal('site', null);
-    });
-  });
+  // Delegate clicks on document capture phase so nothing blocks opening
+  document.addEventListener('click', e=>{
+    const siteBtn = e.target && e.target.closest ? e.target.closest('#shareSiteBtn, .js-share-site-btn') : null;
+    if(siteBtn){
+      e.preventDefault();
+      e.stopPropagation();
+      openShareModal('site', null, siteBtn);
+      setShareStatus('シェア先選択ウィンドウを表示しました');
+      return;
+    }
 
-  if($('shareImageBtn')){
-    $('shareImageBtn').addEventListener('click', ()=>{
-      const ok = window.confirm('作成した画像をシェアしますか？');
-      if(!ok){
-        status('画像シェアをキャンセルしました');
+    const imgBtn = e.target && e.target.closest ? e.target.closest('#shareImageBtn') : null;
+    if(imgBtn){
+      e.preventDefault();
+      e.stopPropagation();
+      if(imgBtn.disabled || !hasCreatedImage()){
+        syncShareImageAvailability();
+        setShareStatus('エラー: 画像がありません');
         return;
       }
-      status('画像を準備中...');
+      setShareStatus('画像を準備中...');
       buildComposedPngBlob(blob=>{
         if(!blob){
-          status('画像の作成に失敗しました');
+          setShareStatus('画像の作成に失敗しました');
           return;
         }
         const file = new File([blob], 'oshiclock.png', { type: 'image/png' });
-        if(shareState.blobUrl){
-          try{ URL.revokeObjectURL(shareState.blobUrl); }catch(_){}
+        const previewUrl = URL.createObjectURL(blob);
+        const confirmModal = document.getElementById('shareConfirmModal');
+        const previewImg = document.getElementById('shareConfirmPreviewImg');
+        const okBtn = document.getElementById('shareConfirmOk');
+        const cancelBtn = document.getElementById('shareConfirmCancel');
+        if(!confirmModal || !previewImg || !okBtn || !cancelBtn){
+          if(shareState.blobUrl){
+            try{ URL.revokeObjectURL(shareState.blobUrl); }catch(_){}
+          }
+          shareState.blobUrl = previewUrl;
+          openShareModal('image', file, imgBtn);
+          setShareStatus('oshiclock.png のシェア準備ができました');
+          return;
         }
-        shareState.blobUrl = URL.createObjectURL(blob);
-        openShareModal('image', file);
-        status('oshiclock.png のシェア準備ができました');
+        if(confirmModal.parentElement !== document.body){
+          document.body.appendChild(confirmModal);
+        }
+        previewImg.src = previewUrl;
+        confirmModal.classList.add('is-open');
+        const cleanup = (confirmed)=>{
+          confirmModal.classList.remove('is-open');
+          previewImg.removeAttribute('src');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          confirmModal.onclick = null;
+          if(confirmed){
+            if(shareState.blobUrl){
+              try{ URL.revokeObjectURL(shareState.blobUrl); }catch(_){}
+            }
+            shareState.blobUrl = previewUrl;
+            openShareModal('image', file, imgBtn);
+            setShareStatus('oshiclock.png のシェア準備ができました');
+          }else{
+            try{ URL.revokeObjectURL(previewUrl); }catch(_){}
+            setShareStatus('画像シェアをキャンセルしました');
+          }
+        };
+        okBtn.onclick = ev=>{ ev.preventDefault(); cleanup(true); };
+        cancelBtn.onclick = ev=>{ ev.preventDefault(); cleanup(false); };
+        confirmModal.onclick = ev=>{ if(ev.target === confirmModal) cleanup(false); };
+        okBtn.focus();
       });
-    });
-  }
+      return;
+    }
 
-  if(shareOsBtn){
-    shareOsBtn.addEventListener('click', async ()=>{
-      const url = getShareUrl();
-      const text = '推し時計メイカーで作りました！ #推し時計メイカー';
-      try{
-        if(shareState.mode === 'image' && shareState.file && navigator.canShare && navigator.canShare({ files: [shareState.file] })){
-          await navigator.share({ title: '推し時計メイカー', text, files: [shareState.file] });
-          status('画像を共有しました');
-        }else{
-          await navigator.share({ title: '推し時計メイカー', text, url });
-          status('サイトを共有しました');
+    const shareModal = document.getElementById('shareModal');
+    if(!shareModal || !shareModal.classList.contains('is-open')) return;
+
+    const copyBtn = e.target.closest('#siteShareCopyBtn');
+    if(copyBtn){
+      e.preventDefault();
+      const urlText = (document.getElementById('siteShareUrlInput')?.value || getShareUrl() || '').trim();
+      const onCopied = ()=>{
+        copyBtn.textContent = 'コピー済';
+        setShareStatus('サイトURLをコピーしました');
+        setTimeout(()=>{ if(copyBtn) copyBtn.textContent = 'URLコピー'; }, 1800);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(urlText).then(onCopied).catch(()=>{
+          const inp = document.getElementById('siteShareUrlInput');
+          if(inp){ inp.select(); document.execCommand('copy'); onCopied(); }
+        });
+      }else{
+        const inp = document.getElementById('siteShareUrlInput');
+        if(inp){ inp.select(); document.execCommand('copy'); onCopied(); }
+      }
+      return;
+    }
+
+    if(e.target.closest('#shareModalClose') || e.target === shareModal){
+      e.preventDefault();
+      closeShareModal();
+      return;
+    }
+
+    
+
+    
+
+    const snsLink = e.target.closest('#shareXBtn, #shareIgBtn, #shareTtBtn');
+    if(snsLink){
+      const shareUrl = getShareUrl();
+      updateShareLinks(shareState.mode, shareUrl);
+      const { copyText } = getShareTexts(shareState.mode, shareUrl);
+      const copyShareText = ()=>{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          return navigator.clipboard.writeText(copyText).catch(()=>{});
         }
-        closeShareModal();
-      }catch(err){
-        if(err && err.name === 'AbortError'){
-          status('共有をキャンセルしました');
-        }else{
-          status('共有に失敗しました');
+        return Promise.resolve();
+      };
+      if(shareState.mode === 'image'){
+        if(shareState.blobUrl){
+          const dl = document.createElement('a');
+          dl.href = shareState.blobUrl;
+          dl.download = 'oshiclock.png';
+          dl.click();
         }
+        copyShareText().finally(()=>{
+          window.open(snsLink.href, '_blank', 'noopener,noreferrer');
+          setShareStatus('oshiclock.png を保存し、投稿文（#' + DEFAULT_HASHTAG + ' とURL）をコピーして ' + snsLink.textContent.trim() + ' を別タブで開きました');
+        });
+        return;
       }
-    });
-  }
+      setShareStatus(snsLink.textContent.trim() + ' を別タブで開きました');
+    }
+  }, true);
 
-  const siteLinkConfigs = [
-    { el: shareXBtn, label: 'X' },
-    { el: shareLineBtn, label: 'LINE' },
-    { el: shareFacebookBtn, label: 'Facebook' },
-    { el: $('shareBskyBtn'), label: 'Bluesky' },
-    { el: $('shareThreadsBtn'), label: 'Threads' },
-    { el: $('shareHatenaBtn'), label: 'はてなブックマーク' }
-  ];
-  siteLinkConfigs.forEach(({ el, label })=>{
-    if(!el) return;
-    el.addEventListener('click', ()=>{
-      updateShareLinks(shareState.mode, getShareUrl());
-      if(el.id === 'shareXBtn' && shareState.mode === 'image' && shareState.blobUrl){
-        const dl = document.createElement('a');
-        dl.href = shareState.blobUrl;
-        dl.download = 'oshiclock.png';
-        dl.click();
-      }
-      status(label + ' のシェア画面を別タブで開きました');
-    });
-  });
-
-  if(shareCopyBtn){
-    shareCopyBtn.addEventListener('click', async ()=>{
-      const url = getShareUrl();
-      try{
-        await navigator.clipboard.writeText(url);
-        status('サイトURLをコピーしました');
-      }catch(_){
-        status('URLのコピーに失敗しました: ' + url);
-      }
-    });
-  }
-
-  if(shareInstaGuideBtn){
-    shareInstaGuideBtn.addEventListener('click', ()=>{
-      if(shareState.mode === 'image' && shareState.blobUrl){
-        const dl = document.createElement('a');
-        dl.href = shareState.blobUrl;
-        dl.download = 'oshiclock.png';
-        dl.click();
-      }
-      status('oshiclock.png を保存しました。Instagram / TikTok アプリを開いて画像を添付してください');
-    });
-  }
-
-  if(shareModalClose) shareModalClose.addEventListener('click', closeShareModal);
-  if(shareModal){
-    shareModal.addEventListener('click', e=>{
-      if(e.target === shareModal) closeShareModal();
-    });
-  }
   document.addEventListener('keydown', e=>{
-    if(e.key === 'Escape' && shareModal && shareModal.classList.contains('is-open')){
+    const shareModal = document.getElementById('shareModal');
+    if(e.key === 'Escape' && shareModal?.classList.contains('is-open')){
+      e.preventDefault();
       closeShareModal();
     }
   });
+
+  // Move shareModal to body right away
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', ensureShareModal);
+  }else{
+    ensureShareModal();
+  }
 })();
 
 })();
 </script>
+
+<div class="confirm-backdrop" id="shareConfirmModal" role="dialog" aria-modal="true" aria-labelledby="shareConfirmMessage">
+  <div class="confirm-dialog">
+    <p class="confirm-message" id="shareConfirmMessage">作成した「推し時計」をシェアしますか？</p>
+    <div class="share-preview-box">
+      <img id="shareConfirmPreviewImg" alt="シェアされる画像のプレビュー">
+    </div>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-btn-ok" id="shareConfirmOk" style="background:linear-gradient(180deg,#007fb8,#005b8f);box-shadow:0 4px 12px rgba(0,127,184,.28)">シェアする</button>
+      <button type="button" class="secondary confirm-btn-cancel" id="shareConfirmCancel">キャンセル</button>
+    </div>
+  </div>
+</div>
 
 <div class="confirm-backdrop" id="deleteConfirmModal" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmMessage">
   <div class="confirm-dialog">
@@ -3560,31 +3785,5 @@ try{
     <span>Xで開く ↗</span>
   </div>
 </div>
-
-
-<div class="share-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
-  <div class="share-dialog">
-    <h3 id="shareModalTitle">シェアするサイトを選択</h3>
-    <p id="shareModalDesc">選んだサイトの投稿画面が別のタブで開きます。</p>
-    <div id="shareUrlBox" style="margin:0 0 12px;padding:8px 10px;border-radius:10px;background:#f2f9fd;border:1.5px solid #bfe3f5;font-size:12px;word-break:break-all;color:#0c3554;"></div>
-    <div class="share-actions-grid">
-      <a id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-site-link is-x">𝕏 X でシェア ↗</a>
-      <a id="shareLineBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-site-link is-line">LINE でシェア ↗</a>
-      <a id="shareFacebookBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-site-link is-fb">Facebook ↗</a>
-      <a id="shareBskyBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-site-link is-bsky">Bluesky ↗</a>
-      <a id="shareThreadsBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-site-link is-threads">Threads ↗</a>
-      <a id="shareHatenaBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-site-link is-hatena">はてブ ↗</a>
-    </div>
-    <div class="share-sub-actions">
-      <button type="button" id="shareCopyBtn" class="secondary">リンクをコピー</button>
-      <button type="button" id="shareOsBtn" class="secondary">OSの共有シート</button>
-      <button type="button" id="shareInstaGuideBtn" class="secondary" style="display:none">Instagram / TikTok手順</button>
-    </div>
-    <div class="share-footer">
-      <button type="button" class="secondary" id="shareModalClose">閉じる</button>
-    </div>
-  </div>
-</div>
-
 </body>
 </html>
