@@ -2414,6 +2414,18 @@ a.fold-mini-btn[aria-disabled="true"],
 }
 
 </style>
+
+<style id="foucGuard">
+html:not(.oshi-ready) .mobile-index-tab,
+html:not(.oshi-ready) .mobile-right-tab,
+html:not(.oshi-ready) .mobile-bottom-tab,
+html:not(.oshi-ready) .header-fold-bar{opacity:0}
+html.oshi-ready .mobile-index-tab,
+html.oshi-ready .mobile-right-tab,
+html.oshi-ready .mobile-bottom-tab,
+html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
+</style>
+
 </head>
 <body>
 <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" aria-hidden="true"></div>
@@ -2477,7 +2489,7 @@ a.fold-mini-btn[aria-disabled="true"],
   </div>
 </div>
 <div class="header-fold-bar">
-  <button type="button" class="header-fold-tab" id="headerFoldTab" aria-label="ヘッダーとバナーを折りたたむ" title="1回目：Xの素材リンクを折りたたむ / 2回目：バナーも折りたたむ / 3回目：戻す">▾ 折りたたむ（バナー→タイトル）</button>
+  <button type="button" class="header-fold-tab" id="headerFoldTab" aria-label="ヘッダーとバナーを折りたたむ" aria-expanded="true" title="1回目：Xの素材リンクを折りたたむ / 2回目：バナーも折りたたむ / 3回目：戻す">▾ 折りたたむ</button>
   <div class="fold-mini-actions" id="foldMiniActions">
     <a class="fold-mini-btn is-author" href="https://x.com/panyatteria" target="_blank" rel="noopener noreferrer">作者（X）</a>
     <button type="button" class="fold-mini-btn is-share js-share-site-btn" id="foldShareBtn">シェア</button>
@@ -3622,7 +3634,7 @@ function startInlineLayerRename(l){
   input.select();
 }
 $('renameLayer').onclick=()=>{const l=sel();if(!l){status('画像を選択してください');return}startInlineLayerRename(l);};
-$('newFolder').onclick=()=>{const name=$('newFolderName').value.trim();if(!name){status('フォルダ名を入力してください');return}save();const f={id:'f'+(++folderSeq),name,collapsed:false};folders.unshift(f);$('newFolderName').value='';if(sel())sel().folder=f.id;layers=[...layers.filter(x=>!x.folder),...[...folders].reverse().flatMap(x=>layers.filter(l=>l.folder===x.id))];update();status('フォルダを作成しました')};
+$('newFolder').onclick=()=>{const name=$('newFolderName').value.trim();if(!name){status('フォルダ名を入力してください');return}save();const f={id:'f'+(++folderSeq),name,collapsed:false};folders.unshift(f);$('newFolderName').value='';if(sel())sel().folder=f.id;rebuildLayersOrder();update();status('フォルダを作成しました')};
 if($('folderSelect')){$('folderSelect').onchange=()=>{const l=sel();if(l){save();l.folder=$('folderSelect').value;layers=[...layers.filter(x=>!x.folder),...[...folders].reverse().flatMap(f=>layers.filter(x=>x.folder===f.id))];update()}}};
 function shiftFolder(dir){const f=folders.find(x=>x.id===sel()?.folder);if(!f){status('フォルダ内の画像を選択してください');return}const i=folders.indexOf(f),j=i+dir;if(j<0||j>=folders.length)return;save();[folders[i],folders[j]]=[folders[j],folders[i]];const loose=layers.filter(l=>!l.folder);layers=[...loose,...[...folders].reverse().flatMap(x=>layers.filter(l=>l.folder===x.id))];update()}
 $('folderUp').onclick=()=>shiftFolder(-1);$('folderDown').onclick=()=>shiftFolder(1);
@@ -4201,6 +4213,7 @@ try{
     stInit.scrollTop=0;
   }
   const r=canvas.getBoundingClientRect();
+  document.documentElement.classList.add('oshi-ready');
   status('準備完了（'+canvasW+'×'+canvasH+'px / 表示 '+Math.round(r.width)+'×'+Math.round(r.height)+'px）');
 }catch(err){
   status('初期化エラー: '+(err&&err.message?err.message:String(err)));
@@ -4308,24 +4321,13 @@ ${url}`;
   }
 
   function buildComposedPngBlob(cb){
+    if(window.__oshiBridge && typeof window.__oshiBridge.buildCleanPngBlob === 'function'){
+      window.__oshiBridge.buildCleanPngBlob(cb);
+      return;
+    }
     const srcCanvas = document.getElementById('canvas');
     if(!srcCanvas){ cb(null); return; }
-    const w = srcCanvas.width || 1000;
-    const h = srcCanvas.height || 700;
-    const out = document.createElement('canvas');
-    out.width = w;
-    out.height = h;
-    const c = out.getContext('2d');
-    const transparentEl = document.getElementById('transparent');
-    const bgcolorEl = document.getElementById('bgcolor');
-    if(transparentEl && !transparentEl.checked && bgcolorEl){
-      c.fillStyle = bgcolorEl.value;
-      c.fillRect(0, 0, w, h);
-    }
-    try{
-      c.drawImage(srcCanvas, 0, 0);
-    }catch(_){}
-    out.toBlob(cb, 'image/png');
+    srcCanvas.toBlob(cb, 'image/png');
   }
 
   function closeShareModal(){
@@ -4388,7 +4390,7 @@ ${url}`;
     [shareLineBtn, shareFacebookBtn, shareLinkedInBtn, shareBskyBtn, shareThreadsBtn].forEach(el=>{
       if(el) el.style.display = isSite ? '' : 'none';
     });
-    if(shareInstaGuideBtn) shareInstaGuideBtn.style.display = isSite ? 'none' : '';
+    if(shareInstaGuideBtn) shareInstaGuideBtn.style.display = 'none';
 
     if(shareOsBtn){
       const hasShareApi = typeof navigator.share === 'function' && window.isSecureContext;
@@ -4564,6 +4566,34 @@ ${url}`;
     set inkLastWidth(v){ inkLastWidth = v; },
     get activeInteractionMode(){ return activeInteractionMode; },
     set activeInteractionMode(v){ activeInteractionMode = v; },
+    clearActiveGestures(){
+      drag = null;
+      inkPointer = null;
+      inkLast = null;
+      inkLastWidth = null;
+      activeInteractionMode = null;
+    },
+    buildCleanPngBlob(cb){
+      const out = document.createElement('canvas');
+      out.width = canvasW;
+      out.height = canvasH;
+      const c = out.getContext('2d');
+      if(!$('transparent').checked){
+        c.fillStyle = $('bgcolor').value;
+        c.fillRect(0, 0, canvasW, canvasH);
+      }
+      drawBgMedia(c, canvasW, canvasH, false);
+      for(const l of layers){
+        c.save();
+        c.globalAlpha = l.opacity;
+        c.translate(l.x + l.w / 2, l.y + l.h / 2);
+        c.rotate((l.angle || 0) * Math.PI / 180);
+        c.drawImage(layerImage(l), -l.w / 2, -l.h / 2, l.w, l.h);
+        c.restore();
+      }
+      c.drawImage(ink, 0, 0);
+      out.toBlob(cb, 'image/png');
+    },
     releaseInteraction,
     render,
     syncStickyOffset,
@@ -5007,6 +5037,9 @@ ${url}`;
         if(e.cancelable)e.preventDefault();
         e.stopPropagation();
         // 描画・ドラッグ・スクロールを確実に解除し、ピンチを最優先で開始
+        if(window.__oshiBridge && typeof window.__oshiBridge.clearActiveGestures === 'function'){
+          window.__oshiBridge.clearActiveGestures();
+        }
         inkPointer=null;
         inkLast=null;
         inkLastWidth=null;
