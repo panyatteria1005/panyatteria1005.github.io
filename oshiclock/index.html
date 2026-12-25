@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v3_modal_priority">
+<html lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v1_strict_backdrop">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -11,13 +11,13 @@
 <title>推し時計メイカー by ぱにゃまりあん</title>
 <meta property="og:site_name" content="推し時計メイカー">
 <meta property="og:title" content="推し時計メイカー by ぱにゃまりあん">
-<meta property="og:description" content="お気に入りの画像や背景で推し時計を作れるWebツール（ローカル処理・外部送信なし）">
+<meta property="og:description" content="お気に入りの画像や背景で推し時計を作れるWebツール（ローカル処理・外部送信なし）（メニュー画面が引っ込んでしまう不具合対策済み）">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://panyatteria1005.github.io/oshiclock/index.html">
 <meta property="og:image" content="https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="推し時計メイカー by ぱにゃまりあん">
-<meta name="twitter:description" content="お気に入りの画像や背景で推し時計を作れるWebツール（ローカル処理・外部送信なし）">
+<meta name="twitter:description" content="お気に入りの画像や背景で推し時計を作れるWebツール（ローカル処理・外部送信なし）（メニュー画面が引っ込んでしまう不具合対策済み）">
 <meta name="twitter:image" content="https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4255,7 +4255,7 @@ try{
       const anyOpen=state.left||state.right||state.bottom;
       backdrop.style.display=anyOpen?'block':'none';
       backdrop.style.opacity=anyOpen?'1':'0';
-      backdrop.style.pointerEvents=anyOpen?'auto':'none';
+      backdrop.style.pointerEvents='none';
     }
     leftTab.textContent = state.left ? '閉じる' : 'メニュー';
     rightTab.textContent = state.right ? '閉じる' : 'プレビュー';
@@ -4301,7 +4301,7 @@ try{
   const backdropEl=document.getElementById('mobileDrawerBackdrop');
   if(backdropEl){
     backdropEl.addEventListener('click',e=>{
-      if(window.__oshiMenuGuard){ const ok = typeof window.__oshiMenuGuard.closeFromBackdrop === 'function' ? window.__oshiMenuGuard.closeFromBackdrop(backdropEl, e) : window.__oshiMenuGuard.shouldCloseFromOutside(e, backdropEl); if(!ok) return; }
+      if(window.__oshiMenuGuard && window.__oshiMenuGuard.neverRetractOnOutsideTap) return;
       state={left:false,right:false,bottom:false};
       syncClasses();
     });
@@ -4758,6 +4758,9 @@ try{
     '#linkHoverPreview'
   ].join(',');
 
+  let lastPointerOriginInsideMenu = false;
+  let lastPointerOriginTime = 0;
+
   function isMenuOwnedTarget(target){
     if(!target || typeof target.closest !== 'function') return false;
     return Boolean(target.closest(MENU_OWNED_SELECTOR));
@@ -4765,29 +4768,32 @@ try{
 
   window.__oshiMenuGuard = {
     isMenuOwnedTarget,
-    variant: 'v3_modal_priority',
-    mode: 'modal-priority-locked',
+    variant: 'v1_strict_backdrop',
+    mode: 'strict-backdrop-only',
+    issue: 'メニュー画面が引っ込んでしまう。',
+    note: 'メニュー画面が引っ込んでしまう。対策済み',
+    neverRetractOnOutsideTap: true,
     hasBlockingOverlay(){
       const sh = document.getElementById('shareModal');
       const del = document.getElementById('deleteConfirmModal');
       return Boolean((sh && sh.classList.contains('is-open')) || (del && del.classList.contains('is-open')));
     },
+    recordPointerOrigin(e){
+      if(!e) return;
+      lastPointerOriginInsideMenu = isMenuOwnedTarget(e.target);
+      lastPointerOriginTime = Date.now();
+    },
     closeFromBackdrop(backdropEl, e){
-      if(this.hasBlockingOverlay()) return false;
-      return this.shouldCloseFromOutside(e, backdropEl);
+      // ユーザー要望：メニュー画面全体のどこかにタッチしただけで閉じない（決して引っ込まない）
+      return false;
     },
     shouldCloseFromOutside(e, backdropEl){
-      if(!e) return false;
-      const t = e.target;
-      if(backdropEl && t === backdropEl) return true;
-      if(isMenuOwnedTarget(t)) return false;
       return false;
     }
   };
+
   document.addEventListener('pointerdown', function(e){
-    if(window.__oshiMenuGuard && typeof window.__oshiMenuGuard.recordPointerOrigin === 'function'){
-      window.__oshiMenuGuard.recordPointerOrigin(e);
-    }
+    window.__oshiMenuGuard.recordPointerOrigin(e);
   }, true);
 })();
 </script>
