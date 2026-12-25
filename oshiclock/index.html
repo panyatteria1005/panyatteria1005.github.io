@@ -13,7 +13,7 @@
 <meta property="og:title" content="推し時計メイカー by ぱにゃまりあん">
 <meta property="og:description" content="お気に入りの画像や背景で推し時計を作れるWebツール（ローカル処理・外部送信なし）">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://panyatteria1005.github.io/oshiclockmaker/index.html">
+<meta property="og:url" content="https://panyatteria1005.github.io/oshiclock/index.html">
 <meta property="og:image" content="https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="推し時計メイカー by ぱにゃまりあん">
@@ -2751,7 +2751,7 @@ function syncShareImageAvailability(){
 function update(){list();controls();render();syncShareImageAvailability()}
 function startInlineLayerRename(l){
   if(!l)return;
-  editingLayerId=l.id;
+  let editingLayerId=l.id;
   list();
   const ul=$('layers');
   const li=ul&&ul.querySelector('li[data-layer-id="'+l.id+'"]');
@@ -3477,7 +3477,7 @@ try{
     }catch(_){}
     const ogUrl = document.querySelector('meta[property="og:url"]')?.content;
     if(ogUrl && /^https?:/.test(ogUrl)) return ogUrl;
-    return 'https://panyatteria1005.github.io/oshiclockmaker/index.html';
+    return 'https://panyatteria1005.github.io/oshiclock/index.html';
   }
 
   function getShareTexts(mode, url){
@@ -3520,9 +3520,6 @@ try{
 
   function updateShareLinks(mode, url){
     const { shareText } = getShareTexts(mode, url);
-    const u = encodeURIComponent(url);
-    const h = encodeURIComponent(DEFAULT_HASHTAG);
-    const xText = '';
 
     const shareXBtn = document.getElementById('shareXBtn');
     if(shareXBtn){
@@ -3720,15 +3717,8 @@ try{
         return Promise.resolve();
       };
       if(shareState.mode === 'image'){
-        if(shareState.blobUrl){
-          const dl = document.createElement('a');
-          dl.href = shareState.blobUrl;
-          dl.download = 'oshiclock.png';
-          dl.click();
-        }
         copyShareText().finally(()=>{
-          window.open(snsLink.href, '_blank', 'noopener,noreferrer');
-          setShareStatus('oshiclock.png を保存し、投稿文（#' + DEFAULT_HASHTAG + ' とURL）をコピーして ' + snsLink.textContent.trim() + ' を別タブで開きました');
+          setShareStatus('投稿文（#' + DEFAULT_HASHTAG + ' とURL）をコピーしました。PNG保存ボタンから画像を保存してから ' + snsLink.textContent.trim() + ' に添付してください');
         });
         return;
       }
