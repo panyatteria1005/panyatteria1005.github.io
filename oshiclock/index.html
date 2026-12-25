@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-hover-variant="v1_standard">
+<html lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v1_strict_backdrop">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4300,7 +4300,8 @@ try{
   document.body.appendChild(rightTab);
   const backdropEl=document.getElementById('mobileDrawerBackdrop');
   if(backdropEl){
-    backdropEl.addEventListener('click',()=>{
+    backdropEl.addEventListener('click',e=>{
+      if(window.__oshiMenuGuard && !window.__oshiMenuGuard.shouldCloseFromOutside(e, backdropEl)) return;
       state={left:false,right:false,bottom:false};
       syncClasses();
     });
@@ -4738,5 +4739,43 @@ try{
 })();
 </script>
 
+<script>
+(function(){
+  const MENU_OWNED_SELECTOR = [
+    '#leftMenuDrawer',
+    '.preview-panel .toolbar',
+    '.quick-actions',
+    '#mobileLeftIndexTab',
+    '#mobileRightIndexTab',
+    '#mobileBottomQuickTab',
+    '#drawerCloseBtn',
+    '.mobile-index-tab',
+    '.mobile-right-tab',
+    '.mobile-bottom-tab',
+    '#shareModal',
+    '#deleteConfirmModal',
+    '#headerPostPopover',
+    '#linkHoverPreview'
+  ].join(',');
+
+  function isMenuOwnedTarget(target){
+    if(!target || typeof target.closest !== 'function') return false;
+    return Boolean(target.closest(MENU_OWNED_SELECTOR));
+  }
+
+  window.__oshiMenuGuard = {
+    isMenuOwnedTarget,
+    variant: 'v1_strict_backdrop',
+    mode: 'backdrop-only',
+    shouldCloseFromOutside(e, backdropEl){
+      if(!e) return false;
+      const t = e.target;
+      if(backdropEl && t === backdropEl) return true;
+      if(isMenuOwnedTarget(t)) return false;
+      return false;
+    }
+  };
+})();
+</script>
 </body>
 </html>
