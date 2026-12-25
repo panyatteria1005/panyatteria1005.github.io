@@ -1531,40 +1531,57 @@ body.output-preview-mode .banner-share-btn{
 
 @media(max-width:800px){
   :root{--mobile-drawer-w:min(84vw,344px);--mobile-right-drawer-w:min(92vw,420px)}
+  html,body{
+    overflow-x:hidden;
+    overscroll-behavior-y:none;
+    padding-bottom:0 !important;
+  }
   main{
     display:block;
-    padding:10px 36px 96px 36px;
+    padding:8px 34px 16px 34px;
+    min-height:auto !important;
   }
   .preview-panel{
     order:0;
     position:relative;
-    width:100%;
-    max-width:none;
+    width:100% !important;
+    max-width:100% !important;
     height:auto;
-    overflow:visible;
+    overflow:hidden;
     border-radius:16px;
     background:rgba(255,255,255,.96);
     padding:8px;
     border-top:4px solid #00b4d8;
+    margin:0 auto;
   }
   .preview-panel .stage{
     position:relative;
     z-index:1;
     display:flex;
-    align-items:flex-start;
-    justify-content:flex-start;
-    min-height:48svh;
-    height:52svh;
-    max-height:62svh;
-    width:100%;
+    align-items:center;
+    justify-content:center;
+    min-height:46svh;
+    height:50svh;
+    max-height:58svh;
+    width:100% !important;
+    max-width:100% !important;
+    padding-inline:0 !important;
+    padding-top:6px !important;
+    padding-bottom:6px !important;
     visibility:visible !important;
     opacity:1 !important;
     transform:none !important;
     touch-action:none;
+    overflow:hidden;
   }
-  .preview-panel>.hint{display:block;margin-top:6px}
+  .preview-panel .stage canvas{
+    max-width:100% !important;
+    max-height:100% !important;
+    margin:0 auto !important;
+  }
+  .preview-panel>.hint{display:block;margin:6px 0 0}
 
-  /* 左ドロワー：明るく視認性高く（暗転・フィルター無効化、内部タップでは閉じない） */
+  /* 左ドロワー */
   body.mobile-left-drawer-open aside.panel,
   body.mobile-left-drawer-open.output-preview-mode aside.panel,
   aside.panel{
@@ -1632,7 +1649,7 @@ body.output-preview-mode .banner-share-btn{
     border-color:#aedcf0 !important;
   }
 
-  /* 右ドロワー：プレビューメニュー（.toolbar のみスライド、キャンバス .stage は折りたたみない） */
+  /* 右ドロワー：プレビューメニュー */
   .preview-panel .toolbar{
     position:fixed !important;
     top:88px !important;
@@ -1668,24 +1685,24 @@ body.output-preview-mode .banner-share-btn{
     justify-content:space-between;
   }
 
-  /* 下部ドロワー：クイックメニュー（開閉時もタブ・アイコンと被らない位置へ） */
+  /* 下部ドロワー：クイックメニュー（右上2アイコンとの被り防止のため右端を少し空ける） */
   .quick-actions{
     position:fixed !important;
     left:8px !important;
-    right:8px !important;
-    bottom:58px !important;
+    right:148px !important;
+    bottom:calc(8px + env(safe-area-inset-bottom)) !important;
     z-index:1208 !important;
     display:grid !important;
     grid-template-columns:repeat(4,minmax(0,1fr)) !important;
     grid-template-rows:repeat(2,minmax(0,1fr)) !important;
-    gap:6px !important;
+    gap:5px !important;
     margin-top:0 !important;
-    padding:10px 8px !important;
+    padding:8px 6px !important;
     border-radius:18px !important;
     background:rgba(255,255,255,.99) !important;
     border:2px solid #7ec9e6 !important;
     box-shadow:0 -6px 26px rgba(0,48,84,.26) !important;
-    transform:translateY(calc(100% + 78px)) !important;
+    transform:translateY(calc(100% + 90px)) !important;
     visibility:hidden !important;
     pointer-events:none !important;
     transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s;
@@ -1696,7 +1713,7 @@ body.output-preview-mode .banner-share-btn{
     pointer-events:auto !important;
     transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s;
   }
-  .quick-btn{min-height:58px;padding:6px 4px;font-size:11px;gap:3px}
+  .quick-btn{min-height:52px;padding:5px 3px;font-size:10px;gap:2px}
 
   /* タブ：プレビューメニューを上側、左メニューを下側に互い違い配置 */
   .mobile-right-tab{
@@ -1736,11 +1753,10 @@ body.output-preview-mode .banner-share-btn{
     font-size:12px;font-weight:900;letter-spacing:.04em;color:#fff;
     background:linear-gradient(90deg,#0088c7,#00598c);
     box-shadow:0 4px 18px rgba(0,55,95,.34);cursor:pointer;touch-action:none;
-    transition:bottom .24s cubic-bezier(.22,1,.36,1),background .18s ease;
+    transition:background .18s ease;
   }
   .mobile-bottom-tab::before{content:"▴";font-size:11px;line-height:1}
   body.mobile-bottom-drawer-open .mobile-bottom-tab{
-    bottom:calc(216px + env(safe-area-inset-bottom));
     background:linear-gradient(90deg,#00598c,#003b61);
   }
   body.mobile-bottom-drawer-open .mobile-bottom-tab::before{content:"▾"}
@@ -3950,7 +3966,7 @@ try{
   document.body.appendChild(rightTab);
   document.body.appendChild(bottomTab);
 
-  // 2本指ピンチでキャンバス拡大縮小（スマホ版のみ・中央維持で右ズレ防止）
+  // 2本指ピンチでキャンバス拡大縮小（スマホ版のみ・中央固定で右ズレ完全防止）
   if(stage&&zoomSelect){
     const zoomSteps=[...zoomSelect.options].map(o=>Number(o.value)).sort((a,b)=>a-b);
     const minZoom=zoomSteps[0],maxZoom=zoomSteps[zoomSteps.length-1];
@@ -3971,14 +3987,9 @@ try{
       }
       return best;
     }
-    function centerStageOnCanvas(){
-      if(!canvas)return;
-      const maxL=Math.max(0,stage.scrollWidth-stage.clientWidth);
-      const maxT=Math.max(0,stage.scrollHeight-stage.clientHeight);
-      const targetL=Math.round((canvas.offsetLeft+canvas.offsetWidth*0.5)-stage.clientWidth*0.5);
-      const targetT=Math.round((canvas.offsetTop+canvas.offsetHeight*0.5)-stage.clientHeight*0.5);
-      stage.scrollLeft=Math.max(0,Math.min(maxL,targetL));
-      stage.scrollTop=Math.max(0,Math.min(maxT,targetT));
+    function resetStageScroll(){
+      stage.scrollLeft=0;
+      stage.scrollTop=0;
     }
     function applyVisualPinch(){
       rafId=0;
@@ -4016,14 +4027,18 @@ try{
         pinchStartDist=0;
         currentScale=1;
         if(canvas){
-          canvas.style.transform='';
-          canvas.style.transformOrigin='';
+          canvas.style.transform='none';
+          canvas.style.transformOrigin='center center';
         }
         if(targetZoom!==pinchStartZoom){
           zoomSelect.value=String(targetZoom);
           zoomSelect.dispatchEvent(new Event('change'));
         }
-        requestAnimationFrame(centerStageOnCanvas);
+        resetStageScroll();
+        requestAnimationFrame(()=>{
+          if(canvas)canvas.style.transform='';
+          resetStageScroll();
+        });
       }
     };
     stage.addEventListener('touchend',endPinch,{passive:true});
