@@ -1668,12 +1668,12 @@ body.output-preview-mode .banner-share-btn{
     justify-content:space-between;
   }
 
-  /* 下部ドロワー：クイックメニュー（スマホは横4×縦2の8個、開閉時に確実に表示） */
+  /* 下部ドロワー：クイックメニュー（開閉時もタブ・アイコンと被らない位置へ） */
   .quick-actions{
     position:fixed !important;
     left:8px !important;
     right:8px !important;
-    bottom:40px !important;
+    bottom:58px !important;
     z-index:1208 !important;
     display:grid !important;
     grid-template-columns:repeat(4,minmax(0,1fr)) !important;
@@ -1685,7 +1685,7 @@ body.output-preview-mode .banner-share-btn{
     background:rgba(255,255,255,.99) !important;
     border:2px solid #7ec9e6 !important;
     box-shadow:0 -6px 26px rgba(0,48,84,.26) !important;
-    transform:translateY(calc(100% + 60px)) !important;
+    transform:translateY(calc(100% + 78px)) !important;
     visibility:hidden !important;
     pointer-events:none !important;
     transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s;
@@ -1698,23 +1698,9 @@ body.output-preview-mode .banner-share-btn{
   }
   .quick-btn{min-height:58px;padding:6px 4px;font-size:11px;gap:3px}
 
-  /* タブ（開閉はタブ操作のみで判定） */
-  .mobile-index-tab{
-    position:fixed;z-index:1215;left:0;top:50%;transform:translateY(-50%);
-    display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-    writing-mode:vertical-rl;padding:14px 7px;
-    border:2px solid #fff;border-left:none;border-radius:0 16px 16px 0;
-    font-size:12px;font-weight:900;letter-spacing:.08em;color:#fff;
-    background:linear-gradient(180deg,#0088c7,#00598c);
-    box-shadow:4px 6px 18px rgba(0,55,95,.32);cursor:pointer;touch-action:none;
-    transition:left .24s cubic-bezier(.22,1,.36,1),background .18s ease;
-  }
-  .mobile-index-tab::after{content:"▸";writing-mode:horizontal-tb;font-size:11px;line-height:1}
-  body.mobile-left-drawer-open .mobile-index-tab{left:var(--mobile-drawer-w);background:linear-gradient(180deg,#00598c,#003b61)}
-  body.mobile-left-drawer-open .mobile-index-tab::after{content:"◂"}
-
+  /* タブ：プレビューメニューを上側、左メニューを下側に互い違い配置 */
   .mobile-right-tab{
-    position:fixed;z-index:1215;right:0;top:50%;transform:translateY(-50%);
+    position:fixed;z-index:1215;right:0;top:38%;transform:translateY(-50%);
     display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
     writing-mode:vertical-rl;padding:14px 7px;
     border:2px solid #fff;border-right:none;border-radius:16px 0 0 16px;
@@ -1727,19 +1713,34 @@ body.output-preview-mode .banner-share-btn{
   body.mobile-right-drawer-open .mobile-right-tab{right:min(var(--mobile-right-drawer-w),calc(100vw - 44px));background:linear-gradient(180deg,#00598c,#003b61)}
   body.mobile-right-drawer-open .mobile-right-tab::before{content:"▸"}
 
+  .mobile-index-tab{
+    position:fixed;z-index:1215;left:0;top:62%;transform:translateY(-50%);
+    display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    writing-mode:vertical-rl;padding:14px 7px;
+    border:2px solid #fff;border-left:none;border-radius:0 16px 16px 0;
+    font-size:12px;font-weight:900;letter-spacing:.08em;color:#fff;
+    background:linear-gradient(180deg,#0088c7,#00598c);
+    box-shadow:4px 6px 18px rgba(0,55,95,.32);cursor:pointer;touch-action:none;
+    transition:left .24s cubic-bezier(.22,1,.36,1),background .18s ease;
+  }
+  .mobile-index-tab::after{content:"▸";writing-mode:horizontal-tb;font-size:11px;line-height:1}
+  body.mobile-left-drawer-open .mobile-index-tab{left:var(--mobile-drawer-w);background:linear-gradient(180deg,#00598c,#003b61)}
+  body.mobile-left-drawer-open .mobile-index-tab::after{content:"◂"}
+
+  /* クイックメニュータブ：もとから右下に固定 */
   .mobile-bottom-tab{
-    position:fixed;z-index:1215;left:50%;bottom:0;transform:translateX(-50%);
+    position:fixed;z-index:1215;right:12px;left:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:none;
     display:inline-flex;align-items:center;justify-content:center;gap:6px;
-    padding:7px 22px calc(7px + env(safe-area-inset-bottom));
-    border:2px solid #fff;border-bottom:none;border-radius:16px 16px 0 0;
-    font-size:12px;font-weight:900;letter-spacing:.06em;color:#fff;
+    padding:8px 16px;
+    border:2px solid #fff;border-radius:999px;
+    font-size:12px;font-weight:900;letter-spacing:.04em;color:#fff;
     background:linear-gradient(90deg,#0088c7,#00598c);
-    box-shadow:0 -4px 18px rgba(0,55,95,.32);cursor:pointer;touch-action:none;
+    box-shadow:0 4px 18px rgba(0,55,95,.34);cursor:pointer;touch-action:none;
     transition:bottom .24s cubic-bezier(.22,1,.36,1),background .18s ease;
   }
   .mobile-bottom-tab::before{content:"▴";font-size:11px;line-height:1}
   body.mobile-bottom-drawer-open .mobile-bottom-tab{
-    bottom:192px;
+    bottom:calc(216px + env(safe-area-inset-bottom));
     background:linear-gradient(90deg,#00598c,#003b61);
   }
   body.mobile-bottom-drawer-open .mobile-bottom-tab::before{content:"▾"}
@@ -3949,7 +3950,7 @@ try{
   document.body.appendChild(rightTab);
   document.body.appendChild(bottomTab);
 
-  // 2本指ピンチでキャンバス拡大縮小（スマホ版のみ・追従スムーズ化）
+  // 2本指ピンチでキャンバス拡大縮小（スマホ版のみ・中央維持で右ズレ防止）
   if(stage&&zoomSelect){
     const zoomSteps=[...zoomSelect.options].map(o=>Number(o.value)).sort((a,b)=>a-b);
     const minZoom=zoomSteps[0],maxZoom=zoomSteps[zoomSteps.length-1];
@@ -3969,6 +3970,15 @@ try{
         if(d<bestDiff){best=z;bestDiff=d;}
       }
       return best;
+    }
+    function centerStageOnCanvas(){
+      if(!canvas)return;
+      const maxL=Math.max(0,stage.scrollWidth-stage.clientWidth);
+      const maxT=Math.max(0,stage.scrollHeight-stage.clientHeight);
+      const targetL=Math.round((canvas.offsetLeft+canvas.offsetWidth*0.5)-stage.clientWidth*0.5);
+      const targetT=Math.round((canvas.offsetTop+canvas.offsetHeight*0.5)-stage.clientHeight*0.5);
+      stage.scrollLeft=Math.max(0,Math.min(maxL,targetL));
+      stage.scrollTop=Math.max(0,Math.min(maxT,targetT));
     }
     function applyVisualPinch(){
       rafId=0;
@@ -4013,6 +4023,7 @@ try{
           zoomSelect.value=String(targetZoom);
           zoomSelect.dispatchEvent(new Event('change'));
         }
+        requestAnimationFrame(centerStageOnCanvas);
       }
     };
     stage.addEventListener('touchend',endPinch,{passive:true});
