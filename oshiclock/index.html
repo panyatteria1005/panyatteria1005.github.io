@@ -5049,23 +5049,61 @@ try{
     gap:8px !important;
     padding:8px 10px !important;
   }
-  .preview-panel .toolbar .layer-rotate-dial{
-    order:-1 !important;
-    width:100% !important;
-    margin:0 !important;
-    padding:0 0 6px 0 !important;
-    border-left:none !important;
-    border-right:none !important;
-    border-bottom:1.5px solid #cdeaf7 !important;
-    display:flex !important;
-    flex-direction:row !important;
-    align-items:center !important;
-    justify-content:center !important;
-    gap:10px !important;
-  }
   .preview-panel .toolbar .zoom-sliders-col{
     order:0 !important;
     width:100% !important;
+  }
+  .preview-panel .toolbar .clock-controls{
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:wrap !important;
+    align-items:center !important;
+    gap:8px !important;
+  }
+  .preview-panel .toolbar .clock-switches{
+    order:4 !important;
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) auto !important;
+    align-items:center !important;
+    column-gap:8px !important;
+    row-gap:4px !important;
+    width:100% !important;
+  }
+  #clockCanvasFitBtn{
+    grid-column:1 !important;
+    grid-row:1 !important;
+  }
+  #clockImageFitBtn{
+    grid-column:1 !important;
+    grid-row:2 !important;
+    width:100% !important;
+    text-align:left !important;
+  }
+  .preview-panel .toolbar .layer-rotate-dial{
+    order:5 !important;
+    grid-column:2 !important;
+    grid-row:1 / span 2 !important;
+    position:static !important;
+    width:auto !important;
+    height:auto !important;
+    overflow:visible !important;
+    margin:0 0 0 auto !important;
+    padding:0 0 0 8px !important;
+    border-top:none !important;
+    border-right:none !important;
+    border-bottom:none !important;
+    border-left:1.5px solid #cdeaf7 !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:2px !important;
+    flex-shrink:0 !important;
+  }
+  .preview-panel .toolbar .layer-rotate-dial .rotate-dial-btn,
+  .preview-panel .toolbar .layer-rotate-dial .rotate-dial-angle{
+    position:static !important;
+    left:auto !important;
   }
   #clockCanvasFitBtn .fit-btn-label br{
     display:none !important;
@@ -5115,8 +5153,24 @@ try{
       }
     }
   }
+  function placeRotateDialBesideImageFit(){
+    const dial = document.querySelector('.preview-panel .toolbar .layer-rotate-dial');
+    const switches = document.querySelector('.preview-panel .toolbar .clock-switches');
+    const zoomControl = document.querySelector('.preview-panel .toolbar .zoom-control');
+    if(!dial || !switches || !zoomControl) return;
+    if(mq.matches){
+      if(dial.parentElement !== switches){
+        switches.appendChild(dial);
+      }
+    }else{
+      if(dial.parentElement !== zoomControl){
+        zoomControl.appendChild(dial);
+      }
+    }
+  }
   const mo = new MutationObserver(syncMobileFitButtons);
   const bindMobileFitObserver = ()=>{
+    placeRotateDialBesideImageFit();
     syncMobileFitButtons();
     const switches = document.querySelector('.clock-switches');
     if(switches && !switches.dataset.fitObserved){
@@ -5129,7 +5183,7 @@ try{
   }else{
     bindMobileFitObserver();
   }
-  if(mq.addEventListener) mq.addEventListener('change', syncMobileFitButtons);
+  if(mq.addEventListener) mq.addEventListener('change', ()=>{ placeRotateDialBesideImageFit(); syncMobileFitButtons(); });
 })();
 </script>
 
