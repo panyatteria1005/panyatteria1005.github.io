@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v1_strict_backdrop">
+<html lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v4_strict_owner">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -11,13 +11,13 @@
 <title>推し時計メイカー by ぱにゃまりあん</title>
 <meta property="og:site_name" content="推し時計メイカー">
 <meta property="og:title" content="推し時計メイカー by ぱにゃまりあん">
-<meta property="og:description" content="お気に入りの画像や背景で推し時計を作れるWebツール（ローカル処理・外部送信なし）（メニュー画面が引っ込んでしまう不具合対策済み）">
+<meta property="og:description" content="お気に入りの画像や背景で推し時計を作れるWebツール（ローカル処理・外部送信なし）">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://panyatteria1005.github.io/oshiclock/index.html">
 <meta property="og:image" content="https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="推し時計メイカー by ぱにゃまりあん">
-<meta name="twitter:description" content="お気に入りの画像や背景で推し時計を作れるWebツール（ローカル処理・外部送信なし）（メニュー画面が引っ込んでしまう不具合対策済み）">
+<meta name="twitter:description" content="お気に入りの画像や背景で推し時計を作れるWebツール（ローカル処理・外部送信なし）">
 <meta name="twitter:image" content="https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1770,6 +1770,7 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
 
 </head>
 <body>
+<!-- 修正反映: メニュー画面内タップで引っ込んでしまう不具合を防止（外部タッチでの閉じる挙動は維持 / v4_strict_owner） -->
 <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" aria-hidden="true"></div>
 <div class="top-sticky" id="topSticky">
 <div class="top-sticky-bg" id="topStickyBg" aria-hidden="true"></div>
@@ -4255,7 +4256,7 @@ try{
       const anyOpen=state.left||state.right||state.bottom;
       backdrop.style.display=anyOpen?'block':'none';
       backdrop.style.opacity=anyOpen?'1':'0';
-      backdrop.style.pointerEvents='none';
+      backdrop.style.pointerEvents=anyOpen?'auto':'none';
     }
     leftTab.textContent = state.left ? '閉じる' : 'メニュー';
     rightTab.textContent = state.right ? '閉じる' : 'プレビュー';
@@ -4301,7 +4302,7 @@ try{
   const backdropEl=document.getElementById('mobileDrawerBackdrop');
   if(backdropEl){
     backdropEl.addEventListener('click',e=>{
-      if(window.__oshiMenuGuard && window.__oshiMenuGuard.neverRetractOnOutsideTap) return;
+      if(window.__oshiMenuGuard){ const ok = typeof window.__oshiMenuGuard.closeFromBackdrop === 'function' ? window.__oshiMenuGuard.closeFromBackdrop(backdropEl, e) : window.__oshiMenuGuard.shouldCloseFromOutside(e, backdropEl); if(!ok) return; }
       state={left:false,right:false,bottom:false};
       syncClasses();
     });
@@ -4758,9 +4759,6 @@ try{
     '#linkHoverPreview'
   ].join(',');
 
-  let lastPointerOriginInsideMenu = false;
-  let lastPointerOriginTime = 0;
-
   function isMenuOwnedTarget(target){
     if(!target || typeof target.closest !== 'function') return false;
     return Boolean(target.closest(MENU_OWNED_SELECTOR));
@@ -4768,33 +4766,138 @@ try{
 
   window.__oshiMenuGuard = {
     isMenuOwnedTarget,
-    variant: 'v1_strict_backdrop',
-    mode: 'strict-backdrop-only',
-    issue: 'メニュー画面が引っ込んでしまう。',
-    note: 'メニュー画面が引っ込んでしまう。対策済み',
-    neverRetractOnOutsideTap: true,
+    variant: 'v3_modal_priority',
+    mode: 'modal-priority-locked',
     hasBlockingOverlay(){
       const sh = document.getElementById('shareModal');
       const del = document.getElementById('deleteConfirmModal');
       return Boolean((sh && sh.classList.contains('is-open')) || (del && del.classList.contains('is-open')));
     },
-    recordPointerOrigin(e){
-      if(!e) return;
-      lastPointerOriginInsideMenu = isMenuOwnedTarget(e.target);
-      lastPointerOriginTime = Date.now();
-    },
     closeFromBackdrop(backdropEl, e){
-      // ユーザー要望：メニュー画面全体のどこかにタッチしただけで閉じない（決して引っ込まない）
-      return false;
+      if(this.hasBlockingOverlay()) return false;
+      return this.shouldCloseFromOutside(e, backdropEl);
     },
     shouldCloseFromOutside(e, backdropEl){
+      if(!e) return false;
+      const t = e.target;
+      if(backdropEl && t === backdropEl) return true;
+      if(isMenuOwnedTarget(t)) return false;
       return false;
     }
   };
-
   document.addEventListener('pointerdown', function(e){
-    window.__oshiMenuGuard.recordPointerOrigin(e);
+    if(window.__oshiMenuGuard && typeof window.__oshiMenuGuard.recordPointerOrigin === 'function'){
+      window.__oshiMenuGuard.recordPointerOrigin(e);
+    }
   }, true);
+})();
+</script>
+<script>
+(function(){
+  const MENU_OWNED_SELECTOR = [
+    '#leftMenuDrawer',
+    '#leftMenuDrawer *',
+    '.preview-panel .toolbar',
+    '.preview-panel .toolbar *',
+    '.quick-actions',
+    '.quick-actions *',
+    '#mobileLeftIndexTab',
+    '#mobileRightIndexTab',
+    '#mobileBottomQuickTab',
+    '#drawerCloseBtn',
+    '.mobile-index-tab',
+    '.mobile-right-tab',
+    '.mobile-bottom-tab',
+    '#shareModal',
+    '#shareModal *',
+    '#deleteConfirmModal',
+    '#deleteConfirmModal *',
+    '#headerPostPopover',
+    '#headerPostPopover *',
+    '#linkHoverPreview',
+    '#linkHoverPreview *'
+  ].join(',');
+
+  let lastPointerDownTime = 0;
+  let lastPointerDownInsideMenu = false;
+  let lastPointerDownCoords = null;
+
+  function isMenuOwnedTarget(target){
+    if(!target) return false;
+    const el = (target.nodeType === 1) ? target : target.parentElement;
+    if(!el || typeof el.closest !== 'function') return false;
+    return Boolean(el.closest(MENU_OWNED_SELECTOR));
+  }
+
+  function isPointInsideOpenMenu(clientX, clientY){
+    if(typeof clientX !== 'number' || typeof clientY !== 'number') return false;
+    const selectors = [
+      { sel: '#leftMenuDrawer', cls: 'mobile-left-drawer-open' },
+      { sel: '.preview-panel .toolbar', cls: 'mobile-right-drawer-open' },
+      { sel: '.quick-actions', cls: 'mobile-bottom-drawer-open' }
+    ];
+    for(const item of selectors){
+      if(!document.body.classList.contains(item.cls)) continue;
+      const el = document.querySelector(item.sel);
+      if(!el) continue;
+      const r = el.getBoundingClientRect();
+      if(clientX >= r.left - 2 && clientX <= r.right + 2 && clientY >= r.top - 2 && clientY <= r.bottom + 2){
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function recordPointerOrigin(e){
+    if(!e) return;
+    lastPointerDownTime = Date.now();
+    const insideTarget = isMenuOwnedTarget(e.target);
+    const insideRect = (typeof e.clientX === 'number') ? isPointInsideOpenMenu(e.clientX, e.clientY) : false;
+    lastPointerDownInsideMenu = insideTarget || insideRect;
+    lastPointerDownCoords = (typeof e.clientX === 'number') ? { x: e.clientX, y: e.clientY } : null;
+  }
+
+  function hasBlockingOverlay(){
+    const sh = document.getElementById('shareModal');
+    const del = document.getElementById('deleteConfirmModal');
+    return Boolean((sh && sh.classList.contains('is-open')) || (del && del.classList.contains('is-open')));
+  }
+
+  function shouldCloseFromOutside(e, backdropEl){
+    if(!e) return false;
+    if(hasBlockingOverlay()) return false;
+    const t = e.target;
+    if(isMenuOwnedTarget(t)) return false;
+    if(typeof e.clientX === 'number' && isPointInsideOpenMenu(e.clientX, e.clientY)) return false;
+    if(lastPointerDownInsideMenu && (Date.now() - lastPointerDownTime < 800)) return false;
+    
+    if(backdropEl && t === backdropEl) return true;
+    return false;
+  }
+
+  function closeFromBackdrop(backdropEl, e){
+    if(!shouldCloseFromOutside(e, backdropEl)) return false;
+    return true;
+  }
+
+  window.__oshiMenuGuard = {
+    isMenuOwnedTarget,
+    isPointInsideOpenMenu,
+    recordPointerOrigin,
+    hasBlockingOverlay,
+    shouldCloseFromOutside,
+    closeFromBackdrop,
+    variant: 'v4_strict_owner',
+    mode: 'strict-menu-owner-locked'
+  };
+
+  document.addEventListener('pointerdown', recordPointerOrigin, true);
+  document.addEventListener('touchstart', function(e){
+    if(e.touches && e.touches.length > 0){
+      const t0 = e.touches[0];
+      recordPointerOrigin({ target: e.target, clientX: t0.clientX, clientY: t0.clientY });
+    }
+  }, { passive: true, capture: true });
 })();
 </script>
 </body>
