@@ -4818,12 +4818,7 @@ try{
 
     function nearestZoom(val){
       const clamped=Math.max(minZoom,Math.min(maxZoom,val));
-      let best=pinchZoomSteps[0],bestDiff=Math.abs(clamped-best);
-      for(const z of pinchZoomSteps){
-        const d=Math.abs(clamped-z);
-        if(d<bestDiff){best=z;bestDiff=d;}
-      }
-      return best;
+      return Math.round(clamped*100)/100;
     }
     let pinchBadge=document.getElementById('pinchZoomBadge');
     if(!pinchBadge&&stage){
@@ -4876,7 +4871,15 @@ try{
       releaseInteraction('pinch');
 
       if(commitZoom){
-        zoomSelect.value=String(targetZoom);
+        const optValue=String(targetZoom);
+        if(![...zoomSelect.options].some(o=>Number(o.value)===targetZoom)){
+          const opt=document.createElement('option');
+          opt.value=optValue;
+          opt.textContent=Math.round(targetZoom*100)+'%';
+          opt.dataset.pinchDynamic='1';
+          zoomSelect.appendChild(opt);
+        }
+        zoomSelect.value=optValue;
         zoomSelect.dispatchEvent(new Event('change'));
         requestAnimationFrame(()=>{
           if(canvasEl&&targetZoom!==prevZoom){
