@@ -1828,7 +1828,8 @@ body.output-preview-mode .banner-share-btn{
 .header-fold-tab{
   display:none;
 }
-.top-sticky.fold-stage-1 .header-post-group{display:none !important}
+.top-sticky.fold-stage-1 .header-post-group,
+.top-sticky.fold-stage-1 header p{display:none !important}
 .top-sticky.fold-stage-2 .header-post-group,
 .top-sticky.fold-stage-2 .booth-banner-wrap,
 .top-sticky.fold-stage-2 header p{display:none !important}
@@ -2175,6 +2176,100 @@ body.output-preview-mode .banner-share-btn{
   }
 }
 
+
+/* --- Header/Banner compact fold & share/author/BOOTH refinements --- */
+.banner-share-btn .share-label{
+  display:inline-block;
+  white-space:nowrap;
+  font-size:1.14em;
+  line-height:1.15;
+}
+@media(max-width:800px){
+  .booth-banner-wrap{margin:2px auto 4px !important;padding:0 8px !important}
+  .booth-banner{min-height:34px !important;padding:3px 8px !important;gap:8px !important;border-radius:11px !important}
+  .booth-meta{gap:1px !important}
+  .booth-lead{font-size:12px !important;line-height:1.1 !important}
+  .booth-title{font-size:9.5px !important;line-height:1.1 !important}
+  .booth-badge{width:20px !important;height:20px !important;font-size:8px !important}
+  .x-icon-link{width:46px !important;min-height:34px !important}
+  .x-cat-shape{width:42px !important;height:30px !important;clip-path:path("M8.4 2 L14.4 7.8 Q21 6.3 27.6 7.8 L33.6 2 L36 11.5 Q39.6 15.8 38.9 21.2 Q38.2 29.1 21 29.8 Q3.8 29.1 3.1 21.2 Q2.4 15.8 6 11.5 Z") !important}
+  .x-author-label{font-size:8.5px !important;padding:0 4px !important}
+  .banner-share-btn{
+    width:68px !important;
+    min-height:38px !important;
+    height:38px !important;
+    font-size:12px !important;
+    padding:3px 6px !important;
+    border-radius:12px !important;
+    white-space:nowrap !important;
+  }
+  .banner-share-btn .share-sparkle{font-size:10px !important}
+
+  /* 最大折りたたみ時：左側の作者リンクは非表示、fold-mini-actionsに黒ベース作者＋クリーム色BOOTH＋大きめシェア */
+  .top-sticky.fold-stage-2 header .x-icon-link{display:none !important}
+  .fold-mini-btn.is-author{
+    background:#141a21 !important;
+    color:#ffffff !important;
+    border-color:#ffffff !important;
+  }
+  .fold-mini-btn.is-booth{
+    background:linear-gradient(180deg,#fff7df,#f3e1b6) !important;
+    color:#4a3510 !important;
+    border-color:#d8bc7c !important;
+  }
+  .fold-mini-btn.is-share{
+    height:28px !important;
+    min-height:28px !important;
+    padding:0 11px !important;
+    font-size:11.5px !important;
+  }
+
+  /* プレビューメニュー内：回転ダイヤルを左へ移動＆やや大きく、拡縮シェーダーと重ならない配置 */
+  .preview-panel .toolbar .zoom-control{
+    display:grid !important;
+    grid-template-columns:56px minmax(0,1fr) !important;
+    align-items:center !important;
+    gap:8px !important;
+    padding:8px 10px !important;
+  }
+  .preview-panel .toolbar .layer-rotate-dial{
+    order:0 !important;
+    grid-column:1 !important;
+    position:static !important;
+    width:auto !important;
+    height:auto !important;
+    overflow:visible !important;
+    margin:0 !important;
+    padding:0 8px 0 0 !important;
+    border-left:none !important;
+    border-right:1.5px solid #cdeaf7 !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:2px !important;
+  }
+  .preview-panel .toolbar .layer-rotate-dial .rotate-dial-btn,
+  .preview-panel .toolbar .layer-rotate-dial .rotate-dial-angle{
+    position:static !important;
+    left:auto !important;
+  }
+  .preview-panel .toolbar .rotate-dial-btn{
+    width:46px !important;
+    height:46px !important;
+    min-height:46px !important;
+  }
+  .preview-panel .toolbar .rotate-dial-btn svg{
+    width:38px !important;
+    height:38px !important;
+  }
+  .preview-panel .toolbar .zoom-sliders-col{
+    order:1 !important;
+    grid-column:2 !important;
+    min-width:0 !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -2218,7 +2313,7 @@ body.output-preview-mode .banner-share-btn{
 
 <div class="booth-banner-wrap">
   <div class="booth-banner-row">
-    <button id="shareSiteBtn" type="button" class="banner-share-btn" aria-label="サイトをシェア" title="サイトをシェア"><span class="share-sparkle" aria-hidden="true">✦</span><span>サイトを<br>シェア</span></button>
+    <button id="shareSiteBtn" type="button" class="banner-share-btn" aria-label="シェア" title="シェア"><span class="share-sparkle" aria-hidden="true">✦</span><span class="share-label">シェア</span></button>
     <a class="x-icon-link" href="https://x.com/panyatteria" target="_blank" rel="noopener noreferrer" aria-label="作者のX（@panyatteria）を開く" title="作者のX（@panyatteria）">
       <span class="x-cat-shape" aria-hidden="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
@@ -2241,8 +2336,9 @@ body.output-preview-mode .banner-share-btn{
 <div class="header-fold-bar">
   <button type="button" class="header-fold-tab" id="headerFoldTab" aria-label="ヘッダーとバナーを折りたたむ" title="1回目：Xの素材リンクを折りたたむ / 2回目：バナーも折りたたむ / 3回目：戻す">▾ 折りたたむ（バナー→タイトル）</button>
   <div class="fold-mini-actions" id="foldMiniActions">
+    <a class="fold-mini-btn is-author" href="https://x.com/panyatteria" target="_blank" rel="noopener noreferrer">作者</a>
     <button type="button" class="fold-mini-btn is-share js-share-site-btn" id="foldShareBtn">シェア</button>
-    <a class="fold-mini-btn" href="https://booth.pm/ja/items/8890036" target="_blank" rel="noopener noreferrer">BOOTH</a>
+    <a class="fold-mini-btn is-booth" href="https://booth.pm/ja/items/8890036" target="_blank" rel="noopener noreferrer">BOOTH</a>
   </div>
 </div>
 </div>
@@ -4464,13 +4560,9 @@ try{
       const bannerRow=topStickyEl.querySelector('.booth-banner-row');
       const xIconLink=topStickyEl.querySelector('.x-icon-link');
       const shareBtn=topStickyEl.querySelector('#shareSiteBtn');
-      if(headerInner&&bannerRow&&xIconLink){
-        if(foldStage===2){
-          if(xIconLink.parentElement!==headerInner)headerInner.appendChild(xIconLink);
-        }else if(xIconLink.parentElement!==bannerRow){
-          if(shareBtn&&shareBtn.nextSibling)bannerRow.insertBefore(xIconLink,shareBtn.nextSibling);
-          else bannerRow.prepend(xIconLink);
-        }
+      if(bannerRow&&xIconLink&&xIconLink.parentElement!==bannerRow){
+        if(shareBtn&&shareBtn.nextSibling)bannerRow.insertBefore(xIconLink,shareBtn.nextSibling);
+        else bannerRow.prepend(xIconLink);
       }
     }
     if(foldTabBtn){
