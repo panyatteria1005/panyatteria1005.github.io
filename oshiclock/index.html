@@ -2656,7 +2656,7 @@ a.fold-mini-btn[aria-disabled="true"],
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
         <span>画像を追加</span>
       </button>
-      <button type="button" class="quick-btn" data-target="secCanvas">
+      <button type="button" class="quick-btn" data-target="secExport">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
         <span>キャンバス</span>
       </button>
@@ -3302,7 +3302,7 @@ function list(){
     save();
     const [f]=folders.splice(si,1);
     const insertIdx=after?ti+1:ti;
-    folders.splice(insertIdx>(si<ti?ti-1:ti)?Math.min(folders.length,insertIdx):insertIdx,0,f);
+    folders.splice(insertIdx>(si<ti?ti:ti)?Math.max(0,insertIdx-1):insertIdx,0,f);
     rebuildLayersOrder();
     update();
     status('フォルダ順を更新しました');
@@ -3814,8 +3814,8 @@ $('exportGif').onclick=()=>{
   const guide=cropToGuide?getClockGuideRect(canvasW,canvasH):null;
   const outW=cropToGuide?Math.max(1,Math.round(guide.fw)):canvasW;
   const outH=cropToGuide?Math.max(1,Math.round(guide.fh)):canvasH;
-  const offX=cropToGuide?-guide.fx:0;
-  const offY=cropToGuide?-guide.fy:0;
+  const offX=cropToGuide?-Math.round(guide.fx):0;
+  const offY=cropToGuide?-Math.round(guide.fy):0;
   const fr=cropToGuide?Math.min(guide.fw,guide.fh)*0.12:0;
   if(outW>1200||outH>1200||outW*outH>1200000){status('GIF出力は各辺1200px・120万画素以内にしてください');return}
   status('GIF生成中...');
@@ -4529,11 +4529,10 @@ try{
       }
     });
   }
-  const origRender = typeof render === 'function' ? render : null;
-  if(origRender){
-    window.__origRenderForExportGuard = origRender;
+  if(typeof render === 'function'){
+    window.__origRenderForExportGuard = render;
   }
-  setInterval(syncExportButtonsState, 300);
+  setInterval(syncExportButtonsState, 500);
   document.addEventListener('DOMContentLoaded', syncExportButtonsState);
   syncExportButtonsState();
 })();
@@ -4669,12 +4668,124 @@ try{
     closeBtn.addEventListener('click',e=>{e.stopPropagation();state.left=false;syncClasses();});
   }
 
+  function exitDrawingModeMobile(){
+    const dm=document.getElementById('drawMode');
+    if(dm&&dm.checked){
+      dm.checked=false;
+      dm.dispatchEvent(new Event('change'));
+    }
+    if(typeof window.__oshiBridge?.setInkPointer==='function')window.__oshiBridge.setInkPointer(null);
+    if(typeof window.__oshiBridge?.releaseInteraction==='function')window.__oshiBridge.releaseInteraction('draw');
+  }
+
+  function openLeftDrawerToSection(targetId,subId){
+    if(!mq.matches)return;
+    state={left:true,right:false,bottom:false};
+    syncClasses();
+    if(targetId){
+      if(typeof window.__setActiveSettingGroup==='function'){
+        window.__setActiveSettingGroup(targetId);
+      }else{
+        document.querySelectorAll('#leftMenuDrawer .setting-group').forEach(sec=>{
+          sec.open=(sec.id===targetId);
+        });
+      }
+      const sec=document.getElementById(targetId);
+      if(sec){
+        sec.open=true;
+        if(subId){
+          document.querySelectorAll('#leftMenuDrawer .color-settings').forEach(sub=>{
+            sub.open=(sub.id===subId);
+          });
+        }
+        requestAnimationFrame(()=>{
+          sec.scrollIntoView({block:'nearest',behavior:'smooth'});
+        });
+      }
+    }
+  }
+
+  // スマホ版：手書きモード中に他のアイコンが選択されたら手書きモードを解除
+  document.addEventListener('click',e=>{
+    if(!mq.matches)return;
+    const t=e.target&&e.target.closest?e.target.closest('button,a,[role="button"],summary'):null;
+    if(!t)return;
+    if(t.id==='quickTogglePen'||t.closest('#secPen'))return;
+    const dm=document.getElementById('drawMode');
+    if(dm&&dm.checked){
+      exitDrawingModeMobile();
+    }
+  },true);
+
+  // スマホ版：クイックメニューのキャンバス/レイヤー/画質調整/カラーは左メインメニューへ誘導
+  if(quickActions){
+    quickActions.addEventListener('click',e=>{
+      if(!mq.matches)return;
+      const btn=e.target&&e.target.closest?e.target.closest('.quick-btn'):null;
+      if(!btn)return;
+      const action=btn.dataset.action||'';
+      if(action==='toggle-pen')return;
+      exitDrawingModeMobile();
+      const rawTarget=btn.dataset.target||'';
+      const label=(btn.textContent||'').trim();
+      let targetId=rawTarget;
+      let subId=btn.dataset.sub||'';
+      if(label.includes('キャンバス'))targetId='secExport';
+      else if(label.includes('レイヤー'))targetId='secLayers';
+      else if(label.includes('画質調整')||label.includes('カラー')){
+        targetId='secColor';
+        subId='colorSettings';
+      }
+      if(targetId){
+        openLeftDrawerToSection(targetId,subId);
+      }
+    },true);
+  }
+
   // ドロワー内のタップ/クリックでは絶対に閉じない
   [drawer,previewPanel,quickActions].forEach(el=>{
     if(!el)return;
     el.addEventListener('click',e=>e.stopPropagation());
     el.addEventListener('pointerdown',e=>e.stopPropagation());
   });
+
+  // スマホ版のみ：開いているメニュー（プレビューメニュー・メインメニュー・クイックメニュー）の
+  // 当該メニュー＆対応タブ以外の領域に触れたら自動で閉じる
+  const closeIfOutside = (targetEl) => {
+    if(!mq.matches) return;
+    if(!(targetEl instanceof Element)) return;
+    // モーダル（削除確認・シェア・ポップオーバー）操作中は閉じない
+    if(targetEl.closest('.confirm-backdrop.is-open, .share-backdrop.is-open, .header-post-popover.is-open')) return;
+
+    if(state.right){
+      const insidePanel = previewPanel && previewPanel.contains(targetEl);
+      const onTab = rightTab.contains(targetEl);
+      if(!insidePanel && !onTab){
+        state.right = false;
+        syncClasses();
+      }
+    }
+    if(state.left){
+      const insidePanel = drawer.contains(targetEl);
+      const onTab = leftTab.contains(targetEl);
+      if(!insidePanel && !onTab){
+        state.left = false;
+        syncClasses();
+      }
+    }
+    if(state.bottom){
+      const insidePanel = quickActions && quickActions.contains(targetEl);
+      const onTab = bottomTab.contains(targetEl);
+      if(!insidePanel && !onTab){
+        state.bottom = false;
+        syncClasses();
+      }
+    }
+  };
+  document.addEventListener('pointerdown', e => {
+    if(e.pointerType === 'mouse') return;
+    closeIfOutside(e.target);
+  }, { passive: true, capture: true });
 
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&(state.left||state.right||state.bottom)){
@@ -4806,7 +4917,7 @@ try{
     }
     function nearestZoom(val){
       const clamped=Math.max(minZoom,Math.min(maxZoom,val));
-      let best=zoomSteps[0],bestDiff=Math.abs(clamped-best);
+      let best=pinchZoomSteps[0],bestDiff=Math.abs(clamped-best);
       for(const z of pinchZoomSteps){
         const d=Math.abs(clamped-z);
         if(d<bestDiff){best=z;bestDiff=d;}
@@ -4852,6 +4963,13 @@ try{
         releaseInteraction('draw');
         releaseInteraction('image');
         releaseInteraction('scroll');
+        if(window.__oshiBridge){
+          window.__oshiBridge.inkPointer=null;
+          window.__oshiBridge.inkLast=null;
+          window.__oshiBridge.inkLastWidth=null;
+          window.__oshiBridge.drag=null;
+          window.__oshiBridge.activeInteractionMode='pinch';
+        }
         activeInteractionMode='pinch';
         panActive=false;
         pinchStartDist=Math.max(10,dist(e.touches[0],e.touches[1]));
