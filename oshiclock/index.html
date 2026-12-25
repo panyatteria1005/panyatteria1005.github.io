@@ -2350,6 +2350,69 @@ a.fold-mini-btn[aria-disabled="true"],
   }
 }
 
+
+/* --- v3.5 mobile refinements --- */
+@media(max-width:800px){
+  .preview-panel .toolbar .clock-switches{
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) 64px !important;
+    grid-template-areas:
+      "canvas dial"
+      "image  dial" !important;
+    align-items:center !important;
+    gap:6px 8px !important;
+    width:100% !important;
+  }
+  #clockCanvasFitBtn{
+    grid-area:canvas !important;
+    width:100% !important;
+  }
+  #clockImageFitBtn{
+    grid-area:image !important;
+    width:100% !important;
+  }
+  .preview-panel .toolbar .clock-switches .layer-rotate-dial{
+    grid-area:dial !important;
+    order:unset !important;
+    margin-left:0 !important;
+    padding:0 0 0 6px !important;
+    border-left:1.5px solid #cdeaf7 !important;
+    border-right:none !important;
+    width:auto !important;
+    height:auto !important;
+    overflow:visible !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:2px !important;
+    flex-shrink:0 !important;
+  }
+  /* Keep zoom-control clean without duplicate dial */
+  .preview-panel .toolbar .zoom-control > .layer-rotate-dial{
+    display:none !important;
+  }
+  /* Gray out disabled guide-fit buttons clearly */
+  #clockCanvasFitBtn:disabled,
+  #clockImageFitBtn:disabled,
+  #clockCanvasFitBtn.is-guide-off,
+  #clockImageFitBtn.is-guide-off{
+    background:#d6dde3 !important;
+    color:#6b7785 !important;
+    border-color:#b8c2cc !important;
+    opacity:0.65 !important;
+    filter:grayscale(100%) !important;
+    cursor:not-allowed !important;
+    pointer-events:none !important;
+    box-shadow:none !important;
+  }
+  #clockCanvasFitBtn:disabled .fit-btn-state,
+  #clockCanvasFitBtn.is-guide-off .fit-btn-state{
+    background:#bcc6d0 !important;
+    color:#525e6a !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -2952,15 +3015,20 @@ function syncClockFitAvailability(){
     clockImageFitEnabled=false;
     prevLayerRect=null;
   }
+  const guideOff=(clockTemplateStage===0);
   if(canvasFitBtn){
-    canvasFitBtn.disabled=(clockTemplateStage===0);
+    canvasFitBtn.disabled=guideOff;
+    canvasFitBtn.setAttribute('aria-disabled',String(guideOff));
+    canvasFitBtn.classList.toggle('is-guide-off',guideOff);
     canvasFitBtn.setAttribute('aria-pressed',String(clockTemplateStage>0&&clockCanvasFitEnabled));
     const isOn=(clockTemplateStage>0&&clockCanvasFitEnabled);
     canvasFitBtn.innerHTML='<span class="fit-btn-label">ガイドに合わせて<br>キャンバスを設定</span><span class="fit-btn-state">'+(isOn?'ON':'OFF')+'</span>';
     canvasFitBtn.style.outline=(clockTemplateStage>0&&clockCanvasFitEnabled)?'2px solid #0077b6':'';
   }
   if(imageFitBtn){
-    imageFitBtn.disabled=(clockTemplateStage===0);
+    imageFitBtn.disabled=guideOff;
+    imageFitBtn.setAttribute('aria-disabled',String(guideOff));
+    imageFitBtn.classList.toggle('is-guide-off',guideOff);
     imageFitBtn.textContent='ガイドに合わせて画像をフィット';
     imageFitBtn.style.outline='';
   }
@@ -4211,7 +4279,9 @@ try{
     if(st) st.textContent = msg;
   }
 
+  const SITE_SHARE_URL = 'https://panyatteria1005.github.io/oshiclock/index.html';
   function getShareUrl(){
+    if(shareState.mode === 'site') return SITE_SHARE_URL;
     try{
       const canonical = document.querySelector('link[rel="canonical"]')?.href;
       if(canonical && /^https?:/.test(canonical)) return canonical;
@@ -4219,17 +4289,21 @@ try{
         return window.location.href.split('#')[0];
       }
     }catch(_){}
-    const ogUrl = document.querySelector('meta[property="og:url"]')?.getAttribute('content');
-    return ogUrl || 'https://booth.pm/ja/items/8890036';
+    return SITE_SHARE_URL;
   }
 
   function getShareTexts(mode, url){
-    const title = document.title || '推し時計メイカー by ぱにゃまりあん';
-    const base = mode === 'image'
-      ? '推し時計メイカーで画像を作成しました！'
-      : title;
+    const title = '#推し時計メイカー by ぱにゃまりあん';
+    if(mode === 'site'){
+      const shareText = '#推し時計メイカー by ぱにゃまりあん';
+      const copyText = `#推し時計メイカー by ぱにゃまりあん
+${url}`;
+      return { title, shareText, copyText };
+    }
+    const base = '推し時計メイカーで画像を作成しました！';
     const shareText = `${base} #${DEFAULT_HASHTAG}`;
-    const copyText = `${base} #${DEFAULT_HASHTAG} ${url}`;
+    const copyText = `${base} #${DEFAULT_HASHTAG}
+${url}`;
     return { title, shareText, copyText };
   }
 
@@ -4635,6 +4709,23 @@ try{
   bottomTab.setAttribute('aria-expanded','false');
 
   let state={left:false,right:false,bottom:false};
+  function syncRotateDialPlacement(){
+    const switches = document.querySelector('.preview-panel .toolbar .clock-switches');
+    const zoomCtrl = document.querySelector('.preview-panel .toolbar .zoom-control');
+    const dial = document.querySelector('.preview-panel .toolbar .layer-rotate-dial');
+    const fitImgBtn = document.getElementById('clockImageFitBtn');
+    if(!dial) return;
+    if(mq.matches && switches){
+      if(dial.parentElement !== switches){
+        switches.appendChild(dial);
+      }
+    }else if(zoomCtrl && dial.parentElement !== zoomCtrl){
+      zoomCtrl.appendChild(dial);
+    }
+  }
+  syncRotateDialPlacement();
+  if(mq.addEventListener) mq.addEventListener('change', syncRotateDialPlacement);
+
   function syncClasses(){
     if(!mq.matches){
       state={left:false,right:false,bottom:false};
@@ -4642,6 +4733,9 @@ try{
     document.body.classList.toggle('mobile-left-drawer-open',state.left);
     document.body.classList.toggle('mobile-right-drawer-open',state.right);
     document.body.classList.toggle('mobile-bottom-drawer-open',state.bottom);
+    leftTab.textContent = state.left ? '閉じる' : 'メニュー';
+    rightTab.textContent = state.right ? '閉じる' : 'プレビュー';
+    bottomTab.textContent = state.bottom ? '閉じる' : 'クイックメニュー';
     leftTab.setAttribute('aria-expanded',state.left?'true':'false');
     rightTab.setAttribute('aria-expanded',state.right?'true':'false');
     bottomTab.setAttribute('aria-expanded',state.bottom?'true':'false');
