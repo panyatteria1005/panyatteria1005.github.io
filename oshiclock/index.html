@@ -2270,6 +2270,86 @@ body.output-preview-mode .banner-share-btn{
   }
 }
 
+
+/* --- v3 refinements --- */
+.booth-title .booth-free-note{
+  display:inline-block;
+  white-space:nowrap;
+}
+.banner-share-btn .share-sparkle{display:none !important}
+.banner-share-btn .share-label{
+  display:inline-block;
+  white-space:normal;
+  font-size:10.5px;
+  line-height:1.15;
+}
+.share-site-link.is-ig{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af,#515bd4);color:#ffffff}
+.share-site-link.is-tt{background:#111111;color:#ffffff;border:1.5px solid #25f4ee}
+button:disabled,
+a.fold-mini-btn[aria-disabled="true"],
+.quick-btn:disabled{
+  opacity:0.42 !important;
+  filter:grayscale(100%) !important;
+  cursor:not-allowed !important;
+  pointer-events:none;
+}
+@media(max-width:800px){
+  .booth-title{white-space:normal !important;line-height:1.25 !important}
+  .banner-share-btn{
+    width:72px !important;
+    min-height:40px !important;
+    height:40px !important;
+    font-size:10px !important;
+    padding:3px 5px !important;
+  }
+  .fold-mini-btn.is-author{
+    height:30px !important;
+    min-height:30px !important;
+    padding:0 11px !important;
+    font-size:11.5px !important;
+    background:#141a21 !important;
+    color:#ffffff !important;
+    border-color:#ffffff !important;
+  }
+  /* プレビューメニュー内：回転ダイヤルを拡縮（zoom-sliders-col）の右側に配置 */
+  .preview-panel .toolbar .zoom-control{
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:8px !important;
+    padding:8px 10px !important;
+  }
+  .preview-panel .toolbar .zoom-sliders-col{
+    order:1 !important;
+    flex:1 1 auto !important;
+    min-width:0 !important;
+  }
+  .preview-panel .toolbar .layer-rotate-dial{
+    order:2 !important;
+    grid-column:auto !important;
+    position:static !important;
+    width:auto !important;
+    height:auto !important;
+    overflow:visible !important;
+    margin-left:auto !important;
+    padding:0 0 0 8px !important;
+    border-right:none !important;
+    border-left:1.5px solid #cdeaf7 !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:2px !important;
+    flex-shrink:0 !important;
+  }
+  .preview-panel .toolbar .layer-rotate-dial .rotate-dial-btn,
+  .preview-panel .toolbar .layer-rotate-dial .rotate-dial-angle{
+    position:static !important;
+    left:auto !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -2313,7 +2393,7 @@ body.output-preview-mode .banner-share-btn{
 
 <div class="booth-banner-wrap">
   <div class="booth-banner-row">
-    <button id="shareSiteBtn" type="button" class="banner-share-btn" aria-label="シェア" title="シェア"><span class="share-sparkle" aria-hidden="true">✦</span><span class="share-label">シェア</span></button>
+    <button id="shareSiteBtn" type="button" class="banner-share-btn" aria-label="サイトをシェア" title="サイトをシェア"><span class="share-label">サイトを<br>シェア</span></button>
     <a class="x-icon-link" href="https://x.com/panyatteria" target="_blank" rel="noopener noreferrer" aria-label="作者のX（@panyatteria）を開く" title="作者のX（@panyatteria）">
       <span class="x-cat-shape" aria-hidden="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
@@ -2326,7 +2406,7 @@ body.output-preview-mode .banner-share-btn{
           <span class="booth-badge"><span>PR</span></span>
           <div class="booth-lead"><span class="oshi-clock"><span class="oshi-kanji">推</span>し時計</span>の素材はこちら</div>
         </div>
-        <div class="booth-title">素材はBOOTHでも販売しています（Xで一部無料配布中）</div>
+        <div class="booth-title">素材はBOOTHでも販売しています<br><span class="booth-free-note">（Xで一部無料配布中）</span></div>
         <div class="booth-sub">https://booth.pm/ja/items/8890036</div>
       </div>
       <span class="booth-cta">BOOTHを見る ↗</span>
@@ -2336,7 +2416,7 @@ body.output-preview-mode .banner-share-btn{
 <div class="header-fold-bar">
   <button type="button" class="header-fold-tab" id="headerFoldTab" aria-label="ヘッダーとバナーを折りたたむ" title="1回目：Xの素材リンクを折りたたむ / 2回目：バナーも折りたたむ / 3回目：戻す">▾ 折りたたむ（バナー→タイトル）</button>
   <div class="fold-mini-actions" id="foldMiniActions">
-    <a class="fold-mini-btn is-author" href="https://x.com/panyatteria" target="_blank" rel="noopener noreferrer">作者</a>
+    <a class="fold-mini-btn is-author" href="https://x.com/panyatteria" target="_blank" rel="noopener noreferrer">作者（X）</a>
     <button type="button" class="fold-mini-btn is-share js-share-site-btn" id="foldShareBtn">シェア</button>
     <a class="fold-mini-btn is-booth" href="https://booth.pm/ja/items/8890036" target="_blank" rel="noopener noreferrer">BOOTH</a>
   </div>
@@ -4134,23 +4214,29 @@ try{
   function getShareUrl(){
     try{
       const canonical = document.querySelector('link[rel="canonical"]')?.href;
-      if(canonical && /^https?:/.test(canonical)) return canonical;
-      if(window.location && /^https?:/.test(window.location.href)){
+      if(canonical && /^https?:\/\//i.test(canonical)) return canonical;
+      if(window.location && /^https?:\/\//i.test(window.location.href)){
         return window.location.href.split('#')[0];
       }
     }catch(_){}
     const ogUrl = document.querySelector('meta[property="og:url"]')?.getAttribute('content');
-    return ogUrl || 'https://booth.pm/ja/items/8890036';
+    if(ogUrl && /^https?:\/\//i.test(ogUrl)) return ogUrl;
+    return 'https://panyatteria1005.github.io/oshiclock/index.html';
   }
 
-  function getShareTexts(mode, url){
-    const title = document.title || '推し時計メイカー by ぱにゃまりあん';
-    const base = mode === 'image'
-      ? '推し時計メイカーで画像を作成しました！'
-      : title;
-    const shareText = `${base} #${DEFAULT_HASHTAG}`;
-    const copyText = `${base} #${DEFAULT_HASHTAG} ${url}`;
-    return { title, shareText, copyText };
+  function getShareTexts(mode, url) {
+    const shareUrl = 'https://panyatteria1005.github.io/oshiclock/index.html';
+    const title = '推し時計メイカー by ぱにゃまりあん';
+    const siteText = `#${DEFAULT_HASHTAG} by ぱにゃまりあん\n${shareUrl}`;
+    if (mode === 'image') {
+      const base = '推し時計メイカーで画像を作成しました！';
+      return {
+        title,
+        shareText: `${base}\n${siteText}`,
+        copyText: `${base}\n${siteText}`
+      };
+    }
+    return { title, shareText: siteText, copyText: siteText };
   }
 
   function buildComposedPngBlob(cb){
@@ -4191,20 +4277,20 @@ try{
     }
   }
 
-  function updateShareLinks(mode, url){
+  function updateShareLinks(mode, url) {
     const { shareText } = getShareTexts(mode, url);
     const u = encodeURIComponent(url);
     const h = encodeURIComponent(DEFAULT_HASHTAG);
     const xText = mode === 'image'
       ? '推し時計メイカーで画像を作成しました！'
-      : shareText.replace(' #' + DEFAULT_HASHTAG, '');
+      : '推し時計メイカー by ぱにゃまりあん';
 
-    if(shareXBtn) shareXBtn.href = `https://twitter.com/intent/tweet?url=${u}&text=${encodeURIComponent(xText)}&hashtags=${h}`;
-    if(shareLineBtn) shareLineBtn.href = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(shareText + '\n' + url)}`;
-    if(shareFacebookBtn) shareFacebookBtn.href = `https://www.facebook.com/sharer/sharer.php?u=${u}`;
-    if(shareLinkedInBtn) shareLinkedInBtn.href = `https://www.linkedin.com/sharing/share-offsite/?url=${u}`;
-    if(shareBskyBtn) shareBskyBtn.href = `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText + ' ' + url)}`;
-    if(shareThreadsBtn) shareThreadsBtn.href = `https://www.threads.net/intent/post?text=${encodeURIComponent(shareText + ' ' + url)}`;
+    if (shareXBtn) shareXBtn.href = `https://twitter.com/intent/tweet?url=${u}&text=${encodeURIComponent(xText)}&hashtags=${h}`;
+    if (shareLineBtn) shareLineBtn.href = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(shareText)}`;
+    if (shareFacebookBtn) shareFacebookBtn.href = `https://www.facebook.com/sharer/sharer.php?u=${u}`;
+    if (shareLinkedInBtn) shareLinkedInBtn.href = `https://www.linkedin.com/sharing/share-offsite/?url=${u}`;
+    if (shareBskyBtn) shareBskyBtn.href = `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText)}`;
+    if (shareThreadsBtn) shareThreadsBtn.href = `https://www.threads.net/intent/post?text=${encodeURIComponent(shareText)}`;
   }
 
   function openShareModal(mode, file, openerEl){
@@ -4245,19 +4331,37 @@ try{
       shareOsBtn.textContent = canShare ? 'OSの共有シート' : '共有シート非対応';
     }
 
-    shareModal.style.display = 'flex';
+    shareModal.style.setProperty('display', 'flex', 'important');
     shareModal.classList.add('is-open');
     (shareXBtn || shareCopyBtn || shareModalClose)?.focus();
   }
 
-  document.querySelectorAll('#shareSiteBtn, .js-share-site-btn').forEach(btn=>{
-    btn.addEventListener('click', e=>{
-      e.preventDefault();
-      e.stopPropagation();
-      openShareModal('site', null, e.currentTarget);
-      setShareStatus('シェア先選択ウィンドウを表示しました');
-    });
+  document.addEventListener('click', e=>{
+    const btn = e.target && e.target.closest ? e.target.closest('#shareSiteBtn, .js-share-site-btn') : null;
+    if(!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openShareModal('site', null, btn);
+    setShareStatus('シェア先選択ウィンドウを表示しました');
   });
+  const shareInstaBtn = document.getElementById('shareInstaBtn');
+  const shareTikTokBtn = document.getElementById('shareTikTokBtn');
+  const handleMediaShareApp = (appName) => {
+    const url = getShareUrl();
+    const { copyText } = getShareTexts(shareState.mode, url);
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(copyText).catch(()=>{});
+    }
+    if(shareState.mode === 'image' && shareState.blobUrl){
+      const dl = document.createElement('a');
+      dl.href = shareState.blobUrl;
+      dl.download = 'oshiclock.png';
+      dl.click();
+    }
+    setShareStatus(appName + ' 用の投稿テキストをコピーしました。アプリを開いて投稿してください');
+  };
+  shareInstaBtn?.addEventListener('click', ()=>handleMediaShareApp('Instagram'));
+  shareTikTokBtn?.addEventListener('click', ()=>handleMediaShareApp('TikTok'));
 
   const shareImageBtn = document.getElementById('shareImageBtn');
   if(shareImageBtn){
@@ -4397,6 +4501,41 @@ try{
     syncStickyOffset,
     status
   };
+
+(function(){
+  function hasAnyImageContent(){
+    const hasLayers = (typeof layers !== 'undefined' && Array.isArray(layers) && layers.length > 0);
+    const hasGif = (typeof gifFrames !== 'undefined' && Array.isArray(gifFrames) && gifFrames.length > 0);
+    const hasVid = (typeof bgVideo !== 'undefined' && Boolean(bgVideo));
+    let hasInk = false;
+    try{
+      const inkEl = (typeof ink !== 'undefined') ? ink : null;
+      if(inkEl && inkEl.width && inkEl.height){
+        const d = inkEl.getContext('2d').getImageData(0,0,inkEl.width,inkEl.height).data;
+        for(let i=3;i<d.length;i+=64){ if(d[i]>0){ hasInk=true; break; } }
+      }
+    }catch(_){}
+    return hasLayers || hasGif || hasVid || hasInk;
+  }
+  function syncExportButtonsState(){
+    const enabled = hasAnyImageContent();
+    ['export','exportGif','shareImageBtn','quickExportPng','quickShareImage'].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el){
+        el.disabled = !enabled;
+        el.setAttribute('aria-disabled', String(!enabled));
+      }
+    });
+  }
+  const origRender = typeof render === 'function' ? render : null;
+  if(origRender){
+    window.__origRenderForExportGuard = origRender;
+  }
+  setInterval(syncExportButtonsState, 300);
+  document.addEventListener('DOMContentLoaded', syncExportButtonsState);
+  syncExportButtonsState();
+})();
+
 })();
 </script></script>
 
@@ -4426,6 +4565,8 @@ try{
     <div id="shareUrlBox" style="margin:0 0 12px;padding:8px 10px;border-radius:10px;background:#f2f9fd;border:1.5px solid #bfe3f5;font-size:12px;word-break:break-all;color:#0c3554;"></div>
     <div class="share-actions-grid">
       <a id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-site-link is-x">𝕏 X でシェア ↗</a>
+      <button type="button" id="shareInstaBtn" class="share-site-link is-ig">Instagram</button>
+      <button type="button" id="shareTikTokBtn" class="share-site-link is-tt">TikTok</button>
       <a id="shareLineBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-site-link is-line">LINE でシェア ↗</a>
       <a id="shareFacebookBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-site-link is-fb">Facebook ↗</a>
       <a id="shareLinkedInBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-site-link is-li">LinkedIn ↗</a>
@@ -4433,8 +4574,6 @@ try{
       <a id="shareThreadsBtn" href="#" target="_blank" rel="noopener noreferrer" class="share-site-link is-threads">Threads ↗</a>
     </div>
     <div class="share-sub-actions">
-      <button type="button" id="shareCopyBtn" class="secondary">定型文とリンクをコピー</button>
-      <button type="button" id="shareOsBtn" class="secondary">OSの共有シート</button>
       <button type="button" id="shareInstaGuideBtn" class="secondary" style="display:none">Instagram / TikTok手順</button>
     </div>
     <div class="share-footer">
@@ -4823,6 +4962,92 @@ try{
     });
   }
 
+})();
+</script>
+
+
+<script>
+(function(){
+  const SHARE_BTN_SELECTOR = '#shareSiteBtn, #shareSiteBtnExport, #foldShareBtn, .js-share-site-btn, [data-share-site]';
+  function getFallbackUrl(){
+    try{
+      const canonical = document.querySelector('link[rel="canonical"]')?.href;
+      if(canonical && /^https?:\/\//i.test(canonical)) return canonical;
+      if(window.location && /^https?:\/\//i.test(window.location.href)){
+        return window.location.href.split('#')[0];
+      }
+    }catch(_){}
+    const ogUrl = document.querySelector('meta[property="og:url"]')?.getAttribute('content');
+    return (ogUrl && /^https?:\/\//i.test(ogUrl)) ? ogUrl : 'https://booth.pm/ja/items/8890036';
+  }
+  function refreshShareModalUrls() {
+    const url = 'https://panyatteria1005.github.io/oshiclock/index.html';
+    const text = `#推し時計メイカー by ぱにゃまりあん\n${url}`;
+    const u = encodeURIComponent(url);
+    const h = encodeURIComponent('推し時計メイカー');
+    const map = {
+      shareXBtn: `https://twitter.com/intent/tweet?url=${u}&text=${encodeURIComponent('推し時計メイカー by ぱにゃまりあん')}&hashtags=${h}`,
+      shareLineBtn: `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(text)}`,
+      shareFacebookBtn: `https://www.facebook.com/sharer/sharer.php?u=${u}`,
+      shareLinkedInBtn: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
+      shareBskyBtn: `https://bsky.app/intent/compose?text=${encodeURIComponent(text)}`,
+      shareThreadsBtn: `https://www.threads.net/intent/post?text=${encodeURIComponent(text)}`
+    };
+    Object.entries(map).forEach(([id, href]) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute('href', href);
+    });
+    const box = document.getElementById('shareUrlBox');
+    if (box) {
+      box.textContent = '共有テキスト: ' + text;
+    }
+  }
+  document.addEventListener('click', function(e){
+    const btn = e.target && e.target.closest ? e.target.closest(SHARE_BTN_SELECTOR) : null;
+    if(!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const modal = document.getElementById('shareModal');
+    if(typeof window.openShareModal === 'function'){
+      window.openShareModal('site', null, btn);
+    }
+    refreshShareModalUrls();
+    if(modal){
+      if(modal.parentElement !== document.body) document.body.appendChild(modal);
+      modal.style.setProperty('display', 'flex', 'important');
+      modal.classList.add('is-open');
+    }
+    const st = document.getElementById('status');
+    if(st) st.textContent = 'シェア先選択ウィンドウを表示しました';
+  }, true);
+})();
+</script>
+
+
+<script>
+(function(){
+  function forceCloseShareModal(e){
+    if(e){ e.preventDefault(); e.stopPropagation(); }
+    const modal = document.getElementById('shareModal');
+    if(!modal) return;
+    modal.classList.remove('is-open');
+    modal.style.setProperty('display', 'none', 'important');
+    const st = document.getElementById('status');
+    if(st) st.textContent = 'シェアウィンドウを閉じました';
+  }
+  document.addEventListener('click', function(e){
+    const t = e.target && e.target.closest ? e.target : null;
+    if(!t) return;
+    if(t.closest('#shareModalClose')){
+      forceCloseShareModal(e);
+    }else if(t.id === 'shareModal'){
+      forceCloseShareModal(e);
+    }
+  }, true);
+  window.addEventListener('DOMContentLoaded', function(){
+    const closeBtn = document.getElementById('shareModalClose');
+    if(closeBtn) closeBtn.onclick = forceCloseShareModal;
+  });
 })();
 </script>
 
