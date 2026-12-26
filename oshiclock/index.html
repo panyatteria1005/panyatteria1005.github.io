@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-pen-fix="v2_soft_cute" lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v4_audit_verified" data-canvas-quick-fix="v1_clean_stack">
+<html data-pen-fix="v1_clean" lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v4_audit_verified" data-canvas-quick-fix="v1_clean_stack">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -524,7 +524,7 @@ h2{font-size:13px;margin:0 0 10px}
 .color-settings[open] .summary-note{color:#e6faff}
 .color-body{padding:12px}
 .color-body h3{font-size:12px;margin:4px 0 10px}
-#secPen input[type=number]{width:76px}
+#secPen input[type=number],#secPen select{width:78px}
 #secPen .row{gap:10px}
 
 button{
@@ -1361,6 +1361,7 @@ body.output-preview-mode #status{
   line-height:1.6;
   color:#2b5573;
 }
+/* Do you know Anyamaru Tantei Kiruminzoo? */
 .share-actions-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -1824,7 +1825,7 @@ a.fold-mini-btn[aria-disabled="true"],
 }
 
 
-/* --- Mobile Pen Mode Overlay Badge (v2_soft_cute) --- */
+/* --- Mobile Pen Mode Overlay Badge (v1_clean) --- */
 .pen-mode-overlay{
   position:absolute;
   top:0;
@@ -1833,26 +1834,99 @@ a.fold-mini-btn[aria-disabled="true"],
   display:none;
   align-items:center;
   gap:5px;
-  padding:6px 13px;
+  padding:5px 12px;
   border-radius:999px;
   font-family:"Kiwi Maru","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
-  font-size:12.5px;
+  font-size:12px;
   font-weight:700;
-  letter-spacing:.05em;
+  letter-spacing:.04em;
   line-height:1.2;
   white-space:nowrap;
   writing-mode:horizontal-tb;
-  color:rgba(0,95,150,0.85);
-  background:rgba(235,250,255,0.68);
-  border:1.5px solid rgba(110,200,235,0.72);
-  backdrop-filter:blur(4px);
-  -webkit-backdrop-filter:blur(4px);
-  box-shadow:0 2px 10px rgba(0,119,182,0.14);
+  color:rgba(194,37,114,0.88);
+  background:rgba(255,244,250,0.72);
+  border:1.5px solid rgba(244,143,190,0.68);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+  box-shadow:0 2px 8px rgba(194,37,114,0.14);
   pointer-events:none;
   user-select:none;
 }
 .pen-mode-overlay.is-visible{display:inline-flex;}
 
+
+/* === Desktop-only (>=801px) wide-stage & hover-reveal overlay menus === */
+@media (min-width: 801px) {
+  .preview-panel {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 12px;
+  }
+  .preview-panel .stage {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: calc(100vh - var(--sticky-top, 164px) - 28px);
+    min-height: 520px;
+    max-height: none;
+    margin: 0;
+    padding: 24px;
+    overflow: auto;
+    box-sizing: border-box;
+  }
+  .preview-panel .toolbar {
+    position: sticky;
+    top: 6px;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    z-index: 35;
+    margin-top: calc(-1 * var(--toolbar-h, 96px) - 12px);
+    margin-bottom: 12px;
+    opacity: 0.4;
+    transition: opacity 0.18s ease, box-shadow 0.18s ease;
+    box-sizing: border-box;
+  }
+  .preview-panel .toolbar:hover,
+  .preview-panel .toolbar:focus-within {
+    opacity: 1;
+    box-shadow: 0 8px 24px rgba(0, 119, 182, 0.24);
+  }
+  .preview-panel .quick-actions {
+    position: sticky;
+    bottom: 8px;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    z-index: 35;
+    margin-top: -98px;
+    margin-bottom: 0;
+    opacity: 0.4;
+    transition: opacity 0.18s ease, box-shadow 0.18s ease;
+    box-sizing: border-box;
+  }
+  .preview-panel .quick-actions:hover,
+  .preview-panel .quick-actions:focus-within {
+    opacity: 1;
+    box-shadow: 0 8px 24px rgba(0, 119, 182, 0.24);
+  }
+  .preview-panel > .hint {
+    position: relative;
+    z-index: 36;
+    margin-top: 8px;
+    opacity: 0.72;
+    transition: opacity 0.18s ease;
+  }
+  .preview-panel > .hint:hover {
+    opacity: 1;
+  }
+}
 </style>
 
 <style id="foucGuard">
@@ -1880,26 +1954,28 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
       <div class="header-post-group">
         <span class="header-post-label">X素材リンク：</span>
         <div class="header-post-links">
-        <a class="header-post-link" id="headerPostLink" href="https://x.com/Panyatteria/status/2134660206156259347/photo/1" data-preview-img="https://pbs.twimg.com/media/HZ_WGJlbYAArR11?format=png&name=large" data-preview-label="@Panyatteria / X素材 1" target="_blank" rel="noopener noreferrer" aria-label="X素材 1を開く（@Panyatteria）" title="X素材 1（ホバーでプレビュー）">
-          <img id="headerPostThumb" src="https://pbs.twimg.com/media/HZ_WGJlbYAArR11?format=png&name=large" alt="X素材 1プレビュー">
+        
+        <a class="header-post-link" id="headerPostLink" href="https://x.com/Panyatteria/status/2121615994125013090/photo/1" data-preview-img="https://pbs.twimg.com/media/HXF7fY-asAAtgmi?format=jpg&name=4096x4096" data-preview-label="@Panyatteria / X素材" target="_blank" rel="noopener noreferrer" aria-label="X素材を開く（@Panyatteria）" title="X素材（ホバーでプレビュー）">
+          <img id="headerPostThumb" src="https://pbs.twimg.com/media/HXF7fY-asAAtgmi?format=jpg&name=4096x4096" alt="X素材プレビュー">
           <span class="x-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
         </a>
-        <a class="header-post-link" href="https://x.com/Panyatteria/status/2132089263290520041/photo/1" data-preview-img="https://pbs.twimg.com/media/HZawZt6agAEqOOH?format=png&name=large" data-preview-label="@Panyatteria / X素材 2" target="_blank" rel="noopener noreferrer" aria-label="X素材 2を開く（@Panyatteria）" title="X素材 2（ホバーでプレビュー）">
-          <img src="https://pbs.twimg.com/media/HZawZt6agAEqOOH?format=png&name=large" alt="X素材 2プレビュー">
+        <a class="header-post-link" href="https://x.com/Panyatteria/status/2134660206156259347/photo/1" data-preview-img="https://pbs.twimg.com/media/HZ_WGJlbYAArR11?format=png&name=large" data-preview-label="@Panyatteria / X素材" target="_blank" rel="noopener noreferrer" aria-label="X素材を開く（@Panyatteria）" title="X素材（ホバーでプレビュー）">
+          <img src="https://pbs.twimg.com/media/HZ_WGJlbYAArR11?format=png&name=large" alt="X素材プレビュー">
           <span class="x-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
         </a>
-        <a class="header-post-link" href="https://x.com/Panyatteria/status/2124843693756895690/photo/1" data-preview-img="https://pbs.twimg.com/media/HXz1w6abkAAnRMy?format=jpg&name=4096x4096" data-preview-label="@Panyatteria / X素材 3" target="_blank" rel="noopener noreferrer" aria-label="X素材 3を開く（@Panyatteria）" title="X素材 3（ホバーでプレビュー）">
-          <img src="https://pbs.twimg.com/media/HXz1w6abkAAnRMy?format=jpg&name=4096x4096" alt="X素材 3プレビュー">
+        <a class="header-post-link" href="https://x.com/Panyatteria/status/2132089263290520041/photo/1" data-preview-img="https://pbs.twimg.com/media/HZawZt6agAEqOOH?format=png&name=large" data-preview-label="@Panyatteria / X素材" target="_blank" rel="noopener noreferrer" aria-label="X素材を開く（@Panyatteria）" title="X素材（ホバーでプレビュー）">
+          <img src="https://pbs.twimg.com/media/HZawZt6agAEqOOH?format=png&name=large" alt="X素材プレビュー">
           <span class="x-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
         </a>
-        <a class="header-post-link" href="https://x.com/Panyatteria/status/2121615994125013090/photo/1" data-preview-img="https://pbs.twimg.com/media/HXF7fY-asAAtgmi?format=jpg&name=4096x4096" data-preview-label="@Panyatteria / X素材 4" target="_blank" rel="noopener noreferrer" aria-label="X素材 4を開く（@Panyatteria）" title="X素材 4（ホバーでプレビュー）">
-          <img src="https://pbs.twimg.com/media/HXF7fY-asAAtgmi?format=jpg&name=4096x4096" alt="X素材 4プレビュー">
+        <a class="header-post-link" href="https://x.com/Panyatteria/status/2124843693756895690/photo/1" data-preview-img="https://pbs.twimg.com/media/HXz1w6abkAAnRMy?format=jpg&name=4096x4096" data-preview-label="@Panyatteria / X素材" target="_blank" rel="noopener noreferrer" aria-label="X素材を開く（@Panyatteria）" title="X素材（ホバーでプレビュー）">
+          <img src="https://pbs.twimg.com/media/HXz1w6abkAAnRMy?format=jpg&name=4096x4096" alt="X素材プレビュー">
           <span class="x-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
         </a>
-        <a class="header-post-link" href="https://x.com/Panyatteria/status/2121912878798459280/photo/1" data-preview-img="https://pbs.twimg.com/media/HXKIM59aUAA4Fht?format=jpg&name=large" data-preview-label="@Panyatteria / X素材 5" target="_blank" rel="noopener noreferrer" aria-label="X素材 5を開く（@Panyatteria）" title="X素材 5（ホバーでプレビュー）">
-          <img src="https://pbs.twimg.com/media/HXKIM59aUAA4Fht?format=jpg&name=large" alt="X素材 5プレビュー">
+        <a class="header-post-link" href="https://x.com/Panyatteria/status/2121912878798459280/photo/1" data-preview-img="https://pbs.twimg.com/media/HXKIM59aUAA4Fht?format=jpg&name=large" data-preview-label="@Panyatteria / X素材" target="_blank" rel="noopener noreferrer" aria-label="X素材を開く（@Panyatteria）" title="X素材（ホバーでプレビュー）">
+          <img src="https://pbs.twimg.com/media/HXKIM59aUAA4Fht?format=jpg&name=large" alt="X素材プレビュー">
           <span class="x-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
         </a>
+        
         </div>
       </div>
     </div>
@@ -1952,6 +2028,16 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
         <div class="row">
           <button id="removeGif" class="secondary" type="button">背景を削除</button>
           <span id="gifInfo" class="hint">GIF・動画未選択</span>
+        </div>
+        <div class="separator"></div>
+        <div class="row" id="baseSetRow">
+          <label for="baseSetSelect">基本セット</label>
+          <select id="baseSetSelect" aria-label="基本セット選択">
+            <option value="base_clock_01.png" data-label="基本セット１">基本セット１（base_clock_01.png）</option>
+            <option value="base_clock_02.png" data-label="基本セット２">基本セット２（base_clock_02.png）</option>
+            <option value="base_clock_02.png" data-label="基本セット３">基本セット３（base_clock_02.png）</option>
+          </select>
+          <button id="insertBaseSetBtn" type="button" class="secondary">差込</button>
         </div>
         <p class="hint">PNG・JPG/JPEGを複数読み込み、背景GIFの上に合成できます。</p>
       </div>
@@ -2081,7 +2167,33 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
         <div class="row"><label><input id="drawMode" type="checkbox"> 手書きモードを有効にする</label></div>
         <div class="row">
           <label>ペン色 <input id="penColor" type="color" value="#124fa0"></label>
-          <label>太さ (px) <input id="penSize" type="number" min="1" max="100" value="6" style="width:75px"></label>
+          <label>太さ (px) <select id="penSize" aria-label="太さ (px)" style="width:78px">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6" selected>6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+            <option value="12">12</option>
+            <option value="13">13</option>
+            <option value="14">14</option>
+            <option value="15">15</option>
+            <option value="16">16</option>
+            <option value="17">17</option>
+            <option value="18">18</option>
+            <option value="19">19</option>
+            <option value="20">20</option>
+            <option value="21">21</option>
+            <option value="22">22</option>
+            <option value="23">23</option>
+            <option value="24">24</option>
+            <option value="25">25</option>
+          </select></label>
         </div>
         <div class="row">
           <label><input id="pressure" type="checkbox" checked> 筆圧対応</label>
@@ -2233,7 +2345,7 @@ function drawClockGuide(targetCtx,w,h,showTime=false){
     const isEnglishLocale=/^en/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'');
     const dateStr=isEnglishLocale
       ?new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric'}).format(now)
-      :`${now.getMonth()+1}/${now.getDate()}（${['日','月','火','水','木','金','土'][now.getDay()]}）`;
+      :`${now.getMonth()+1}月${now.getDate()}日（${['日','月','火','水','木','金','土'][now.getDay()]}）`;
     const hh=String(now.getHours()).padStart(2,'0');
     const mm=String(now.getMinutes()).padStart(2,'0');
     const timeStr=`${hh}:${mm}`;
@@ -2243,13 +2355,13 @@ function drawClockGuide(targetCtx,w,h,showTime=false){
     targetCtx.shadowColor='rgba(0,0,0,0.45)';
 
     // 現在の日付（曜日）を約1.5倍にして上に表示（英語表記時は横幅溢れを防止）
-    const dateWidthFactor=isEnglishLocale?0.088:0.1125;
-    const dateSize=Math.max(15,Math.round(Math.min(fh*0.21,fw*dateWidthFactor)));
+    const dateWidthFactor=isEnglishLocale?0.082:0.096;
+    const dateSize=Math.max(14,Math.round(Math.min(fh*0.18,fw*dateWidthFactor)));
     targetCtx.font=`700 ${dateSize}px "Hiragino Maru Gothic ProN","Yu Gothic",sans-serif`;
     targetCtx.textBaseline='top';
     targetCtx.fillStyle='rgba(255,255,255,0.92)';
     targetCtx.shadowBlur=Math.max(2,dateSize*0.12);
-    targetCtx.fillText(dateStr,fx+fw/2,fy+Math.max(3,fh*0.03));
+    targetCtx.fillText(dateStr,fx+fw/2,fy+Math.max(6,fh*0.085));
 
     // 時刻は10%小さく（ガイド横幅の約88.2%相当にフィット）
     const timeFontFamily='"Arial Narrow","Helvetica Neue",Consolas,"Courier New",monospace';
@@ -2770,7 +2882,7 @@ function calcPressureFactor(e){
   return 1;
 }
 function inkStroke(a,b,e){
-  const base=clamp(Number($('penSize').value)||6,1,100);
+  const base=clamp(Number($('penSize').value)||6,1,25);
   const factor=calcPressureFactor(e);
   const targetW=Math.max(0.5,base*factor);
   const w=(inkLastWidth==null)?targetW:(inkLastWidth*0.45+targetW*0.55);
@@ -3346,7 +3458,61 @@ for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>{wi
 $('export').onclick=()=>{try{const out=document.createElement('canvas');out.width=canvasW;out.height=canvasH;const c=out.getContext('2d');if(!$('transparent').checked){c.fillStyle=$('bgcolor').value;c.fillRect(0,0,canvasW,canvasH)}drawBgMedia(c,canvasW,canvasH,false);for(const l of layers){c.save();c.globalAlpha=l.opacity;c.translate(l.x+l.w/2,l.y+l.h/2);c.rotate((l.angle||0)*Math.PI/180);c.drawImage(layerImage(l),-l.w/2,-l.h/2,l.w,l.h);c.restore()}c.drawImage(ink,0,0);out.toBlob(blob=>{if(!blob){status('PNG作成に失敗しました');return}if(downloadUrl)URL.revokeObjectURL(downloadUrl);downloadUrl=URL.createObjectURL(blob);const a=$('downloadLink');a.href=downloadUrl;a.download='oshiclock.png';a.style.display='inline-block';a.click();status('PNGを保存しました')},'image/png')}catch(err){status('出力に失敗しました')}};
 async function loadVideoBg(file){try{status('動画読込中...');if(gifTimer){clearTimeout(gifTimer);gifTimer=null;}gifFrames=[];gifDelays=[];gifIndex=0;gifName='';stopBgVideo();const url=URL.createObjectURL(file);const vid=document.createElement('video');vid.src=url;vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload='auto';await new Promise((res,rej)=>{vid.onloadedmetadata=res;vid.onerror=()=>rej(new Error('動画のデコードに失敗しました'));});bgVideo=vid;bgVideoUrl=url;bgVideoName=file.name;$('gifInfo').textContent='動画: '+bgVideoName+' ('+(vid.videoWidth||0)+'×'+(vid.videoHeight||0)+')';const onFrame=()=>{if(!bgVideo)return;render();bgVideoRaf=requestAnimationFrame(onFrame);};await vid.play().catch(()=>{});bgVideoRaf=requestAnimationFrame(onFrame);render();status('動画を背景に読み込みました');}catch(err){stopBgVideo();status('動画読込失敗: '+(err&&err.message?err.message:String(err)));}}async function loadGif(file){if(typeof ImageDecoder==='undefined'){status('非対応ブラウザです');return}try{status('GIF読込中...');stopBgVideo();const decoder=new ImageDecoder({data:await file.arrayBuffer(),type:'image/gif'});await decoder.tracks.ready;const count=Math.min(decoder.tracks.selectedTrack.frameCount||1,100),frames=[],delays=[];for(let i=0;i<count;i++){const res=await decoder.decode({frameIndex:i,completeFramesOnly:true}),fr=res.image,cv=document.createElement('canvas');cv.width=fr.displayWidth;cv.height=fr.displayHeight;cv.getContext('2d').drawImage(fr,0,0);frames.push(cv);delays.push(Math.max(20,Math.round((fr.duration||100000)/1000)));fr.close()}decoder.close();gifFrames=frames;gifDelays=delays;gifIndex=0;gifName=file.name;$('gifInfo').textContent=gifName+' ('+count+'フレーム)';if(gifTimer)clearTimeout(gifTimer);function tick(){if(!gifFrames.length)return;gifIndex=(gifIndex+1)%gifFrames.length;render();gifTimer=setTimeout(tick,gifDelays[gifIndex]||100)}gifTimer=setTimeout(tick,gifDelays[0]||100);render();status('GIFを読み込みました')}catch(err){status('GIF読込失敗: '+(err.message||String(err)))}}
 $('gifFile').addEventListener('change',e=>{const f=e.target.files[0];if(f){const isVid=(f.type&&f.type.startsWith('video/'))||/\.(mp4|webm|mov|m4v)$/i.test(f.name);if(isVid)loadVideoBg(f);else loadGif(f);}e.target.value=''});
-$('removeGif').onclick=()=>{if(gifTimer)clearTimeout(gifTimer);gifTimer=null;gifFrames=[];gifDelays=[];gifIndex=0;gifName='';stopBgVideo();bgVideoName='';$('gifInfo').textContent='GIF・動画未選択';render()};
+$('removeGif').onclick=()=>{if(gifTimer)clearTimeout(gifTimer);
+let baseSetInserting=false;
+function insertBaseSetLayer(){
+  if(baseSetInserting)return;
+  const selEl=$('baseSetSelect');
+  if(!selEl)return;
+  const fileName=String(selEl.value||'').trim();
+  if(!fileName){status('基本セットを選択してください');return}
+  const opt=selEl.options[selEl.selectedIndex];
+  const label=(opt&&opt.dataset&&opt.dataset.label)?opt.dataset.label:fileName;
+  const srcUrl='./'+fileName.replace(/^\.?\//,'');
+  baseSetInserting=true;
+  status(label+' を読み込み中...');
+  const img=new Image();
+  img.crossOrigin='anonymous';
+  img.onload=()=>{
+    baseSetInserting=false;
+    try{
+      save();
+      const guide=(typeof clockCanvasFitEnabled!=='undefined'&&clockCanvasFitEnabled)
+        ?{dx:0,dy:0,dw:canvasW,dh:canvasH}
+        :getClockGuideRect(canvasW,canvasH);
+      const x=Math.round(guide.dx);
+      const y=Math.round(guide.dy);
+      const w=Math.max(1,Math.round(guide.dw));
+      const h=Math.max(1,Math.round(guide.dh));
+      const l={
+        id:++seq,
+        name:label+' ('+fileName+')',
+        img,
+        x,y,w,h,
+        folder:'',
+        opacity:1,
+        angle:0,
+        tintEnabled:false,
+        red:255,green:80,blue:80,
+        invert:false,
+        brightness:0
+      };
+      layers.unshift(l);
+      if(typeof rebuildLayersOrder==='function')rebuildLayersOrder();
+      selected=l.id;
+      update();
+      status(label+' を最背面に差し込みました');
+    }catch(err){
+      status('差込エラー: '+(err&&err.message?err.message:String(err)));
+    }
+  };
+  img.onerror=()=>{
+    baseSetInserting=false;
+    status('基本セットの読込に失敗しました: '+fileName);
+  };
+  img.src=srcUrl;
+}
+if($('insertBaseSetBtn'))$('insertBaseSetBtn').onclick=insertBaseSetLayer;gifTimer=null;gifFrames=[];gifDelays=[];gifIndex=0;gifName='';stopBgVideo();bgVideoName='';$('gifInfo').textContent='GIF・動画未選択';render()};
 function encodeGif(canvases,delays){
   if(!canvases||!canvases.length)throw new Error('GIFフレームがありません');
   const w=canvases[0].width,h=canvases[0].height,bytes=[];
@@ -5112,6 +5278,51 @@ try{
     ro.observe(stage);
   }
   syncPenModeOverlay();
+})();
+</script>
+
+
+<script>
+(function(){
+  const mqDesktop = window.matchMedia('(min-width: 801px)');
+  function enforceDesktopStageBounds(){
+    if(!mqDesktop.matches) return;
+    const panel = document.querySelector('.preview-panel');
+    const stage = document.querySelector('.preview-panel .stage');
+    const toolbar = document.querySelector('.preview-panel .toolbar');
+    const quick = document.querySelector('.preview-panel .quick-actions');
+    if(!panel || !stage) return;
+    const innerW = Math.max(240, panel.clientWidth - 32);
+    stage.style.width = innerW + 'px';
+    stage.style.maxWidth = innerW + 'px';
+    if(toolbar){
+      const th = Math.round(toolbar.getBoundingClientRect().height || toolbar.offsetHeight || 96);
+      document.documentElement.style.setProperty('--toolbar-h', th + 'px');
+      toolbar.style.width = innerW + 'px';
+      toolbar.style.maxWidth = innerW + 'px';
+    }
+    if(quick){
+      const qh = Math.round(quick.getBoundingClientRect().height || quick.offsetHeight || 90);
+      quick.style.width = innerW + 'px';
+      quick.style.maxWidth = innerW + 'px';
+      quick.style.marginTop = (-qh - 8) + 'px';
+    }
+    const maxL = Math.max(0, stage.scrollWidth - stage.clientWidth);
+    const maxT = Math.max(0, stage.scrollHeight - stage.clientHeight);
+    if(stage.scrollLeft > maxL) stage.scrollLeft = maxL;
+    if(stage.scrollTop > maxT) stage.scrollTop = maxT;
+  }
+  window.addEventListener('resize', enforceDesktopStageBounds, {passive:true});
+  const zoomEl = document.getElementById('zoom');
+  if(zoomEl) zoomEl.addEventListener('change', ()=>requestAnimationFrame(enforceDesktopStageBounds));
+  if(typeof ResizeObserver !== 'undefined'){
+    const panel = document.querySelector('.preview-panel');
+    const toolbar = document.querySelector('.preview-panel .toolbar');
+    const ro = new ResizeObserver(()=>requestAnimationFrame(enforceDesktopStageBounds));
+    if(panel) ro.observe(panel);
+    if(toolbar) ro.observe(toolbar);
+  }
+  requestAnimationFrame(enforceDesktopStageBounds);
 })();
 </script>
 
