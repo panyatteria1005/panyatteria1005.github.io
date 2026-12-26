@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-platform="mobile" data-pen-fix="v1_clean" lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v4_audit_verified" data-canvas-quick-fix="v1_clean_stack">
+<html data-platform="mobile" data-pen-fix="v1_clean" lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v4_audit_verified_selected_bar" data-canvas-quick-fix="v1_clean_stack">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2155,21 +2155,41 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
     text-shadow: 0 0 4px rgba(255, 255, 255, 0.9), 0 0 2px #fff !important;
   }
 
-  /* 2. 左側メニュー：選択しているメニューの背景は40%透明（不透明度60% = alpha 0.60） */
+  /* 2. 左側メニュー：選択中バー表示式（選択中のメニューの背景は40%透明＋左端アクセントバー＋選択中バッジ） */
   aside.panel .setting-group[open],
   body.output-preview-mode aside.panel .setting-group[open] {
+    position: relative !important;
     background: rgba(244, 252, 255, 0.60) !important;
+    border-color: rgba(0, 136, 199, 0.85) !important;
+    box-shadow: 0 6px 18px rgba(0, 78, 124, 0.18), inset 5px 0 0 #0096d6 !important;
     opacity: 1 !important;
   }
   aside.panel .setting-group[open] > summary,
   body.output-preview-mode aside.panel .setting-group[open] > summary {
-    background: linear-gradient(90deg, rgba(0, 82, 130, 0.60), rgba(0, 121, 184, 0.60)) !important;
+    position: relative !important;
+    background: linear-gradient(90deg, rgba(0, 82, 130, 0.78), rgba(0, 136, 199, 0.72)) !important;
     color: #ffffff !important;
+    box-shadow: inset 5px 0 0 #ffe600 !important;
+  }
+  aside.panel .setting-group[open] > summary::after,
+  body.output-preview-mode aside.panel .setting-group[open] > summary::after {
+    content: "選択中";
+    float: right;
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(255, 230, 0, 0.95);
+    color: #00426b;
+    font-size: 10.5px;
+    font-weight: 900;
+    line-height: 1.4;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
   }
   aside.panel .setting-group[open] > .setting-content,
   body.output-preview-mode aside.panel .setting-group[open] > .setting-content {
     background: rgba(255, 255, 255, 0.60) !important;
     color: #0c3554 !important;
+    border-top: 2px solid rgba(0, 150, 214, 0.45) !important;
   }
 
   /* 3. 右上の白い「メニュー非表示」ボタン */
@@ -4424,9 +4444,10 @@ setInterval(()=>{if(clockTemplateStage===2)render();},15000);
     cardEl.setAttribute('aria-hidden', 'true');
   }
 
-  selEl.addEventListener('mouseenter', showCard);
-  selEl.addEventListener('focus', showCard);
-  selEl.addEventListener('change', showCard);
+  const isMobileViewport = () => Boolean(window.matchMedia && window.matchMedia('(max-width: 800px)').matches);
+  selEl.addEventListener('mouseenter', () => { if (!isMobileViewport()) showCard(); });
+  selEl.addEventListener('focus', () => { if (!isMobileViewport()) showCard(); });
+  selEl.addEventListener('change', () => { if (!isMobileViewport()) showCard(); else hideCard(); });
   selEl.addEventListener('mouseleave', hideCard);
   selEl.addEventListener('blur', hideCard);
 
@@ -5921,6 +5942,49 @@ try{
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .oshi-base-set-callout.is-longpress {
+    width: 196px;
+    padding: 8px;
+    border-radius: 14px;
+    background: rgba(8, 34, 56, 0.96);
+    border: 2px solid #59c3f0;
+    box-shadow: 0 14px 36px rgba(0, 24, 46, 0.45);
+    transform: translateY(-4px) scale(0.97);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+  .oshi-base-set-callout.is-longpress.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .oshi-base-set-callout.is-longpress::before {
+    display: none;
+  }
+  .oshi-base-set-callout.is-longpress img {
+    height: 168px;
+    object-fit: contain;
+    background: #eef8fd;
+  }
+  .oshi-base-set-callout.is-longpress .oshi-base-set-callout__label {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  @media (max-width: 800px) {
+    .base-set-hover-card,
+    .base-set-hover-card.is-open {
+      display: none !important;
+    }
+    .oshi-base-set-callout:not(.is-longpress) {
+      display: none !important;
+    }
+    #baseSetSelect,
+    #baseSetRow {
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  }
 </style>
 <script id="oshi-base-set-callout-script">
 (function () {
@@ -6020,6 +6084,113 @@ try{
   window.addEventListener('pointerdown', function (e) {
     const selEl = document.getElementById('baseSetSelect');
     if (!selEl || !e.target || !selEl.contains(e.target)) hideCallout();
+  }, true);
+
+  // --- Mobile long-press preview (<= 800px, touch/pen) ---
+  const mqMobile = window.matchMedia('(max-width: 800px)');
+  const LONGPRESS_MS = 380;
+  const SWIPE_CANCEL_PX = 12;
+  let lpTimer = null;
+  let lpState = null;
+  let suppressNextClickUntil = 0;
+
+  function clearLongPressTimer() {
+    if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
+  }
+  function dismissLongPressCallout() {
+    clearLongPressTimer();
+    callout.classList.remove('is-longpress');
+    hideCallout();
+    lpState = null;
+  }
+  function showLongPressCallout(target, text) {
+    const src = resolvePreviewSrc(target);
+    if (!src) { dismissLongPressCallout(); return; }
+    const rect = target.getBoundingClientRect();
+    if (!rect || (rect.width === 0 && rect.height === 0)) { dismissLongPressCallout(); return; }
+    const legacyCard = document.getElementById('baseSetHoverCard');
+    if (legacyCard) { legacyCard.classList.remove('is-open'); legacyCard.setAttribute('aria-hidden', 'true'); }
+    activeTarget = target;
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    label.textContent = text || (target.textContent || '').trim() || '基本セット';
+    callout.classList.add('is-longpress', 'is-visible');
+    callout.setAttribute('aria-hidden', 'false');
+    const w = 196;
+    const h = Math.max(196, callout.offsetHeight || 214);
+    const left = Math.max(12, Math.min(window.innerWidth - w - 12, Math.round(rect.left + rect.width / 2 - w / 2)));
+    let top = Math.round(rect.top - h - 12);
+    if (top < 12) top = Math.min(window.innerHeight - h - 12, Math.round(rect.bottom + 12));
+    callout.style.width = w + 'px';
+    callout.style.left = left + 'px';
+    callout.style.top = Math.max(12, top) + 'px';
+  }
+  function getBaseSetTarget(evTarget) {
+    if (!evTarget || !evTarget.closest) return null;
+    const item = evTarget.closest('#baseSetSelect, #baseSetRow');
+    if (!item) return null;
+    const selEl = document.getElementById('baseSetSelect');
+    return (item.id === 'baseSetRow' && selEl) ? selEl : item;
+  }
+  function getBaseSetLabel(targetEl) {
+    if (!targetEl) return '基本セット';
+    if (targetEl.tagName === 'SELECT' && targetEl.options && targetEl.selectedIndex >= 0) {
+      const opt = targetEl.options[targetEl.selectedIndex];
+      const baseLbl = (opt.dataset && opt.dataset.label) || (opt.textContent || '').trim();
+      return opt.value ? (baseLbl + '（' + opt.value + '）') : baseLbl;
+    }
+    return (targetEl.textContent || '').trim() || '基本セット';
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    if (!mqMobile.matches) return;
+    if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+    const targetEl = getBaseSetTarget(e.target);
+    if (!targetEl) return;
+    clearLongPressTimer();
+    lpState = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, target: targetEl, text: getBaseSetLabel(targetEl), triggered: false };
+    lpTimer = setTimeout(function () {
+      if (!lpState || lpState.pointerId !== e.pointerId) return;
+      lpState.triggered = true;
+      suppressNextClickUntil = Date.now() + 900;
+      showLongPressCallout(lpState.target, lpState.text);
+    }, LONGPRESS_MS);
+  }, true);
+
+  document.addEventListener('pointermove', function (e) {
+    if (!lpState || lpState.pointerId !== e.pointerId) return;
+    if (Math.hypot(e.clientX - lpState.startX, e.clientY - lpState.startY) >= SWIPE_CANCEL_PX) {
+      dismissLongPressCallout();
+    }
+  }, true);
+
+  function handleLongPressEnd(e) {
+    if (!lpState) return;
+    if (e && typeof e.pointerId === 'number' && lpState.pointerId !== e.pointerId) return;
+    const wasTriggered = lpState.triggered;
+    dismissLongPressCallout();
+    if (wasTriggered) suppressNextClickUntil = Date.now() + 900;
+  }
+  document.addEventListener('pointerup', handleLongPressEnd, true);
+  document.addEventListener('pointercancel', handleLongPressEnd, true);
+
+  document.addEventListener('contextmenu', function (e) {
+    if (!mqMobile.matches) return;
+    const targetEl = getBaseSetTarget(e.target);
+    if (!targetEl) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    suppressNextClickUntil = Date.now() + 900;
+    showLongPressCallout(targetEl, getBaseSetLabel(targetEl));
+  }, true);
+
+  document.addEventListener('click', function (e) {
+    if (!mqMobile.matches) return;
+    if (!getBaseSetTarget(e.target)) return;
+    if (Date.now() < suppressNextClickUntil) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      suppressNextClickUntil = 0;
+    }
   }, true);
 })();
 </script>
@@ -6649,6 +6820,35 @@ try{
 })();
 </script>
 
+
+<script id="mobileSelectedBarSyncScript">
+(function(){
+  const drawer = document.getElementById('leftMenuDrawer');
+  if(!drawer) return;
+  const groups = [...drawer.querySelectorAll('.setting-group')];
+  if(!groups.length) return;
+
+  function syncSelectedBar(){
+    const activeGroup = groups.find(g => g.open) || null;
+    groups.forEach(g => {
+      const isSel = (g === activeGroup);
+      g.classList.toggle('is-selected-bar', isSel);
+      g.setAttribute('data-selected', isSel ? 'true' : 'false');
+      const sum = g.querySelector(':scope > summary');
+      if(sum){
+        if(isSel) sum.setAttribute('aria-current', 'true');
+        else sum.removeAttribute('aria-current');
+      }
+    });
+    drawer.dataset.selectedGroup = activeGroup ? activeGroup.id : '';
+  }
+
+  groups.forEach(g => g.addEventListener('toggle', syncSelectedBar));
+  const obs = new MutationObserver(syncSelectedBar);
+  groups.forEach(g => obs.observe(g, { attributes: true, attributeFilter: ['open'] }));
+  syncSelectedBar();
+})();
+</script>
 
 <script id="mobileOutputPreviewKeepDrawerScript">
 (function(){
