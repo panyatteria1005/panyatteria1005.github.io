@@ -1756,6 +1756,16 @@ a.fold-mini-btn[aria-disabled="true"],
     width: 100% !important;
     min-width: 0 !important;
   }
+  .mobile-longpress-hint {
+    display: block;
+    width: 100%;
+    margin: -4px 0 0;
+    padding-left: 2px;
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: var(--text-muted);
+    user-select: none;
+  }
   /* --- mobile drawer stacking context fix (<=800px only) --- */
   main {
     position: static !important;
@@ -1924,6 +1934,9 @@ a.fold-mini-btn[aria-disabled="true"],
   }
   .preview-panel > .hint:hover {
     opacity: 1;
+  }
+  .mobile-longpress-hint {
+    display: none !important;
   }
 }
 
@@ -2462,6 +2475,7 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
             </select>
           </div>
           <button id="insertBaseSetBtn" type="button" class="secondary">差込</button>
+          <div class="mobile-longpress-hint" aria-hidden="true">長押しでプレビュー</div>
         </div>
 
       </div>
@@ -2756,7 +2770,7 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
 const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d');
 let ink=document.createElement('canvas'),inkCtx=ink.getContext('2d'),inkHistory=[],inkPointer=null,inkLast=null;
 let gifFrames=[],gifDelays=[],gifIndex=0,gifTimer=null,gifName='',downloadUrl=null,bgVideo=null,bgVideoUrl=null,bgVideoRaf=null,bgVideoName='';
-let clockTemplateStage=0; // 0: 非表示, 1: ガイド表示, 2: ガイド+22:22
+let clockTemplateStage=2; // 0: 非表示, 1: ガイド表示, 2: ガイド+22:22
 let outputPreviewMode=0; // 0: 通常, 1: ガイド維持プレビュー, 2: 画像のみプレビュー
 function getClockGuideRect(w,h){
   const sc=Math.min(w/1170,h/2532);
@@ -4510,7 +4524,39 @@ setInterval(()=>{if(clockTemplateStage===2)render();},15000);
 
 try{
   if(!canvas||!ctx)throw new Error('canvasまたは2Dコンテキストが取得できません');
-  syncClockFitAvailability();render();controls();syncUndo();
+  (function initClockDefaults(){
+  const r = getClockGuideRect(canvasW, canvasH);
+  const nw = clamp(Math.round(r.dw), 1, 12000);
+  const nh = clamp(Math.round(r.dh), 1, 12000);
+  const dx = Math.round(r.dx);
+  const dy = Math.round(r.dy);
+  prevCanvasSize = {
+    w: canvasW,
+    h: canvasH,
+    dx,
+    dy,
+    layerCoords: layers.map(l => ({ id: l.id, x: l.x, y: l.y })),
+    ink: copyInk()
+  };
+  for (const l of layers) {
+    l.x = Math.round(l.x - dx);
+    l.y = Math.round(l.y - dy);
+  }
+  const oldInk = copyInk();
+  ink.width = nw;
+  ink.height = nh;
+  inkCtx = ink.getContext('2d');
+  inkCtx.clearRect(0, 0, nw, nh);
+  if (oldInk.width && oldInk.height) inkCtx.drawImage(oldInk, -dx, -dy);
+  inkHistory = [];
+  canvasW = nw;
+  canvasH = nh;
+  $('cw').value = nw;
+  $('ch').value = nh;
+  clockCanvasFitEnabled = true;
+  hist = [];
+})();
+syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
   const stInit=document.querySelector('.stage');
   if(stInit){
     const maxL=Math.max(0,stInit.scrollWidth-stInit.clientWidth);
@@ -6658,6 +6704,8 @@ try{
     new MutationObserver(refreshEstimate).observe(sizeLabel, { childList: true, characterData: true, subtree: true });
   }
   refreshEstimate();
+  if (document.readyState === "complete") refreshEstimate();
+  else window.addEventListener("load", refreshEstimate, { once: true });
 })();
 </script>
 
