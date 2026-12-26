@@ -1701,6 +1701,8 @@ a.fold-mini-btn[aria-disabled="true"],
   /* Left drawer & tab flush alignment */ body.mobile-left-drawer-open .mobile-index-tab{left:min(82vw,320px);max-width:none}
   body.mobile-left-drawer-open aside.panel, body.mobile-left-drawer-open.output-preview-mode aside.panel{width:min(82vw,320px) !important;max-width:calc(100vw - 36px) !important}
   /* Preview menu right edge aligned to screen edge & no overflow */ .preview-panel .toolbar, body.output-preview-mode .preview-panel .toolbar{right:0 !important;top:48px !important;width:min(84vw,330px) !important;max-width:calc(100vw - 32px) !important;border-radius:16px 0 0 16px !important;border-right:none !important;transform:translateX(100%) !important}
+  body.mobile-right-drawer-open .preview-panel .toolbar,
+  body.mobile-right-drawer-open.output-preview-mode .preview-panel .toolbar{transform:translateX(0) !important;visibility:visible !important;pointer-events:auto !important}
   /* Button order inside preview toolbar: clockBg -> outputPreview -> undo */ .preview-panel .toolbar .clock-controls{display:flex !important;flex-direction:row !important;flex-wrap:wrap;align-items:center !important;gap:8px !important}
   /* Rotate dial: make left margin completely transparent while keeping zoom-control opaque */ .preview-panel .toolbar .zoom-control{background:rgba(255,255,255,.97) !important;gap:0 !important;padding:6px 8px 6px 10px !important}
   .preview-panel .toolbar .layer-rotate-dial{background:transparent !important;border-left:1.5px solid #cdeaf7;margin-left:auto;padding-left:0;width:auto !important;overflow:visible !important;position:static !important;order:2;grid-column:auto;height:auto !important;margin:0;padding:0 0 0 8px !important;border-right:none;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;flex-shrink:0 !important}
@@ -6672,6 +6674,8 @@ try{
     keepRightOpen();
     requestAnimationFrame(keepRightOpen);
     setTimeout(keepRightOpen, 40);
+    setTimeout(keepRightOpen, 150);
+    setTimeout(keepRightOpen, 320);
   }, false);
 })();
 </script>
