@@ -1932,17 +1932,17 @@ a.fold-mini-btn[aria-disabled="true"],
 .base-set-select-wrap{position:relative;flex:1;min-width:160px}
 .base-set-select-wrap select{width:100%}
 .base-set-hover-card{
-  position:fixed;z-index:25005;width:220px;padding:8px;border-radius:14px;
-  background:#ffffff;border:2px solid #0079b8;box-shadow:0 14px 32px rgba(0,38,72,.34);
+  position:fixed;z-index:25005;width:152px;padding:6px;border-radius:12px;
+  background:#ffffff;border:2px solid #0079b8;box-shadow:0 10px 24px rgba(0,38,72,.28);
   display:none;pointer-events:none;color:#0c3554;
 }
 .base-set-hover-card.is-open{display:block}
 .base-set-hover-card img{
-  width:100%;height:190px;object-fit:contain;border-radius:10px;
+  width:100%;height:126px;object-fit:contain;border-radius:8px;
   background:#eef8fd;display:block;
 }
 .base-set-hover-card .base-set-hover-caption{
-  margin-top:6px;font-size:11px;font-weight:700;color:#005282;text-align:center;
+  margin-top:4px;font-size:10px;font-weight:700;color:#005282;text-align:center;line-height:1.25;
 }
 
 </style>
@@ -3951,40 +3951,61 @@ setInterval(()=>{if(clockTemplateStage===2)render();},15000);
     }
   }
 
-  function positionCard(){
+  let hoverTargetValue = '';
+
+  function positionCard(anchorEl){
     if(!cardEl) return;
-    const r = selEl.getBoundingClientRect();
-    const w = 220;
-    const h = 235;
-    const left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left));
-    let top = r.top - h - 10;
-    if(top < 12) top = Math.min(window.innerHeight - h - 12, r.bottom + 10);
-    cardEl.style.left = left + 'px';
-    cardEl.style.top = top + 'px';
+    const ref = anchorEl || selEl;
+    const r = ref.getBoundingClientRect();
+    const w = Math.min(152, Math.max(110, window.innerWidth - 24));
+    const h = Math.max(140, cardEl.offsetHeight || 162);
+    const gap = 10;
+    let left = r.right + gap;
+    if(left + w > window.innerWidth - 12){
+      const altLeft = r.left - w - gap;
+      left = (altLeft >= 12) ? altLeft : Math.max(12, Math.min(window.innerWidth - w - 12, r.right - w));
+    }
+    let top = r.top + (r.height / 2) - (h / 2);
+    top = Math.max(12, Math.min(window.innerHeight - h - 12, top));
+    cardEl.style.width = w + 'px';
+    cardEl.style.left = Math.round(left) + 'px';
+    cardEl.style.top = Math.round(top) + 'px';
   }
 
-  function showCard(){
+  function showCard(fileNameOverride, anchorEl){
     if(!cardEl || !imgEl || !capEl) return;
-    const fileName = selEl.value || 'base_clock_01.png';
+    const fileName = fileNameOverride || hoverTargetValue || selEl.value || 'base_clock_01.png';
     const label = BASE_SETS[fileName] || fileName;
     imgEl.src = resolveBaseUrl(fileName);
     capEl.textContent = label + '（' + fileName + '）';
-    positionCard();
     cardEl.classList.add('is-open');
     cardEl.setAttribute('aria-hidden', 'false');
+    positionCard(anchorEl);
   }
 
   function hideCard(){
+    hoverTargetValue = '';
     if(!cardEl) return;
     cardEl.classList.remove('is-open');
     cardEl.setAttribute('aria-hidden', 'true');
   }
 
-  selEl.addEventListener('mouseenter', showCard);
-  selEl.addEventListener('focus', showCard);
-  selEl.addEventListener('change', showCard);
+  function handleOptionHover(e){
+    const opt = e && e.target && e.target.tagName === 'OPTION' ? e.target : null;
+    if(opt && opt.value){
+      hoverTargetValue = opt.value;
+      showCard(opt.value, selEl);
+    }
+  }
+
+  selEl.addEventListener('mouseenter', ()=>showCard(selEl.value, selEl));
+  selEl.addEventListener('mousemove', handleOptionHover);
+  selEl.addEventListener('focus', ()=>showCard(selEl.value, selEl));
+  selEl.addEventListener('change', ()=>{ hoverTargetValue = selEl.value; showCard(selEl.value, selEl); });
   selEl.addEventListener('mouseleave', hideCard);
   selEl.addEventListener('blur', hideCard);
+  window.addEventListener('scroll', ()=>{ if(cardEl && cardEl.classList.contains('is-open')) positionCard(selEl); }, {passive:true});
+  window.addEventListener('resize', ()=>{ if(cardEl && cardEl.classList.contains('is-open')) positionCard(selEl); }, {passive:true});
 
   btnEl.addEventListener('click', function(){
     const fileName = selEl.value || 'base_clock_01.png';
