@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html data-pen-fix="v1_clean" lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v4_audit_verified" data-canvas-quick-fix="v1_clean_stack">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -524,7 +524,7 @@ h2{font-size:13px;margin:0 0 10px}
 .color-settings[open] .summary-note{color:#e6faff}
 .color-body{padding:12px}
 .color-body h3{font-size:12px;margin:4px 0 10px}
-#secPen input[type=number]{width:76px}
+#secPen input[type=number],#secPen select{width:78px}
 #secPen .row{gap:10px}
 
 button{
@@ -1209,7 +1209,7 @@ body.output-preview-mode #status{
   position:relative;
   z-index:20;
   display:grid;
-  grid-template-columns:repeat(8,minmax(0,1fr));
+  grid-template-columns:repeat(7,minmax(0,1fr));
   gap:8px;
   margin-top:8px;
   padding:8px;
@@ -1361,6 +1361,7 @@ body.output-preview-mode #status{
   line-height:1.6;
   color:#2b5573;
 }
+/* Do you know Anyamaru Tantei Kiruminzoo? */
 .share-actions-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -1546,6 +1547,7 @@ body.output-preview-mode .banner-share-btn{
 .header-fold-bar{
   display:none;
 }
+.fold-undo-btn{display:none;}
 
 /* --- Header/Banner compact fold & share/author/BOOTH refinements --- */
 .banner-share-btn .share-label{
@@ -1600,7 +1602,7 @@ a.fold-mini-btn[aria-disabled="true"],
   .preview-panel .stage{min-height:46svh;height:50svh;max-height:58svh;padding-top:6px;padding-bottom:14px;padding-inline:max(20px,var(--stage-pad-x,120px));position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:flex-start;width:100% !important;max-width:100% !important;padding:12px !important;visibility:visible;opacity:1 !important;transform:none !important;touch-action:none;overflow:auto}
   .preview-panel>.hint{display:block;margin:6px 0 0}
   .preview-panel .toolbar{position:sticky;top:var(--sticky-top);z-index:35;width:100%;background:#eaf8ff;margin-bottom:6px;padding:7px 10px}
-  .quick-actions{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));margin-top:8px;position:relative;z-index:20;background:rgba(234,248,255,.96)}
+  .quick-actions{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));margin-top:8px;position:relative;z-index:20;background:rgba(234,248,255,.96)}
   .quick-btn{min-height:52px;padding:5px 3px;font-size:10px;gap:2px}
   .quick-btn svg{width:20px;height:20px}
   .setting-group>summary{padding:14px 12px;font-size:14px}
@@ -1674,6 +1676,27 @@ a.fold-mini-btn[aria-disabled="true"],
   #clockCanvasFitBtn[aria-pressed="true"] .fit-btn-state{background:#007fb8;color:#ffffff}
   .header-fold-bar{display:flex;align-items:center;gap:6px;padding:0 10px 4px;margin-top:-1px}
   .header-fold-bar .header-fold-tab{margin:0;flex:0 0 auto;width:auto;min-width:96px}
+  .header-fold-bar .fold-undo-btn{
+    display:inline-flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:36px !important;
+    height:36px !important;
+    min-width:36px !important;
+    min-height:36px !important;
+    padding:0 !important;
+    margin:0 !important;
+    border-radius:50% !important;
+    font-size:9px !important;
+    font-weight:800 !important;
+    line-height:1.05 !important;
+    text-align:center !important;
+    flex:0 0 auto !important;
+    box-shadow:0 2px 6px rgba(0,78,124,.18) !important;
+    touch-action:manipulation;
+  }
+  .header-fold-bar .fold-undo-btn span{display:block;line-height:1.05;}
   .fold-mini-actions{display:none;align-items:center;gap:6px;margin-left:auto}
   .top-sticky.fold-stage-2 .fold-mini-actions{display:inline-flex}
   .fold-mini-btn{display:inline-flex;align-items:center;justify-content:center;height:24px;min-height:24px !important;padding:0 8px !important;border-radius:6px !important;border:1.5px solid #7ec9e6 !important;background:rgba(255,255,255,.95) !important;color:#005282 !important;font-family:"Kiwi Maru","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-size:10px !important;font-weight:800 !important;line-height:1 !important;text-decoration:none;white-space:nowrap;box-shadow:0 2px 6px rgba(0,78,124,.14) !important}
@@ -1719,8 +1742,209 @@ a.fold-mini-btn[aria-disabled="true"],
     background:#b5bec7 !important;
     color:#525e6a !important;
   }
+
+  /* --- v1: Canvas preset horizontal label + dropdown below (<=800px only) --- */
+  #secCanvas .preset-field-label {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+    width: 100% !important;
+    writing-mode: horizontal-tb !important;
+    white-space: normal !important;
+  }
+  #secCanvas .preset-field-label select#preset {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  /* --- mobile drawer stacking context fix (<=800px only) --- */
+  main {
+    position: static !important;
+    z-index: auto !important;
+  }
+  .preview-panel {
+    overflow: visible !important;
+  }
+  .mobile-drawer-backdrop {
+    z-index: 1100 !important;
+  }
+  body.mobile-left-drawer-open aside.panel,
+  body.mobile-left-drawer-open aside.panel * {
+    pointer-events: auto;
+  }
+  body.mobile-right-drawer-open .preview-panel .toolbar,
+  body.mobile-right-drawer-open .preview-panel .toolbar * {
+    pointer-events: auto;
+  }
+  body.mobile-bottom-drawer-open .quick-actions,
+  body.mobile-bottom-drawer-open .quick-actions * {
+    pointer-events: auto;
+  }
+  aside.panel button:disabled,
+  .preview-panel .toolbar button:disabled,
+  .quick-actions button:disabled,
+  #clockCanvasFitBtn:disabled,
+  #clockImageFitBtn:disabled {
+    pointer-events: none !important;
+  }
+
 }
 .share-backdrop:not(.is-open){display:none !important;opacity:0 !important;visibility:hidden !important;pointer-events:none !important;}
+
+.link-hover-preview{
+  position:fixed;
+  z-index:25000;
+  width:min(320px,calc(100vw - 24px));
+  padding:8px;
+  border-radius:16px;
+  background:#ffffff;
+  border:2px solid #0079b8;
+  box-shadow:0 14px 32px rgba(0,38,72,.38);
+  color:#0c3554;
+  display:none;
+  pointer-events:none;
+}
+.link-hover-preview.is-open{display:block;}
+.link-hover-preview img{
+  width:100%;
+  max-height:240px;
+  object-fit:contain;
+  border-radius:10px;
+  background:#eef8fd;
+  display:block;
+}
+.link-hover-preview .popover-caption{
+  margin-top:6px;
+  font-size:11px;
+  font-weight:700;
+  color:#005282;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+
+/* --- Mobile Pen Mode Overlay Badge (v1_clean) --- */
+.pen-mode-overlay{
+  position:absolute;
+  top:0;
+  left:0;
+  z-index:42;
+  display:none;
+  align-items:center;
+  gap:5px;
+  padding:5px 12px;
+  border-radius:999px;
+  font-family:"Kiwi Maru","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.04em;
+  line-height:1.2;
+  white-space:nowrap;
+  writing-mode:horizontal-tb;
+  color:rgba(194,37,114,0.88);
+  background:rgba(255,244,250,0.72);
+  border:1.5px solid rgba(244,143,190,0.68);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+  box-shadow:0 2px 8px rgba(194,37,114,0.14);
+  pointer-events:none;
+  user-select:none;
+}
+.pen-mode-overlay.is-visible{display:inline-flex;}
+
+
+/* === Desktop-only (>=801px) wide-stage & hover-reveal overlay menus === */
+@media (min-width: 801px) {
+  .preview-panel {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 12px;
+  }
+  .preview-panel .stage {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: calc(100vh - var(--sticky-top, 164px) - 28px);
+    min-height: 520px;
+    max-height: none;
+    margin: 0;
+    padding: 24px;
+    overflow: auto;
+    box-sizing: border-box;
+  }
+  .preview-panel .toolbar {
+    position: sticky;
+    top: 6px;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    z-index: 35;
+    margin-top: calc(-1 * var(--toolbar-h, 96px) - 12px);
+    margin-bottom: 12px;
+    opacity: 0.4;
+    transition: opacity 0.18s ease, box-shadow 0.18s ease;
+    box-sizing: border-box;
+  }
+  .preview-panel .toolbar:hover,
+  .preview-panel .toolbar:focus-within {
+    opacity: 1;
+    box-shadow: 0 8px 24px rgba(0, 119, 182, 0.24);
+  }
+  .preview-panel .quick-actions {
+    position: sticky;
+    bottom: 8px;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    z-index: 35;
+    margin-top: -98px;
+    margin-bottom: 0;
+    opacity: 0.4;
+    transition: opacity 0.18s ease, box-shadow 0.18s ease;
+    box-sizing: border-box;
+  }
+  .preview-panel .quick-actions:hover,
+  .preview-panel .quick-actions:focus-within {
+    opacity: 1;
+    box-shadow: 0 8px 24px rgba(0, 119, 182, 0.24);
+  }
+  .preview-panel > .hint {
+    position: relative;
+    z-index: 36;
+    margin-top: 8px;
+    opacity: 0.72;
+    transition: opacity 0.18s ease;
+  }
+  .preview-panel > .hint:hover {
+    opacity: 1;
+  }
+}
+
+.base-set-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.base-set-select-wrap{position:relative;flex:1;min-width:160px}
+.base-set-select-wrap select{width:100%}
+.base-set-hover-card{
+  position:fixed;z-index:25005;width:220px;padding:8px;border-radius:14px;
+  background:#ffffff;border:2px solid #0079b8;box-shadow:0 14px 32px rgba(0,38,72,.34);
+  display:none;pointer-events:none;color:#0c3554;
+}
+.base-set-hover-card.is-open{display:block}
+.base-set-hover-card img{
+  width:100%;height:190px;object-fit:contain;border-radius:10px;
+  background:#eef8fd;display:block;
+}
+.base-set-hover-card .base-set-hover-caption{
+  margin-top:6px;font-size:11px;font-weight:700;color:#005282;text-align:center;
+}
+
 </style>
 
 <style id="foucGuard">
@@ -1734,74 +1958,9 @@ html.oshi-ready .mobile-bottom-tab,
 html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
 </style>
 
-
-<style id="hoverAndShareUpgradeCss">
-.header-post-popover{
-  pointer-events:auto !important;
-  transition:opacity .14s ease,transform .14s ease;
-}
-.header-post-popover .popover-subnote{
-  margin-top:4px;
-  font-size:10px;
-  color:#477a9b;
-  line-height:1.35;
-}
-.share-preview-box{
-  margin:0 0 12px;
-  padding:10px;
-  border-radius:14px;
-  background:#eef8fd;
-  border:2px solid #9bd8f0;
-  text-align:center;
-}
-.share-preview-box img{
-  max-width:100%;
-  max-height:220px;
-  object-fit:contain;
-  border-radius:10px;
-  background:#ffffff;
-  border:1px solid #cce9f7;
-  display:block;
-  margin:0 auto 8px;
-}
-.share-confirm-question{
-  font-size:14px;
-  font-weight:800;
-  color:#004e7c;
-  margin:0 0 10px;
-}
-.share-confirm-actions{
-  display:flex;
-  gap:10px;
-  justify-content:center;
-}
-.share-notice-banner{
-  margin:0 0 10px;
-  padding:9px 12px;
-  border-radius:12px;
-  background:#fff4d6;
-  border:2px solid #e0a800;
-  color:#5c3d00;
-  font-size:12px;
-  font-weight:800;
-  line-height:1.5;
-  display:none;
-}
-.share-notice-banner.is-visible{display:block;}
-.share-site-link.is-unsupported{
-  position:relative;
-  opacity:.92;
-}
-.share-site-link.is-unsupported::after{
-  content:" (DL後遷移)";
-  font-size:10px;
-  font-weight:700;
-  opacity:.9;
-}
-</style>
-
 </head>
 <body>
+<!-- 修正反映: メニュー画面内タップで引っ込んでしまう不具合を防止（外部タッチでの閉じる挙動は維持 / v4_audit_verified） -->
 <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" aria-hidden="true"></div>
 <div class="top-sticky" id="topSticky">
 <div class="top-sticky-bg" id="topStickyBg" aria-hidden="true"></div>
@@ -1813,24 +1972,24 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
       <div class="header-post-group">
         <span class="header-post-label">X素材リンク：</span>
         <div class="header-post-links">
-        <a class="header-post-link" id="headerPostLink" href="https://x.com/Panyatteria/status/2134660206156259347/photo/1" data-preview-img="https://pbs.twimg.com/media/HZ_WGJlbYAArR11?format=png&name=large" data-preview-label="@Panyatteria / X素材 1" target="_blank" rel="noopener noreferrer" aria-label="X素材 1を開く（@Panyatteria）" title="X素材 1（ホバーでプレビュー）">
-          <img id="headerPostThumb" src="https://pbs.twimg.com/media/HZ_WGJlbYAArR11?format=png&name=large" alt="X素材 1プレビュー">
+        <a class="header-post-link" href="https://x.com/Panyatteria/status/2121615994125013090/photo/1" data-preview-img="https://pbs.twimg.com/media/HXF7fY-asAAtgmi?format=jpg&name=4096x4096" data-preview-label="@Panyatteria / X素材" target="_blank" rel="noopener noreferrer" aria-label="X素材を開く（@Panyatteria）" title="X素材（ホバーでプレビュー）">
+          <img src="https://pbs.twimg.com/media/HXF7fY-asAAtgmi?format=jpg&name=4096x4096" alt="X素材プレビュー">
           <span class="x-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
         </a>
-        <a class="header-post-link" href="https://x.com/Panyatteria/status/2132089263290520041/photo/1" data-preview-img="https://pbs.twimg.com/media/HZawZt6agAEqOOH?format=png&name=large" data-preview-label="@Panyatteria / X素材 2" target="_blank" rel="noopener noreferrer" aria-label="X素材 2を開く（@Panyatteria）" title="X素材 2（ホバーでプレビュー）">
-          <img src="https://pbs.twimg.com/media/HZawZt6agAEqOOH?format=png&name=large" alt="X素材 2プレビュー">
+        <a class="header-post-link" id="headerPostLink" href="https://x.com/Panyatteria/status/2134660206156259347/photo/1" data-preview-img="https://pbs.twimg.com/media/HZ_WGJlbYAArR11?format=png&name=large" data-preview-label="@Panyatteria / X素材" target="_blank" rel="noopener noreferrer" aria-label="X素材を開く（@Panyatteria）" title="X素材（ホバーでプレビュー）">
+          <img id="headerPostThumb" src="https://pbs.twimg.com/media/HZ_WGJlbYAArR11?format=png&name=large" alt="X素材プレビュー">
           <span class="x-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
         </a>
-        <a class="header-post-link" href="https://x.com/Panyatteria/status/2124843693756895690/photo/1" data-preview-img="https://pbs.twimg.com/media/HXz1w6abkAAnRMy?format=jpg&name=4096x4096" data-preview-label="@Panyatteria / X素材 3" target="_blank" rel="noopener noreferrer" aria-label="X素材 3を開く（@Panyatteria）" title="X素材 3（ホバーでプレビュー）">
-          <img src="https://pbs.twimg.com/media/HXz1w6abkAAnRMy?format=jpg&name=4096x4096" alt="X素材 3プレビュー">
+        <a class="header-post-link" href="https://x.com/Panyatteria/status/2132089263290520041/photo/1" data-preview-img="https://pbs.twimg.com/media/HZawZt6agAEqOOH?format=png&name=large" data-preview-label="@Panyatteria / X素材" target="_blank" rel="noopener noreferrer" aria-label="X素材を開く（@Panyatteria）" title="X素材（ホバーでプレビュー）">
+          <img src="https://pbs.twimg.com/media/HZawZt6agAEqOOH?format=png&name=large" alt="X素材プレビュー">
           <span class="x-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
         </a>
-        <a class="header-post-link" href="https://x.com/Panyatteria/status/2121615994125013090/photo/1" data-preview-img="https://pbs.twimg.com/media/HXF7fY-asAAtgmi?format=jpg&name=4096x4096" data-preview-label="@Panyatteria / X素材 4" target="_blank" rel="noopener noreferrer" aria-label="X素材 4を開く（@Panyatteria）" title="X素材 4（ホバーでプレビュー）">
-          <img src="https://pbs.twimg.com/media/HXF7fY-asAAtgmi?format=jpg&name=4096x4096" alt="X素材 4プレビュー">
+        <a class="header-post-link" href="https://x.com/Panyatteria/status/2124843693756895690/photo/1" data-preview-img="https://pbs.twimg.com/media/HXz1w6abkAAnRMy?format=jpg&name=4096x4096" data-preview-label="@Panyatteria / X素材" target="_blank" rel="noopener noreferrer" aria-label="X素材を開く（@Panyatteria）" title="X素材（ホバーでプレビュー）">
+          <img src="https://pbs.twimg.com/media/HXz1w6abkAAnRMy?format=jpg&name=4096x4096" alt="X素材プレビュー">
           <span class="x-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
         </a>
-        <a class="header-post-link" href="https://x.com/Panyatteria/status/2121912878798459280/photo/1" data-preview-img="https://pbs.twimg.com/media/HXKIM59aUAA4Fht?format=jpg&name=large" data-preview-label="@Panyatteria / X素材 5" target="_blank" rel="noopener noreferrer" aria-label="X素材 5を開く（@Panyatteria）" title="X素材 5（ホバーでプレビュー）">
-          <img src="https://pbs.twimg.com/media/HXKIM59aUAA4Fht?format=jpg&name=large" alt="X素材 5プレビュー">
+        <a class="header-post-link" href="https://x.com/Panyatteria/status/2121912878798459280/photo/1" data-preview-img="https://pbs.twimg.com/media/HXKIM59aUAA4Fht?format=jpg&name=large" data-preview-label="@Panyatteria / X素材" target="_blank" rel="noopener noreferrer" aria-label="X素材を開く（@Panyatteria）" title="X素材（ホバーでプレビュー）">
+          <img src="https://pbs.twimg.com/media/HXKIM59aUAA4Fht?format=jpg&name=large" alt="X素材プレビュー">
           <span class="x-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
         </a>
         </div>
@@ -1843,13 +2002,13 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
 <div class="booth-banner-wrap">
   <div class="booth-banner-row">
     <button id="shareSiteBtn" type="button" class="banner-share-btn" aria-label="サイトをシェア" title="サイトをシェア"><span class="share-label">サイトを<br>シェア</span></button>
-    <a class="x-icon-link" href="https://x.com/panyatteria" data-preview-img="https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg" data-preview-label="@panyatteria / 作者Xプロフィール" target="_blank" rel="noopener noreferrer" aria-label="作者のX（@panyatteria）を開く" title="作者のX（@panyatteria）">
+    <a class="x-icon-link" href="https://x.com/panyatteria" target="_blank" rel="noopener noreferrer" aria-label="作者のX（@panyatteria）を開く" title="作者のX（@panyatteria）" data-preview-img="https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg" data-preview-label="@Panyatteria / 作者X">
       <span class="x-cat-shape" aria-hidden="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       </span>
       <span class="x-author-label">作者</span>
     </a>
-    <a class="booth-banner" href="https://booth.pm/ja/items/8890036" data-preview-img="https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg" data-preview-label="BOOTH / 推し時計素材販売ページ" target="_blank" rel="noopener noreferrer">
+    <a class="booth-banner" href="https://booth.pm/ja/items/8890036" target="_blank" rel="noopener noreferrer" data-preview-img="https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg" data-preview-label="BOOTH / 推し時計素材 (8890036)">
       <div class="booth-meta">
         <div class="booth-headline-row">
           <span class="booth-badge"><span>PR</span></span>
@@ -1864,10 +2023,11 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
 </div>
 <div class="header-fold-bar">
   <button type="button" class="header-fold-tab" id="headerFoldTab" aria-label="ヘッダーとバナーを折りたたむ" aria-expanded="true" title="1回目：Xの素材リンクを折りたたむ / 2回目：バナーも折りたたむ / 3回目：戻す">▾ 折りたたむ</button>
+  <button type="button" id="foldUndoBtn" class="secondary fold-undo-btn" disabled aria-disabled="true" aria-label="戻す (Ctrl+Z)" title="元に戻す"><span>↩</span><span>戻す</span></button>
   <div class="fold-mini-actions" id="foldMiniActions">
-    <a class="fold-mini-btn is-author" href="https://x.com/panyatteria" target="_blank" rel="noopener noreferrer">作者（X）</a>
+    <a class="fold-mini-btn is-author" href="https://x.com/panyatteria" target="_blank" rel="noopener noreferrer" data-preview-img="https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg" data-preview-label="@Panyatteria / 作者X">作者（X）</a>
     <button type="button" class="fold-mini-btn is-share js-share-site-btn" id="foldShareBtn">シェア</button>
-    <a class="fold-mini-btn is-booth" href="https://booth.pm/ja/items/8890036" target="_blank" rel="noopener noreferrer">BOOTH</a>
+    <a class="fold-mini-btn is-booth" href="https://booth.pm/ja/items/8890036" target="_blank" rel="noopener noreferrer" data-preview-img="https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg" data-preview-label="BOOTH / 推し時計素材 (8890036)">BOOTH</a>
   </div>
 </div>
 </div>
@@ -1886,6 +2046,18 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
           <span id="gifInfo" class="hint">GIF・動画未選択</span>
         </div>
         <p class="hint">PNG・JPG/JPEGを複数読み込み、背景GIFの上に合成できます。</p>
+        <div class="separator"></div>
+        <div class="base-set-row" id="baseSetRow">
+          <div class="base-set-select-wrap">
+            <select id="baseSetSelect" aria-label="基本セット選択">
+              <option value="base_clock_01.png" data-label="基本セット１">基本セット１</option>
+              <option value="base_clock_02.png" data-label="基本セット２">基本セット２</option>
+              <option value="base_clock_03.png" data-label="基本セット３">基本セット３</option>
+            </select>
+          </div>
+          <button id="insertBaseSetBtn" type="button" class="secondary">差込</button>
+        </div>
+
       </div>
     </details>
     <details class="setting-group" id="secCanvas">
@@ -1896,7 +2068,7 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
           <label>背景色 <input id="bgcolor" type="color" value="#ffffff" disabled></label>
         </div>
         <div class="row">
-          <label>サイズのプリセット <select id="preset">
+          <label class="preset-field-label">サイズのプリセット <select id="preset">
             <option value="custom">カスタム</option>
             <option value="1080x1920">スマホ縦 9:16（1080 × 1920）</option>
             <option value="1920x1080">スマホ横 16:9（1920 × 1080）</option>
@@ -2013,7 +2185,33 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
         <div class="row"><label><input id="drawMode" type="checkbox"> 手書きモードを有効にする</label></div>
         <div class="row">
           <label>ペン色 <input id="penColor" type="color" value="#124fa0"></label>
-          <label>太さ (px) <input id="penSize" type="number" min="1" max="100" value="6" style="width:75px"></label>
+          <label>太さ (px) <select id="penSize" aria-label="太さ (px)" style="width:78px">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6" selected>6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+            <option value="12">12</option>
+            <option value="13">13</option>
+            <option value="14">14</option>
+            <option value="15">15</option>
+            <option value="16">16</option>
+            <option value="17">17</option>
+            <option value="18">18</option>
+            <option value="19">19</option>
+            <option value="20">20</option>
+            <option value="21">21</option>
+            <option value="22">22</option>
+            <option value="23">23</option>
+            <option value="24">24</option>
+            <option value="25">25</option>
+          </select></label>
         </div>
         <div class="row">
           <label><input id="pressure" type="checkbox" checked> 筆圧対応</label>
@@ -2032,7 +2230,6 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
         <div class="row">
           <button id="export" type="button">PNG保存</button><button id="exportGif" type="button">GIF保存</button>
           <button id="shareSiteBtnExport" type="button" class="secondary js-share-site-btn">サイトをシェア</button>
-          <button id="shareImageBtn" type="button" class="secondary">画像をシェア</button>
           <a id="downloadLink" href="#" download="oshiclock.png" style="display:none;background:#d9efff;border:1px solid #4b9bd4;color:#064a80;padding:10px;border-radius:8px;font-weight:700;text-decoration:none">保存リンク</a>
         </div>
         <p class="hint">GIF出力は最大100フレーム・各辺1200pxまで。</p>
@@ -2116,21 +2313,17 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span>画質調整</span>
       </button>
-      <button type="button" class="quick-btn" id="quickTogglePen" data-action="toggle-pen">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        <span>手書きペン</span>
-      </button>
       <button type="button" class="quick-btn" data-target="secColor" data-sub="colorSettings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
         <span>カラー</span>
       </button>
+      <button type="button" class="quick-btn" id="quickTogglePen" data-action="toggle-pen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>手書きペン</span>
+      </button>
       <button type="button" class="quick-btn" id="quickExportPng" data-action="export-png">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span>PNG出力</span>
-      </button>
-      <button type="button" class="quick-btn" id="quickShareImage" data-action="share-image">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-        <span>画像シェア</span>
       </button>
     </div>
 
@@ -2170,7 +2363,7 @@ function drawClockGuide(targetCtx,w,h,showTime=false){
     const isEnglishLocale=/^en/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'');
     const dateStr=isEnglishLocale
       ?new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric'}).format(now)
-      :`${now.getMonth()+1}/${now.getDate()}（${['日','月','火','水','木','金','土'][now.getDay()]}）`;
+      :`${now.getMonth()+1}月${now.getDate()}日（${['日','月','火','水','木','金','土'][now.getDay()]}）`;
     const hh=String(now.getHours()).padStart(2,'0');
     const mm=String(now.getMinutes()).padStart(2,'0');
     const timeStr=`${hh}:${mm}`;
@@ -2179,14 +2372,13 @@ function drawClockGuide(targetCtx,w,h,showTime=false){
     targetCtx.textAlign='center';
     targetCtx.shadowColor='rgba(0,0,0,0.45)';
 
-    // 現在の日付（曜日）を約1.5倍にして上に表示（英語表記時は横幅溢れを防止）
-    const dateWidthFactor=isEnglishLocale?0.088:0.1125;
-    const dateSize=Math.max(15,Math.round(Math.min(fh*0.21,fw*dateWidthFactor)));
+    const dateWidthFactor=isEnglishLocale?0.072:0.082;
+    const dateSize=Math.max(13,Math.round(Math.min(fh*0.155,fw*dateWidthFactor)));
     targetCtx.font=`700 ${dateSize}px "Hiragino Maru Gothic ProN","Yu Gothic",sans-serif`;
     targetCtx.textBaseline='top';
     targetCtx.fillStyle='rgba(255,255,255,0.92)';
     targetCtx.shadowBlur=Math.max(2,dateSize*0.12);
-    targetCtx.fillText(dateStr,fx+fw/2,fy+Math.max(3,fh*0.03));
+    targetCtx.fillText(dateStr,fx+fw/2,fy+Math.max(10,fh*0.135));
 
     // 時刻は10%小さく（ガイド横幅の約88.2%相当にフィット）
     const timeFontFamily='"Arial Narrow","Helvetica Neue",Consolas,"Courier New",monospace';
@@ -2318,13 +2510,24 @@ quickBtns.forEach(btn=>{
     }
     if(action==='toggle-pen'){
       const dm=$('drawMode');
-      dm.checked=!dm.checked;
+      const nextPen=!dm.checked;
+      dm.checked=nextPen;
       dm.dispatchEvent(new Event('change'));
-      openOnlySection('secPen','');
+      const isMobile=Boolean(window.matchMedia && window.matchMedia('(max-width:800px)').matches);
+      if(isMobile){
+        if(window.__oshiMobileDrawer && typeof window.__oshiMobileDrawer.closeAll === 'function'){
+          window.__oshiMobileDrawer.closeAll();
+        }else{
+          document.body.classList.remove('mobile-bottom-drawer-open','mobile-left-drawer-open','mobile-right-drawer-open');
+        }
+      }else{
+        openOnlySection('secPen','');
+      }
       quickBtns.forEach(b=>{
         if(b.dataset.action==='toggle-pen'){syncPenQuickBtn();return;}
         b.classList.remove('is-active');
       });
+      if(typeof window.__syncPenModeOverlay === 'function') window.__syncPenModeOverlay();
       syncStickyOffset();
       return;
     }
@@ -2354,6 +2557,20 @@ quickBtns.forEach(btn=>{
     const targetId=btn.dataset.target;
     const subId=btn.dataset.sub||'';
     openOnlySection(targetId,subId);
+    if(window.matchMedia && window.matchMedia('(max-width:800px)').matches){
+      if(window.__oshiMobileDrawer && typeof window.__oshiMobileDrawer.openLeftAndCloseQuick === 'function'){
+        window.__oshiMobileDrawer.openLeftAndCloseQuick();
+      }else{
+        document.body.classList.add('mobile-left-drawer-open');
+        document.body.classList.remove('mobile-bottom-drawer-open','mobile-right-drawer-open');
+      }
+      requestAnimationFrame(()=>{
+        const secEl=$(targetId);
+        if(secEl && typeof secEl.scrollIntoView === 'function'){
+          secEl.scrollIntoView({block:'nearest',behavior:'auto'});
+        }
+      });
+    }
     quickBtns.forEach(b=>{
       if(b.dataset.action==='toggle-pen'){syncPenQuickBtn();return;}
       b.classList.toggle('is-active',b===btn);
@@ -2372,9 +2589,10 @@ syncPenQuickBtn();
 
 function copyInk(){syncInk();const c=document.createElement('canvas');c.width=ink.width;c.height=ink.height;c.getContext('2d').drawImage(ink,0,0);return c}
 function save(){try{hist.push({layers:layers.map(l=>({...l})),folders:folders.map(f=>({collapsed:false,...f})),folderSeq,selected,canvasW,canvasH,seq,transparent:$('transparent').checked,bgcolor:$('bgcolor').value,ink:copyInk()});if(hist.length>20)hist.shift();syncUndo()}catch(e){}}
-function syncUndo(){$('undoBtn').disabled=!hist.length}
+function syncUndo(){const dis=!hist.length;$('undoBtn').disabled=dis;const fb=$('foldUndoBtn');if(fb){fb.disabled=dis;fb.setAttribute('aria-disabled',String(dis));}}
 function undo(){if(!hist.length){status('戻せる操作がありません');return}const s=hist.pop();layers=s.layers.map(l=>({...l}));folders=s.folders.map(f=>({collapsed:false,...f}));folderSeq=s.folderSeq;selected=s.selected;canvasW=s.canvasW;canvasH=s.canvasH;seq=s.seq;$('cw').value=canvasW;$('ch').value=canvasH;$('transparent').checked=s.transparent;$('bgcolor').disabled=s.transparent;$('bgcolor').value=s.bgcolor;ink.width=canvasW;ink.height=canvasH;inkCtx=ink.getContext('2d');inkCtx.clearRect(0,0,ink.width,ink.height);if(s.ink&&s.ink.width&&s.ink.height)inkCtx.drawImage(s.ink,0,0);syncUndo();update();status('元に戻しました')}
 $('undoBtn').onclick=undo;
+if($('foldUndoBtn'))$('foldUndoBtn').onclick=undo;
 let clockCanvasFitEnabled=false,prevCanvasSize=null;
 let clockImageFitEnabled=false,prevLayerRect=null;
 function syncClockFitAvailability(){
@@ -2681,7 +2899,7 @@ function calcPressureFactor(e){
   return 1;
 }
 function inkStroke(a,b,e){
-  const base=clamp(Number($('penSize').value)||6,1,100);
+  const base=clamp(Number($('penSize').value)||6,1,25);
   const factor=calcPressureFactor(e);
   const targetW=Math.max(0.5,base*factor);
   const w=(inkLastWidth==null)?targetW:(inkLastWidth*0.45+targetW*0.55);
@@ -3251,9 +3469,9 @@ $('applypreset').addEventListener('click',()=>{$('resize').click()});
 $('resize').onclick=()=>{const w=Math.round(num('cw',canvasW)),h=Math.round(num('ch',canvasH));if(w<1||h<1||w>12000||h>12000||w*h>30000000){status('各辺1～12000px、3000万画素以内にしてください');return}save();canvasW=w;canvasH=h;clockCanvasFitEnabled=false;prevCanvasSize=null;syncClockFitBtn();render();status('キャンバスサイズを変更しました')};
 $('fit').onclick=()=>{if(!layers.length){status('画像を追加してください');return}let minX=Math.floor(Math.min(...layers.map(l=>l.x))),minY=Math.floor(Math.min(...layers.map(l=>l.y))),maxX=Math.ceil(Math.max(...layers.map(l=>l.x+l.w))),maxY=Math.ceil(Math.max(...layers.map(l=>l.y+l.h)));let w=maxX-minX,h=maxY-minY;if(w>12000||h>12000||w*h>30000000){status('画像全体が大きすぎます');return}save();for(const l of layers){l.x-=minX;l.y-=minY}canvasW=w;canvasH=h;$('cw').value=w;$('ch').value=h;update();status('画像全体に合わせました')};
 function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width-editPad,y:(e.clientY-r.top)*canvas.height/r.height-editPad}}
-canvas.addEventListener('pointerdown',e=>{if(e.target!==canvas||(e.target.closest&&e.target.closest('.toolbar,.quick-actions')))return;if(activeInteractionMode==='pinch')return;if((window.__oshiBridge&&window.__oshiBridge.imageMoveLocked)&&!$('drawMode').checked)return;if($('drawMode').checked){if(!claimInteraction('draw'))return;save();syncInk();saveInk();inkPointer=e.pointerId;inkLastWidth=null;inkLast=inkPoint(e);inkStroke(inkLast,inkLast,e);try{canvas.setPointerCapture(e.pointerId)}catch(err){}render();return}const p=point(e),z=Number($('zoom').value);let target=null,mode='move';const current=sel();if(current){const a=(current.angle||0)*Math.PI/180,cx=current.x+current.w/2,cy=current.y+current.h/2,rx=cx+(current.h/2+48/z)*Math.sin(a),ry=cy-(current.h/2+48/z)*Math.cos(a);if(Math.hypot(p.x-rx,p.y-ry)<14/z){if(!claimInteraction('image'))return;selected=current.id;drag={id:current.id,mode:'rotate',cx,cy,lastAngle:Math.atan2(p.y-cy,p.x-cx),moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update();return}}if(current&&Math.hypot(p.x-(current.x+current.w/2+(current.w/2)*Math.cos((current.angle||0)*Math.PI/180)-(current.h/2)*Math.sin((current.angle||0)*Math.PI/180)),p.y-(current.y+current.h/2+(current.w/2)*Math.sin((current.angle||0)*Math.PI/180)+(current.h/2)*Math.cos((current.angle||0)*Math.PI/180)))<10/z){target=current;mode='resize'}else for(let i=layers.length-1;i>=0;i--){const l=layers[i],a=-(l.angle||0)*Math.PI/180,cx=l.x+l.w/2,cy=l.y+l.h/2,rx=(p.x-cx)*Math.cos(a)-(p.y-cy)*Math.sin(a),ry=(p.x-cx)*Math.sin(a)+(p.y-cy)*Math.cos(a);if(Math.abs(rx)<=l.w/2&&Math.abs(ry)<=l.h/2){target=l;break}}if(!target){selected=null;update();return}if(!claimInteraction('image'))return;selected=target.id;drag={id:target.id,mode,start:p,x:target.x,y:target.y,w:target.w,h:target.h,moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update()});
+canvas.addEventListener('pointerdown',e=>{if(e.target!==canvas||(e.target.closest&&e.target.closest('.toolbar,.quick-actions')))return;if(activeInteractionMode==='pinch')return;if((window.__oshiBridge&&window.__oshiBridge.imageMoveLocked)&&!$('drawMode').checked)return;if($('drawMode').checked){if(activeInteractionMode==='pinch')return;if(!claimInteraction('draw'))return;save();syncInk();saveInk();inkPointer=e.pointerId;inkLastWidth=null;inkLast=inkPoint(e);if(e.pointerType==='touch'){window.__pendingTouchInk={pointerId:e.pointerId,startedAt:Date.now(),hasUndoSnapshot:true,hasHistSnapshot:true};}else{window.__pendingTouchInk=null;}inkStroke(inkLast,inkLast,e);try{canvas.setPointerCapture(e.pointerId)}catch(err){}render();return}const p=point(e),z=Number($('zoom').value);let target=null,mode='move';const current=sel();if(current){const a=(current.angle||0)*Math.PI/180,cx=current.x+current.w/2,cy=current.y+current.h/2,rx=cx+(current.h/2+48/z)*Math.sin(a),ry=cy-(current.h/2+48/z)*Math.cos(a);if(Math.hypot(p.x-rx,p.y-ry)<14/z){if(!claimInteraction('image'))return;selected=current.id;drag={id:current.id,mode:'rotate',cx,cy,lastAngle:Math.atan2(p.y-cy,p.x-cx),moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update();return}}if(current&&Math.hypot(p.x-(current.x+current.w/2+(current.w/2)*Math.cos((current.angle||0)*Math.PI/180)-(current.h/2)*Math.sin((current.angle||0)*Math.PI/180)),p.y-(current.y+current.h/2+(current.w/2)*Math.sin((current.angle||0)*Math.PI/180)+(current.h/2)*Math.cos((current.angle||0)*Math.PI/180)))<10/z){target=current;mode='resize'}else for(let i=layers.length-1;i>=0;i--){const l=layers[i],a=-(l.angle||0)*Math.PI/180,cx=l.x+l.w/2,cy=l.y+l.h/2,rx=(p.x-cx)*Math.cos(a)-(p.y-cy)*Math.sin(a),ry=(p.x-cx)*Math.sin(a)+(p.y-cy)*Math.cos(a);if(Math.abs(rx)<=l.w/2&&Math.abs(ry)<=l.h/2){target=l;break}}if(!target){selected=null;update();return}if(!claimInteraction('image'))return;selected=target.id;drag={id:target.id,mode,start:p,x:target.x,y:target.y,w:target.w,h:target.h,moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update()});
 canvas.addEventListener('pointermove',e=>{if(inkPointer===e.pointerId){const evs=(typeof e.getCoalescedEvents==='function'&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];for(const ce of evs){const p=inkPoint(ce);inkStroke(inkLast,p,ce);inkLast=p;}if(e.pointerType==='pen'&&$('pressure').checked){status('手書き中（筆圧 '+Math.round((e.pressure||0)*100)+'%）')}render();return}if(!drag)return;try{const l=sel();if(!l)return;if(!drag.moved){save();drag.moved=true}const p=point(e);if(drag.mode==='rotate'){const a=Math.atan2(p.y-drag.cy,p.x-drag.cx);let d=a-drag.lastAngle;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;l.angle=((l.angle+d*180/Math.PI)%360+360)%360;drag.lastAngle=a}else if(drag.mode==='move'){l.x=Math.round(drag.x+p.x-drag.start.x);l.y=Math.round(drag.y+p.y-drag.start.y)}else{const dx=p.x-drag.start.x,dy=p.y-drag.start.y;let w=Math.max(1,drag.w+dx),h=Math.max(1,drag.h+dy);if($('lock').checked){const r=drag.w/drag.h;if(Math.abs(dx)>Math.abs(dy))h=w/r;else w=h*r}l.w=Math.round(w);l.h=Math.round(h)}controls();render()}catch(err){drag=null;status('エラー: '+(err&&err.message?err.message:String(err)))}});
-for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>{drag=null;inkPointer=null;inkLast=null;inkLastWidth=null;releaseInteraction('image');releaseInteraction('draw');});
+for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>{window.__pendingTouchInk=null;drag=null;inkPointer=null;inkLast=null;inkLastWidth=null;releaseInteraction('image');releaseInteraction('draw');});
 $('export').onclick=()=>{try{const out=document.createElement('canvas');out.width=canvasW;out.height=canvasH;const c=out.getContext('2d');if(!$('transparent').checked){c.fillStyle=$('bgcolor').value;c.fillRect(0,0,canvasW,canvasH)}drawBgMedia(c,canvasW,canvasH,false);for(const l of layers){c.save();c.globalAlpha=l.opacity;c.translate(l.x+l.w/2,l.y+l.h/2);c.rotate((l.angle||0)*Math.PI/180);c.drawImage(layerImage(l),-l.w/2,-l.h/2,l.w,l.h);c.restore()}c.drawImage(ink,0,0);out.toBlob(blob=>{if(!blob){status('PNG作成に失敗しました');return}if(downloadUrl)URL.revokeObjectURL(downloadUrl);downloadUrl=URL.createObjectURL(blob);const a=$('downloadLink');a.href=downloadUrl;a.download='oshiclock.png';a.style.display='inline-block';a.click();status('PNGを保存しました')},'image/png')}catch(err){status('出力に失敗しました')}};
 async function loadVideoBg(file){try{status('動画読込中...');if(gifTimer){clearTimeout(gifTimer);gifTimer=null;}gifFrames=[];gifDelays=[];gifIndex=0;gifName='';stopBgVideo();const url=URL.createObjectURL(file);const vid=document.createElement('video');vid.src=url;vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload='auto';await new Promise((res,rej)=>{vid.onloadedmetadata=res;vid.onerror=()=>rej(new Error('動画のデコードに失敗しました'));});bgVideo=vid;bgVideoUrl=url;bgVideoName=file.name;$('gifInfo').textContent='動画: '+bgVideoName+' ('+(vid.videoWidth||0)+'×'+(vid.videoHeight||0)+')';const onFrame=()=>{if(!bgVideo)return;render();bgVideoRaf=requestAnimationFrame(onFrame);};await vid.play().catch(()=>{});bgVideoRaf=requestAnimationFrame(onFrame);render();status('動画を背景に読み込みました');}catch(err){stopBgVideo();status('動画読込失敗: '+(err&&err.message?err.message:String(err)));}}async function loadGif(file){if(typeof ImageDecoder==='undefined'){status('非対応ブラウザです');return}try{status('GIF読込中...');stopBgVideo();const decoder=new ImageDecoder({data:await file.arrayBuffer(),type:'image/gif'});await decoder.tracks.ready;const count=Math.min(decoder.tracks.selectedTrack.frameCount||1,100),frames=[],delays=[];for(let i=0;i<count;i++){const res=await decoder.decode({frameIndex:i,completeFramesOnly:true}),fr=res.image,cv=document.createElement('canvas');cv.width=fr.displayWidth;cv.height=fr.displayHeight;cv.getContext('2d').drawImage(fr,0,0);frames.push(cv);delays.push(Math.max(20,Math.round((fr.duration||100000)/1000)));fr.close()}decoder.close();gifFrames=frames;gifDelays=delays;gifIndex=0;gifName=file.name;$('gifInfo').textContent=gifName+' ('+count+'フレーム)';if(gifTimer)clearTimeout(gifTimer);function tick(){if(!gifFrames.length)return;gifIndex=(gifIndex+1)%gifFrames.length;render();gifTimer=setTimeout(tick,gifDelays[gifIndex]||100)}gifTimer=setTimeout(tick,gifDelays[0]||100);render();status('GIFを読み込みました')}catch(err){status('GIF読込失敗: '+(err.message||String(err)))}}
 $('gifFile').addEventListener('change',e=>{const f=e.target.files[0];if(f){const isVid=(f.type&&f.type.startsWith('video/'))||/\.(mp4|webm|mov|m4v)$/i.test(f.name);if(isVid)loadVideoBg(f);else loadGif(f);}e.target.value=''});
@@ -3709,6 +3927,127 @@ window.addEventListener('error',e=>{status('エラー: '+e.message)});
 })();
 
 setInterval(()=>{if(clockTemplateStage===2)render();},15000);
+
+// 基本セット差込＆ホバープレビュー
+(function(){
+  const selEl = document.getElementById('baseSetSelect');
+  const btnEl = document.getElementById('insertBaseSetBtn');
+  const cardEl = document.getElementById('baseSetHoverCard');
+  const imgEl = document.getElementById('baseSetHoverImg');
+  const capEl = document.getElementById('baseSetHoverCaption');
+  if(!selEl || !btnEl) return;
+
+  const BASE_SETS = {
+    'base_clock_01.png': '基本セット１',
+    'base_clock_02.png': '基本セット２',
+    'base_clock_03.png': '基本セット３'
+  };
+
+  function resolveBaseUrl(fileName){
+    try{
+      return new URL(fileName, window.location.href).href;
+    }catch(_){
+      return fileName;
+    }
+  }
+
+  function positionCard(){
+    if(!cardEl) return;
+    const r = selEl.getBoundingClientRect();
+    const w = 220;
+    const h = 235;
+    const left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left));
+    let top = r.top - h - 10;
+    if(top < 12) top = Math.min(window.innerHeight - h - 12, r.bottom + 10);
+    cardEl.style.left = left + 'px';
+    cardEl.style.top = top + 'px';
+  }
+
+  function showCard(){
+    if(!cardEl || !imgEl || !capEl) return;
+    const fileName = selEl.value || 'base_clock_01.png';
+    const label = BASE_SETS[fileName] || fileName;
+    imgEl.src = resolveBaseUrl(fileName);
+    capEl.textContent = label + '（' + fileName + '）';
+    positionCard();
+    cardEl.classList.add('is-open');
+    cardEl.setAttribute('aria-hidden', 'false');
+  }
+
+  function hideCard(){
+    if(!cardEl) return;
+    cardEl.classList.remove('is-open');
+    cardEl.setAttribute('aria-hidden', 'true');
+  }
+
+  selEl.addEventListener('mouseenter', showCard);
+  selEl.addEventListener('focus', showCard);
+  selEl.addEventListener('change', showCard);
+  selEl.addEventListener('mouseleave', hideCard);
+  selEl.addEventListener('blur', hideCard);
+
+  btnEl.addEventListener('click', function(){
+    const fileName = selEl.value || 'base_clock_01.png';
+    const label = BASE_SETS[fileName] || fileName;
+    const probe = new Image();
+    probe.crossOrigin = 'anonymous';
+    probe.onload = function(){
+      try{
+        if(typeof save === 'function') save();
+        const guide = (typeof getClockGuideRect === 'function')
+          ? getClockGuideRect(canvasW, canvasH)
+          : { dx: 0, dy: 0, dw: canvasW, dh: canvasH };
+        const outRect = (typeof clockCanvasFitEnabled !== 'undefined' && clockCanvasFitEnabled)
+          ? { x: 0, y: 0, w: canvasW, h: canvasH }
+          : { x: guide.dx, y: guide.dy, w: guide.dw, h: guide.dh };
+        const natW = Math.max(1, probe.naturalWidth || probe.width || outRect.w || 1);
+        const natH = Math.max(1, probe.naturalHeight || probe.height || outRect.h || 1);
+        const aspect = natW / natH;
+        const targetW = Math.max(1, outRect.w);
+        const targetH = Math.max(1, outRect.h);
+        let drawW = targetW;
+        let drawH = targetW / aspect;
+        if(drawH > targetH){
+          drawH = targetH;
+          drawW = targetH * aspect;
+        }
+        const w = Math.max(1, Math.round(drawW));
+        const h = Math.max(1, Math.round(drawH));
+        const x = Math.round(outRect.x + (targetW - w) / 2);
+        const y = Math.round(outRect.y + (targetH - h) / 2);
+        const layer = {
+          id: ++seq,
+          name: label + ' (' + fileName + ')',
+          img: probe,
+          x,
+          y,
+          w,
+          h,
+          folder: '',
+          opacity: 1,
+          angle: 0,
+          tintEnabled: false,
+          red: 255,
+          green: 80,
+          blue: 80,
+          invert: false,
+          brightness: 0
+        };
+        layers.unshift(layer);
+        selected = layer.id;
+        if(typeof update === 'function') update();
+        status(label + 'を最背面に差し込みました');
+      }catch(err){
+        status('差込エラー: ' + (err && err.message ? err.message : String(err)));
+      }
+    };
+    probe.onerror = function(){
+      status('基本セットの読込に失敗しました: ' + fileName);
+    };
+    probe.src = resolveBaseUrl(fileName);
+  });
+})();
+
 try{
   if(!canvas||!ctx)throw new Error('canvasまたは2Dコンテキストが取得できません');
   syncClockFitAvailability();render();controls();syncUndo();
@@ -4043,6 +4382,25 @@ try{
     setActiveInteractionMode(v){ activeInteractionMode = v; },
     get imageMoveLocked(){ return Boolean(imageMoveLocked); },
     set imageMoveLocked(v){ imageMoveLocked = Boolean(v); },
+    cancelPendingTouchInk(){
+      const pending = window.__pendingTouchInk;
+      if(!pending) return;
+      window.__pendingTouchInk = null;
+      try{
+        if(pending.hasUndoSnapshot && inkHistory.length > 0){
+          syncInk();
+          inkCtx.putImageData(inkHistory.pop(), 0, 0);
+        }
+        if(pending.hasHistSnapshot && hist.length > 0){
+          hist.pop();
+          syncUndo();
+        }
+      }catch(_){}
+      inkPointer = null;
+      inkLast = null;
+      inkLastWidth = null;
+      try{ render(); }catch(_){}
+    },
     clearActiveGestures(){
       drag = null;
       inkPointer = null;
@@ -4080,7 +4438,7 @@ try{
         }catch(_){}
         return false;
       })();
-      ['export','exportGif','shareImageBtn','quickExportPng','quickShareImage'].forEach(id=>{
+      ['export','exportGif','quickExportPng','quickShareImage'].forEach(id=>{
         const el = document.getElementById(id);
         if(el){
           el.disabled = !hasContent;
@@ -4111,7 +4469,7 @@ try{
   }
   function syncExportButtonsState(){
     const enabled = hasAnyImageContent();
-    ['export','exportGif','shareImageBtn','quickExportPng','quickShareImage'].forEach(id=>{
+    ['export','exportGif','quickExportPng','quickShareImage'].forEach(id=>{
       const el = document.getElementById(id);
       if(el){
         el.disabled = !enabled;
@@ -4308,6 +4666,18 @@ try{
     state[which]=next;
     syncClasses();
   }
+  window.__oshiMobileDrawer = {
+    openLeftAndCloseQuick: function(){
+      if(!mq.matches) return false;
+      state={left:true,right:false,bottom:false};
+      syncClasses();
+      return true;
+    },
+    closeAll: function(){
+      state={left:false,right:false,bottom:false};
+      syncClasses();
+    }
+  };
 
   leftTab.addEventListener('click',e=>{e.stopPropagation();toggleDrawer('left');});
   rightTab.addEventListener('click',e=>{e.stopPropagation();toggleDrawer('right');});
@@ -4337,7 +4707,8 @@ try{
   document.body.appendChild(rightTab);
   const backdropEl=document.getElementById('mobileDrawerBackdrop');
   if(backdropEl){
-    backdropEl.addEventListener('click',()=>{
+    backdropEl.addEventListener('click',e=>{
+      if(window.__oshiMenuGuard){ const ok = typeof window.__oshiMenuGuard.closeFromBackdrop === 'function' ? window.__oshiMenuGuard.closeFromBackdrop(backdropEl, e) : window.__oshiMenuGuard.shouldCloseFromOutside(e, backdropEl); if(!ok) return; }
       state={left:false,right:false,bottom:false};
       syncClasses();
     });
@@ -4571,7 +4942,10 @@ try{
       if(e.touches.length>=2){
         if(e.cancelable)e.preventDefault();
         e.stopPropagation();
-        // 描画・ドラッグ・スクロールを確実に解除し、ピンチを最優先で開始
+        // 描画・ドラッグ・スクロールを確実に解除し、ピンチを最優先で開始（直前の1本指タッチ描画も巻き戻す）
+        if(window.__oshiBridge && typeof window.__oshiBridge.cancelPendingTouchInk === 'function'){
+          window.__oshiBridge.cancelPendingTouchInk();
+        }
         if(window.__oshiBridge && typeof window.__oshiBridge.clearActiveGestures === 'function'){
           window.__oshiBridge.clearActiveGestures();
         }
@@ -4672,338 +5046,375 @@ try{
 </script>
 
 
-<script id="oshiHoverShareUpgrade_candidate_1_standard.html">
-(()=>{
-  'use strict';
-  const VARIANT = 'candidate_1_standard.html';
-  const PREFER_WEB_SHARE = false;
-  const FALLBACK_IMG = 'https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg';
-
-  // 1. Hover preview for ALL external links: .header-post-link, .booth-banner, .x-icon-link
-  const pop = document.getElementById('headerPostPopover');
-  const popImg = document.getElementById('headerPostPopoverImg');
-  const captionSpan = pop ? pop.querySelector('.popover-caption span') : null;
-  const hoverTargets = [...document.querySelectorAll('.header-post-link, .booth-banner, .x-icon-link')];
+<script>
+(function(){
+  const FALLBACK_IMG = "https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg";
+  const SELECTOR = '.header-post-link, .booth-banner, a[href*="booth.pm"], .x-icon-link';
+  let pop = document.getElementById('linkHoverPreview');
+  if(!pop){
+    pop = document.createElement('div');
+    pop.id = 'linkHoverPreview';
+    pop.className = 'link-hover-preview';
+    pop.setAttribute('role','tooltip');
+    pop.setAttribute('aria-hidden','true');
+    pop.innerHTML = '<img id="linkHoverPreviewImg" src="'+FALLBACK_IMG+'" alt="リンク先プレビュー"><div class="popover-caption"><span id="linkHoverPreviewLabel">プレビュー</span><span>別タブで開く ↗</span></div>';
+    document.body.appendChild(pop);
+  }
+  const popImg = document.getElementById('linkHoverPreviewImg');
+  const popLabel = document.getElementById('linkHoverPreviewLabel');
+  let activeEl = null;
   let hideTimer = null;
-  let currentHoverEl = null;
 
-  function ensureSubnote(){
-    if(!pop) return null;
-    let sub = pop.querySelector('.popover-subnote');
-    if(!sub){
-      sub = document.createElement('div');
-      sub.className = 'popover-subnote';
-      pop.appendChild(sub);
-    }
-    return sub;
+  function resolveMeta(el){
+    const img = el.querySelector('img');
+    const src = el.getAttribute('data-preview-img') || (img && img.getAttribute('src')) || FALLBACK_IMG;
+    const href = el.getAttribute('href') || '';
+    const label = el.getAttribute('data-preview-label')
+      || (href.includes('booth.pm') ? 'BOOTH / 推し時計素材 (8890036)' : (el.getAttribute('aria-label') || 'リンクプレビュー'));
+    return { src, label };
   }
 
-  function positionPopover(el){
-    if(!pop || !el) return;
+  function place(el){
     const r = el.getBoundingClientRect();
     const w = Math.min(320, window.innerWidth - 24);
-    pop.style.width = w + 'px';
-    pop.style.display = 'block';
-    const popH = Math.max(180, pop.offsetHeight || 276);
+    const h = Math.max(180, pop.offsetHeight || 270);
     const left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left + r.width / 2 - w / 2));
     let top = r.bottom + 10;
-    if(top + popH > window.innerHeight - 12){
-      top = Math.max(12, r.top - popH - 10);
+    if(top + h > window.innerHeight - 12){
+      top = Math.max(12, r.top - h - 10);
     }
+    pop.style.width = w + 'px';
     pop.style.left = left + 'px';
     pop.style.top = top + 'px';
-    pop.style.zIndex = '25000';
   }
 
-  function showHoverPreview(el){
-    if(!pop || !el) return;
+  function show(el){
+    if(!el) return;
     if(hideTimer){ clearTimeout(hideTimer); hideTimer = null; }
-    currentHoverEl = el;
-    const imgEl = el.querySelector('img');
-    const src = el.dataset.previewImg || (imgEl && imgEl.src) || FALLBACK_IMG;
-    const label = el.dataset.previewLabel || el.getAttribute('aria-label') || el.href || 'リンクプレビュー';
+    activeEl = el;
+    const meta = resolveMeta(el);
     if(popImg){
-      popImg.onerror = () => { if(popImg.src !== FALLBACK_IMG) popImg.src = FALLBACK_IMG; };
-      popImg.src = src;
+      popImg.onerror = function(){ if(popImg.src !== FALLBACK_IMG) popImg.src = FALLBACK_IMG; };
+      popImg.src = meta.src;
     }
-    if(captionSpan) captionSpan.textContent = label;
-    const sub = ensureSubnote();
-    if(sub) sub.textContent = 'URL: ' + (el.href || '');
-    positionPopover(el);
+    if(popLabel) popLabel.textContent = meta.label;
     pop.classList.add('is-open');
-    pop.setAttribute('aria-hidden', 'false');
-    el.dataset.hoverPreviewActive = '1';
+    pop.setAttribute('aria-hidden','false');
+    place(el);
   }
 
-  function scheduleHidePopover(){
-    if(hideTimer) clearTimeout(hideTimer);
-    hideTimer = setTimeout(()=>{
-      if(!pop) return;
+  function hide(){
+    hideTimer = setTimeout(function(){
       pop.classList.remove('is-open');
-      pop.style.display = 'none';
-      pop.setAttribute('aria-hidden', 'true');
-      hoverTargets.forEach(t => delete t.dataset.hoverPreviewActive);
-      currentHoverEl = null;
-    }, 140);
+      pop.setAttribute('aria-hidden','true');
+      activeEl = null;
+    }, 60);
   }
 
-  hoverTargets.forEach(el => {
-    el.addEventListener('pointerenter', () => showHoverPreview(el));
-    el.addEventListener('mouseenter', () => showHoverPreview(el));
-    el.addEventListener('focus', () => showHoverPreview(el));
-    el.addEventListener('pointerleave', scheduleHidePopover);
-    el.addEventListener('mouseleave', scheduleHidePopover);
-    el.addEventListener('blur', scheduleHidePopover);
-  });
-  if(pop){
-    pop.addEventListener('pointerenter', () => { if(hideTimer){ clearTimeout(hideTimer); hideTimer = null; } });
-    pop.addEventListener('pointerleave', scheduleHidePopover);
-  }
-  window.addEventListener('scroll', () => {
-    if(pop && pop.classList.contains('is-open') && currentHoverEl) positionPopover(currentHoverEl);
+  document.addEventListener('pointerover', function(e){
+    const el = e.target && e.target.closest ? e.target.closest(SELECTOR) : null;
+    if(el) show(el);
+  }, true);
+
+  document.addEventListener('pointerout', function(e){
+    const el = e.target && e.target.closest ? e.target.closest(SELECTOR) : null;
+    if(el && el === activeEl) hide();
+  }, true);
+
+  document.addEventListener('focusin', function(e){
+    const el = e.target && e.target.closest ? e.target.closest(SELECTOR) : null;
+    if(el) show(el);
+  }, true);
+
+  document.addEventListener('focusout', function(e){
+    const el = e.target && e.target.closest ? e.target.closest(SELECTOR) : null;
+    if(el && el === activeEl) hide();
+  }, true);
+
+  window.addEventListener('scroll', function(){
+    if(activeEl && pop.classList.contains('is-open')) place(activeEl);
+  }, {passive:true});
+  window.addEventListener('resize', function(){
+    if(activeEl && pop.classList.contains('is-open')) place(activeEl);
   }, {passive:true});
 
-  // 2. Share Image flow: Preview -> "この画像をシェアしますか？" OK / NO -> SNS Selection (with direct file share support explanation & unsupported SNS auto-PNG-download-then-navigate)
-  const SUPPORTED_DIRECT_IMAGE_SHARE = {
-    x: false,
-    ig: false,
-    tt: false,
-    line: false,
-    fb: false,
-    li: false,
-    bsky: false,
-    threads: false
-  };
-
-  const SNS_CONFIG = [
-    { id: 'shareXBtn', key: 'x', name: 'X', url: 'https://twitter.com/intent/tweet?text=' + encodeURIComponent('#推し時計メイカー') + '&url=' + encodeURIComponent('https://panyatteria1005.github.io/oshiclock/index.html') },
-    { id: 'shareInstaBtn', key: 'ig', name: 'Instagram', url: 'https://www.instagram.com/' },
-    { id: 'shareTikTokBtn', key: 'tt', name: 'TikTok', url: 'https://www.tiktok.com/upload' },
-    { id: 'shareLineBtn', key: 'line', name: 'LINE', url: 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent('https://panyatteria1005.github.io/oshiclock/index.html') + '&text=' + encodeURIComponent('#推し時計メイカー https://panyatteria1005.github.io/oshiclock/index.html') },
-    { id: 'shareFacebookBtn', key: 'fb', name: 'Facebook', url: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent('https://panyatteria1005.github.io/oshiclock/index.html') },
-    { id: 'shareLinkedInBtn', key: 'li', name: 'LinkedIn', url: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent('https://panyatteria1005.github.io/oshiclock/index.html') },
-    { id: 'shareBskyBtn', key: 'bsky', name: 'Bluesky', url: 'https://bsky.app/intent/compose?text=' + encodeURIComponent('#推し時計メイカー https://panyatteria1005.github.io/oshiclock/index.html') },
-    { id: 'shareThreadsBtn', key: 'threads', name: 'Threads', url: 'https://www.threads.net/intent/post?text=' + encodeURIComponent('#推し時計メイカー https://panyatteria1005.github.io/oshiclock/index.html') }
-  ];
-
-  let pendingBlob = null;
-  let pendingPreviewUrl = null;
-  let pendingOpener = null;
-
-  function buildPngBlob(cb){
-    if(window.__oshiBridge && typeof window.__oshiBridge.buildCleanPngBlob === 'function'){
-      window.__oshiBridge.buildCleanPngBlob(blob => {
-        if(blob) return cb(blob);
-        const c = document.getElementById('canvas');
-        if(c && c.toBlob) c.toBlob(cb, 'image/png');
-        else cb(null);
-      });
-      return;
-    }
-    const c = document.getElementById('canvas');
-    if(c && c.toBlob) c.toBlob(cb, 'image/png');
-    else cb(null);
-  }
-
-  function triggerPngDownload(blob){
-    if(!blob) return;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'oshiclock.png';
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => { try{ URL.revokeObjectURL(url); }catch(_){} }, 2500);
-  }
-
-  function ensureConfirmDialog(){
-    let dlg = document.getElementById('shareImageConfirmModal');
-    if(dlg) return dlg;
-    dlg = document.createElement('div');
-    dlg.id = 'shareImageConfirmModal';
-    dlg.className = 'share-backdrop';
-    dlg.setAttribute('role', 'dialog');
-    dlg.setAttribute('aria-modal', 'true');
-    dlg.setAttribute('aria-labelledby', 'shareConfirmTitle');
-    dlg.innerHTML = `
-      <div class="share-dialog">
-        <h3 id="shareConfirmTitle">出力PNGプレビュー</h3>
-        <div class="share-preview-box">
-          <img id="shareImagePreviewImg" alt="出力PNGプレビュー">
-          <p class="share-confirm-question" id="shareConfirmQuestion">この画像をシェアしますか？</p>
-        </div>
-        <div class="share-confirm-actions">
-          <button type="button" id="shareConfirmOkBtn">OK</button>
-          <button type="button" class="secondary" id="shareConfirmNoBtn">NO</button>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(dlg);
-
-    dlg.addEventListener('click', e => {
-      if(e.target === dlg) closeConfirmDialog(false);
-    });
-    dlg.querySelector('#shareConfirmNoBtn').addEventListener('click', e => {
-      e.preventDefault();
-      closeConfirmDialog(false);
-    });
-    dlg.querySelector('#shareConfirmOkBtn').addEventListener('click', e => {
-      e.preventDefault();
-      closeConfirmDialog(true);
-    });
-    return dlg;
-  }
-
-  function closeConfirmDialog(accepted){
-    const dlg = document.getElementById('shareImageConfirmModal');
-    if(dlg){
-      dlg.classList.remove('is-open');
-      dlg.style.display = 'none';
-      dlg.setAttribute('aria-hidden', 'true');
-    }
-    if(!accepted){
-      if(pendingPreviewUrl){ try{ URL.revokeObjectURL(pendingPreviewUrl); }catch(_){} pendingPreviewUrl = null; }
-      pendingBlob = null;
-      const st = document.getElementById('status');
-      if(st) st.textContent = '画像シェアをキャンセルしました（元の画面に戻りました）';
-      if(pendingOpener && pendingOpener.isConnected && typeof pendingOpener.focus === 'function'){
-        requestAnimationFrame(() => pendingOpener.focus());
-      }
-      pendingOpener = null;
-      return;
-    }
-    // Accepted -> Move to SNS selection screen
-    const shareModal = document.getElementById('shareModal');
-    if(shareModal){
-      if(shareModal.parentElement !== document.body) document.body.appendChild(shareModal);
-      let notice = document.getElementById('shareUnsupportedNotice');
-      if(!notice){
-        notice = document.createElement('div');
-        notice.id = 'shareUnsupportedNotice';
-        notice.className = 'share-notice-banner';
-        const grid = shareModal.querySelector('.share-actions-grid');
-        if(grid) grid.parentElement.insertBefore(notice, grid);
-      }
-      notice.classList.remove('is-visible');
-      notice.textContent = '';
-
-      const titleEl = document.getElementById('shareModalTitle');
-      if(titleEl) titleEl.textContent = '画像をシェアするSNSを選択';
-      const descEl = document.getElementById('shareModalDesc');
-      if(descEl) descEl.textContent = '※WebのURL共有では画像ファイルを直接添付できない媒体が多いため、非対応SNSを選択すると「シェアできないためダウンロードします」と表示してPNGを保存してから遷移します。';
-      const dlBtn = document.getElementById('shareDownloadImageBtn');
-      if(dlBtn) dlBtn.style.display = pendingBlob ? 'inline-flex' : 'none';
-
-      SNS_CONFIG.forEach(cfg => {
-        const el = document.getElementById(cfg.id);
-        if(!el) return;
-        const supported = Boolean(SUPPORTED_DIRECT_IMAGE_SHARE[cfg.key]);
-        el.dataset.snsKey = cfg.key;
-        el.dataset.snsName = cfg.name;
-        el.dataset.shareUrl = cfg.url;
-        el.href = cfg.url;
-        el.classList.toggle('is-unsupported', !supported);
-      });
-
-      shareModal.style.cssText = 'position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,28,46,.56);backdrop-filter:blur(3px);opacity:1;visibility:visible;pointer-events:auto;';
-      shareModal.classList.add('is-open');
-      shareModal.setAttribute('aria-hidden', 'false');
-    }
-  }
-
-  function openShareImagePreviewFlow(opener){
-    pendingOpener = opener || document.activeElement;
-    buildPngBlob(blob => {
-      if(!blob){
-        const st = document.getElementById('status');
-        if(st) st.textContent = '出力PNGの作成に失敗しました';
-        return;
-      }
-      if(pendingPreviewUrl){ try{ URL.revokeObjectURL(pendingPreviewUrl); }catch(_){} }
-      pendingBlob = blob;
-      pendingPreviewUrl = URL.createObjectURL(blob);
-      const dlg = ensureConfirmDialog();
-      const img = dlg.querySelector('#shareImagePreviewImg');
-      const q = dlg.querySelector('#shareConfirmQuestion');
-      if(img) img.src = pendingPreviewUrl;
-      if(q) q.textContent = 'この画像をシェアしますか？';
-      dlg.style.cssText = 'position:fixed;inset:0;z-index:20500;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,28,46,.62);backdrop-filter:blur(3px);opacity:1;visibility:visible;pointer-events:auto;';
-      dlg.classList.add('is-open');
-      dlg.setAttribute('aria-hidden', 'false');
-      const okBtn = dlg.querySelector('#shareConfirmOkBtn');
-      if(okBtn) okBtn.focus();
-    });
-  }
-
-  // Intercept shareImageBtn & quickShareImage
-  document.addEventListener('click', e => {
-    const btn = e.target && e.target.closest ? e.target.closest('#shareImageBtn, #quickShareImage') : null;
-    if(!btn || btn.disabled) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    document.body.classList.remove('mobile-left-drawer-open','mobile-right-drawer-open','mobile-bottom-drawer-open');
-    openShareImagePreviewFlow(btn);
-  }, true);
-
-  // Intercept SNS selection when in image-share mode
-  document.addEventListener('click', e => {
-    const link = e.target && e.target.closest ? e.target.closest('.share-site-link[data-share-url]') : null;
-    if(!link) return;
-    const shareModal = document.getElementById('shareModal');
-    if(!shareModal || !shareModal.classList.contains('is-open')) return;
-    const titleEl = document.getElementById('shareModalTitle');
-    const isImageMode = Boolean(pendingBlob) || (titleEl && titleEl.textContent && titleEl.textContent.includes('画像をシェア'));
-    if(!isImageMode) return;
-
-    e.preventDefault();
-    e.stopImmediatePropagation();
-
-    const key = link.dataset.snsKey || '';
-    const name = link.dataset.snsName || 'SNS';
-    const url = link.dataset.shareUrl || link.href;
-    const supported = Boolean(SUPPORTED_DIRECT_IMAGE_SHARE[key]);
-
-    const proceedNavigate = () => {
-      if(url && url !== '#') window.open(url, '_blank', 'noopener,noreferrer');
-      const st = document.getElementById('status');
-      if(st) st.textContent = name + 'のシェア画面へ遷移しました';
-    };
-
-    if(!supported){
-      const notice = document.getElementById('shareUnsupportedNotice');
-      const msg = 'シェアできないためダウンロードします（' + name + '）';
-      if(notice){
-        notice.textContent = msg;
-        notice.classList.add('is-visible');
-      }
-      const st = document.getElementById('status');
-      if(st) st.textContent = msg;
-      if(pendingBlob) triggerPngDownload(pendingBlob);
-      setTimeout(proceedNavigate, 280);
-      return;
-    }
-
-    if(PREFER_WEB_SHARE && navigator.canShare && pendingBlob){
-      const file = new File([pendingBlob], 'oshiclock.png', { type: 'image/png' });
-      if(navigator.canShare({ files: [file] })){
-        navigator.share({ title: '推し時計メイカー', text: '#推し時計メイカー', files: [file] }).catch(proceedNavigate);
-        return;
-      }
-    }
-    proceedNavigate();
-  }, true);
-
-  window.__oshiHoverShareUpgrade = {
-    variant: VARIANT,
-    hoverTargetsCount: hoverTargets.length,
-    supportedMap: SUPPORTED_DIRECT_IMAGE_SHARE,
-    openShareImagePreviewFlow,
-    closeConfirmDialog
+  window.__oshiHoverPreview = {
+    variant: "v1_standard",
+    showFor: show,
+    hide: hide,
+    isOpen: function(){ return pop.classList.contains('is-open'); },
+    getLabel: function(){ return popLabel ? popLabel.textContent : ''; },
+    getSrc: function(){ return popImg ? popImg.src : ''; }
   };
 })();
 </script>
+
+<script>
+(function(){
+  const MENU_OWNED_SELECTOR = [
+    '#leftMenuDrawer',
+    '.preview-panel .toolbar',
+    '.quick-actions',
+    '#mobileLeftIndexTab',
+    '#mobileRightIndexTab',
+    '#mobileBottomQuickTab',
+    '#drawerCloseBtn',
+    '.mobile-index-tab',
+    '.mobile-right-tab',
+    '.mobile-bottom-tab',
+    '#shareModal',
+    '#deleteConfirmModal',
+    '#headerPostPopover',
+    '#linkHoverPreview'
+  ].join(',');
+
+  function isMenuOwnedTarget(target){
+    if(!target || typeof target.closest !== 'function') return false;
+    return Boolean(target.closest(MENU_OWNED_SELECTOR));
+  }
+
+  window.__oshiMenuGuard = {
+    isMenuOwnedTarget,
+    variant: 'v3_modal_priority',
+    mode: 'modal-priority-locked',
+    hasBlockingOverlay(){
+      const sh = document.getElementById('shareModal');
+      const del = document.getElementById('deleteConfirmModal');
+      return Boolean((sh && sh.classList.contains('is-open')) || (del && del.classList.contains('is-open')));
+    },
+    closeFromBackdrop(backdropEl, e){
+      if(this.hasBlockingOverlay()) return false;
+      return this.shouldCloseFromOutside(e, backdropEl);
+    },
+    shouldCloseFromOutside(e, backdropEl){
+      if(!e) return false;
+      const t = e.target;
+      if(backdropEl && t === backdropEl) return true;
+      if(isMenuOwnedTarget(t)) return false;
+      return false;
+    }
+  };
+  document.addEventListener('pointerdown', function(e){
+    if(window.__oshiMenuGuard && typeof window.__oshiMenuGuard.recordPointerOrigin === 'function'){
+      window.__oshiMenuGuard.recordPointerOrigin(e);
+    }
+  }, true);
+})();
+</script>
+<script>
+(function(){
+  const MENU_OWNED_SELECTOR = [
+    '#leftMenuDrawer',
+    '#leftMenuDrawer *',
+    '.preview-panel .toolbar',
+    '.preview-panel .toolbar *',
+    '.quick-actions',
+    '.quick-actions *',
+    '#mobileLeftIndexTab',
+    '#mobileRightIndexTab',
+    '#mobileBottomQuickTab',
+    '#drawerCloseBtn',
+    '.mobile-index-tab',
+    '.mobile-right-tab',
+    '.mobile-bottom-tab',
+    '#shareModal',
+    '#shareModal *',
+    '#deleteConfirmModal',
+    '#deleteConfirmModal *',
+    '#headerPostPopover',
+    '#headerPostPopover *',
+    '#linkHoverPreview',
+    '#linkHoverPreview *'
+  ].join(',');
+
+  let lastPointerDownTime = 0;
+  let lastPointerDownInsideMenu = false;
+  let lastPointerDownCoords = null;
+
+  function isMenuOwnedTarget(target){
+    if(!target) return false;
+    const el = (target.nodeType === 1) ? target : target.parentElement;
+    if(!el || typeof el.closest !== 'function') return false;
+    return Boolean(el.closest(MENU_OWNED_SELECTOR));
+  }
+
+  function isPointInsideOpenMenu(clientX, clientY){
+    if(typeof clientX !== 'number' || typeof clientY !== 'number') return false;
+    const selectors = [
+      { sel: '#leftMenuDrawer', cls: 'mobile-left-drawer-open' },
+      { sel: '.preview-panel .toolbar', cls: 'mobile-right-drawer-open' },
+      { sel: '.quick-actions', cls: 'mobile-bottom-drawer-open' }
+    ];
+    for(const item of selectors){
+      if(!document.body.classList.contains(item.cls)) continue;
+      const el = document.querySelector(item.sel);
+      if(!el) continue;
+      const r = el.getBoundingClientRect();
+      if(clientX >= r.left - 2 && clientX <= r.right + 2 && clientY >= r.top - 2 && clientY <= r.bottom + 2){
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function recordPointerOrigin(e){
+    if(!e) return;
+    lastPointerDownTime = Date.now();
+    const insideTarget = isMenuOwnedTarget(e.target);
+    const insideRect = (typeof e.clientX === 'number') ? isPointInsideOpenMenu(e.clientX, e.clientY) : false;
+    lastPointerDownInsideMenu = insideTarget || insideRect;
+    lastPointerDownCoords = (typeof e.clientX === 'number') ? { x: e.clientX, y: e.clientY } : null;
+  }
+
+  function hasBlockingOverlay(){
+    const sh = document.getElementById('shareModal');
+    const del = document.getElementById('deleteConfirmModal');
+    return Boolean((sh && sh.classList.contains('is-open')) || (del && del.classList.contains('is-open')));
+  }
+
+  function shouldCloseFromOutside(e, backdropEl){
+    if(!e) return false;
+    if(hasBlockingOverlay()) return false;
+    const t = e.target;
+    if(isMenuOwnedTarget(t)) return false;
+    if(typeof e.clientX === 'number' && isPointInsideOpenMenu(e.clientX, e.clientY)) return false;
+    if(lastPointerDownInsideMenu && (Date.now() - lastPointerDownTime < 800)) return false;
+    if(e.type === 'click' && e.button !== 0 && e.pointerType === 'mouse') return false;
+    if(backdropEl && t === backdropEl) return true;
+    return false;
+  }
+
+  function closeFromBackdrop(backdropEl, e){
+    if(!shouldCloseFromOutside(e, backdropEl)) return false;
+    return true;
+  }
+
+  window.__oshiMenuGuard = {
+    isMenuOwnedTarget,
+    isPointInsideOpenMenu,
+    recordPointerOrigin,
+    hasBlockingOverlay,
+    shouldCloseFromOutside,
+    closeFromBackdrop,
+    variant: 'v4_audit_verified',
+    mode: 'audit-verified-locked'
+  };
+
+  document.addEventListener('pointerdown', recordPointerOrigin, true);
+  document.addEventListener('touchstart', function(e){
+    if(e.touches && e.touches.length > 0){
+      const t0 = e.touches[0];
+      recordPointerOrigin({ target: e.target, clientX: t0.clientX, clientY: t0.clientY });
+    }
+  }, { passive: true, capture: true });
+})();
+</script>
+<script>
+// v3_touch_passthrough: Guarantees touch-action and pointer-events on all drawer controls (mobile only)
+(function(){
+  const mq = window.matchMedia('(max-width:800px)');
+  function syncDrawerInteractivity(){
+    if(!mq.matches) return;
+    const mainEl = document.querySelector('main');
+    if(mainEl){ mainEl.style.position = 'static'; mainEl.style.zIndex = 'auto'; }
+    const backdrop = document.getElementById('mobileDrawerBackdrop');
+    if(backdrop){ backdrop.style.zIndex = '1100'; }
+  }
+  syncDrawerInteractivity();
+  window.addEventListener('resize', syncDrawerInteractivity);
+})();
+</script>
+
+<script>
+(function(){
+  const previewPanel = document.querySelector('.preview-panel');
+  const stage = document.querySelector('.stage');
+  const drawMode = document.getElementById('drawMode');
+  if(!previewPanel || !stage || !drawMode) return;
+
+  let badge = document.getElementById('penModeOverlay');
+  if(!badge){
+    badge = document.createElement('div');
+    badge.id = 'penModeOverlay';
+    badge.className = 'pen-mode-overlay';
+    badge.setAttribute('aria-live', 'polite');
+    badge.textContent = '手書きペンモード';
+    previewPanel.appendChild(badge);
+  }
+
+  function positionPenBadge(){
+    if(!badge || !stage) return;
+    badge.style.top = (stage.offsetTop + 10) + 'px';
+    badge.style.left = (stage.offsetLeft + 10) + 'px';
+  }
+
+  function syncPenModeOverlay(){
+    const active = Boolean(drawMode.checked);
+    badge.classList.toggle('is-visible', active);
+    if(active) positionPenBadge();
+  }
+
+  window.__syncPenModeOverlay = syncPenModeOverlay;
+  drawMode.addEventListener('change', syncPenModeOverlay);
+  window.addEventListener('resize', positionPenBadge);
+  if(typeof ResizeObserver !== 'undefined'){
+    const ro = new ResizeObserver(positionPenBadge);
+    ro.observe(stage);
+  }
+  syncPenModeOverlay();
+})();
+</script>
+
+
+<script>
+(function(){
+  const mqDesktop = window.matchMedia('(min-width: 801px)');
+  function enforceDesktopStageBounds(){
+    if(!mqDesktop.matches) return;
+    const panel = document.querySelector('.preview-panel');
+    const stage = document.querySelector('.preview-panel .stage');
+    const toolbar = document.querySelector('.preview-panel .toolbar');
+    const quick = document.querySelector('.preview-panel .quick-actions');
+    if(!panel || !stage) return;
+    const innerW = Math.max(240, panel.clientWidth - 32);
+    stage.style.width = innerW + 'px';
+    stage.style.maxWidth = innerW + 'px';
+    if(toolbar){
+      const th = Math.round(toolbar.getBoundingClientRect().height || toolbar.offsetHeight || 96);
+      document.documentElement.style.setProperty('--toolbar-h', th + 'px');
+      toolbar.style.width = innerW + 'px';
+      toolbar.style.maxWidth = innerW + 'px';
+    }
+    if(quick){
+      const qh = Math.round(quick.getBoundingClientRect().height || quick.offsetHeight || 90);
+      quick.style.width = innerW + 'px';
+      quick.style.maxWidth = innerW + 'px';
+      quick.style.marginTop = (-qh - 8) + 'px';
+    }
+    const maxL = Math.max(0, stage.scrollWidth - stage.clientWidth);
+    const maxT = Math.max(0, stage.scrollHeight - stage.clientHeight);
+    if(stage.scrollLeft > maxL) stage.scrollLeft = maxL;
+    if(stage.scrollTop > maxT) stage.scrollTop = maxT;
+  }
+  window.addEventListener('resize', enforceDesktopStageBounds, {passive:true});
+  const zoomEl = document.getElementById('zoom');
+  if(zoomEl) zoomEl.addEventListener('change', ()=>requestAnimationFrame(enforceDesktopStageBounds));
+  if(typeof ResizeObserver !== 'undefined'){
+    const panel = document.querySelector('.preview-panel');
+    const toolbar = document.querySelector('.preview-panel .toolbar');
+    const ro = new ResizeObserver(()=>requestAnimationFrame(enforceDesktopStageBounds));
+    if(panel) ro.observe(panel);
+    if(toolbar) ro.observe(toolbar);
+  }
+  requestAnimationFrame(enforceDesktopStageBounds);
+})();
+</script>
+
+
+<div class="base-set-hover-card" id="baseSetHoverCard" role="tooltip" aria-hidden="true">
+  <img id="baseSetHoverImg" src="base_clock_01.png" alt="基本セットプレビュー">
+  <div class="base-set-hover-caption" id="baseSetHoverCaption">基本セット１（base_clock_01.png）</div>
+</div>
 
 </body>
 </html>
