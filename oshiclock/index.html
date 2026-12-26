@@ -1974,62 +1974,127 @@ a.fold-mini-btn[aria-disabled="true"],
 }
 
 
-/* === Mobile-only (<=800px) fixes: base-set hover, preview icons, canvas centering === */
+/* --- PNG Output Preview Modal --- */
+.png-preview-backdrop{
+  position:fixed;inset:0;z-index:26000;
+  display:none;align-items:center;justify-content:center;
+  padding:16px;
+  background:rgba(5,28,46,.62);
+  backdrop-filter:blur(4px);
+  pointer-events:auto;
+}
+.png-preview-backdrop.is-open{display:flex !important;opacity:1 !important;visibility:visible !important;}
+.png-preview-dialog{
+  width:min(540px,100%);
+  max-height:90dvh;
+  display:flex;flex-direction:column;gap:12px;
+  background:#ffffff;
+  border:3px solid #007fb8;
+  border-radius:20px;
+  padding:18px 18px 16px;
+  box-shadow:0 20px 48px rgba(0,38,72,.42);
+  color:#0c3554;
+}
+.png-preview-header{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.png-preview-header h3{
+  margin:0;font-size:16px;font-weight:800;color:#004e7c;
+}
+.png-preview-meta{
+  font-size:12px;color:#3b6987;font-family:var(--mono);
+}
+.png-preview-stage{
+  flex:1;min-height:180px;max-height:58dvh;
+  overflow:auto;
+  display:flex;align-items:center;justify-content:center;
+  padding:12px;
+  border-radius:14px;
+  border:1.5px solid #bfe3f5;
+  background-color:#eef8fd;
+  background-image:
+    linear-gradient(45deg,#dcecf5 25%,transparent 25%),
+    linear-gradient(-45deg,#dcecf5 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,#dcecf5 75%),
+    linear-gradient(-45deg,transparent 75%,#dcecf5 75%);
+  background-size:16px 16px;
+  background-position:0 0,0 8px,8px -8px,-8px 0;
+}
+.png-preview-stage img{
+  display:block;
+  max-width:100%;
+  max-height:52dvh;
+  width:auto;height:auto;
+  border-radius:6px;
+  box-shadow:0 8px 24px rgba(0,55,95,.2);
+}
+.png-preview-actions{
+  display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;
+}
+.png-preview-actions .png-export-btn{
+  min-width:132px;
+  background:linear-gradient(180deg,#0088c7,#005b8f);
+}
+
+
+/* === Mobile-only (<=800px) 3-point fix (PC >=801px untouched) === */
 @media (max-width: 800px) {
-  .oshi-base-set-callout,
-  .base-set-hover-card {
-    pointer-events: none !important;
-    width: 118px !important;
-    max-width: 118px !important;
-    padding: 5px !important;
-    z-index: 99999 !important;
-  }
-  .oshi-base-set-callout img,
-  .base-set-hover-card img {
-    max-height: 118px !important;
-    object-fit: contain !important;
-  }
-  #baseSetRow,
-  .base-set-select-wrap,
-  #baseSetSelect,
-  #insertBaseSetBtn {
+  /* 1点目: 基本セットのプルダウン表示・操作性確保＆ホバー位置を少し下げる */
+  #secAdd .base-set-row,
+  #secAdd .base-set-select-wrap,
+  #secAdd select#baseSetSelect,
+  #secAdd #insertBaseSetBtn {
     position: relative;
-    z-index: 1260;
+    z-index: 1260 !important;
     pointer-events: auto !important;
+    touch-action: manipulation;
+  }
+  .base-set-hover-card.is-open {
+    display: none !important;
+  }
+  .oshi-base-set-callout {
+    margin-top: 28px !important;
+    z-index: 1255 !important;
   }
 
-  /* 完成版 preview 時でもプレビューメニュー（ドロワー内・タブ）のアイコンやボタンを確実に表示 */
+  /* 2点目: 完成版preview時でも右ドロワー（プレビューメニュー）のアイコン・ボタン・文字が消えないようにする */
   body.output-preview-mode .preview-panel .toolbar,
-  body.output-preview-mode .preview-panel .toolbar *,
-  body.output-preview-mode #mobileRightIndexTab,
-  body.output-preview-mode #mobileLeftIndexTab,
-  body.output-preview-mode #mobileBottomQuickTab {
+  body.output-preview-mode.mobile-right-drawer-open .preview-panel .toolbar {
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: 2px solid #7ec9e6 !important;
+    color: #0c3554 !important;
     opacity: 1 !important;
-    visibility: visible !important;
   }
+  body.output-preview-mode .preview-panel .toolbar *,
   body.output-preview-mode .preview-panel .toolbar button,
+  body.output-preview-mode .preview-panel .toolbar button *,
   body.output-preview-mode .preview-panel .toolbar svg,
   body.output-preview-mode .preview-panel .toolbar .slot-item,
   body.output-preview-mode .preview-panel .toolbar .btn-sub,
-  body.output-preview-mode .preview-panel .toolbar .clock-icon {
+  body.output-preview-mode .preview-panel .toolbar .fit-btn-label,
+  body.output-preview-mode .preview-panel .toolbar .fit-btn-state {
     opacity: 1 !important;
     visibility: visible !important;
-    color: inherit;
   }
-  body.output-preview-mode #outputPreviewBtn {
+  body.output-preview-mode .preview-panel .toolbar button:not(:disabled):not(.is-active):not(.is-guide-off) {
     background: #ffffff !important;
     color: #004e7c !important;
-    border: 2px solid #007fb8 !important;
+    border: 1.5px solid #9bd8f0 !important;
   }
-  body.output-preview-mode #outputPreviewBtn.has-clock-bg::before {
-    opacity: 0.22 !important;
+  body.output-preview-mode .preview-panel .toolbar button.is-active {
+    background: linear-gradient(180deg, #007fb8, #005b8f) !important;
+    color: #ffffff !important;
+    border-color: #005b8f !important;
+  }
+  body.output-preview-mode .preview-panel .toolbar #outputPreviewBtn .btn-sub {
+    color: inherit !important;
   }
 
-  /* 通常版・完成版プレビュー時のキャンバス中央配置 */
-  body.output-preview-mode .preview-panel .stage,
+  /* 3点目: ステージ（作業領域）の初期センタリング補助 */
   .preview-panel .stage {
-    align-items: center !important;
-    justify-content: safe center !important;
+    scroll-behavior: auto;
   }
 }
 
@@ -2967,6 +3032,10 @@ function toggleOutputPreview(){
       syncStickyOffset();
       restore(true);
     });
+  }
+  if(window.matchMedia && window.matchMedia('(max-width:800px)').matches && typeof centerStageCanvas==='function'){
+    centerStageCanvas(false);
+    setTimeout(()=>centerStageCanvas(false), 60);
   }
   if(outputPreviewMode===1&&clockTemplateStage>0){
     status('推し時計ガイドを表示したままプレビューします');
@@ -4544,6 +4613,7 @@ try{
       }
       drawBgMedia(c, canvasW, canvasH, false);
       for(const l of layers){
+        if(l.visible===false)continue;
         c.save();
         c.globalAlpha = l.opacity;
         c.translate(l.x + l.w / 2, l.y + l.h / 2);
@@ -4611,6 +4681,150 @@ try{
   syncExportButtonsState();
 })();
 
+
+(function(){
+  let pendingPngBlob = null;
+  let pendingPngUrl = null;
+  let pendingPngOpener = null;
+
+  function getModal(){ return document.getElementById('pngPreviewModal'); }
+
+  function revokePending(){
+    if(pendingPngUrl){
+      try{ URL.revokeObjectURL(pendingPngUrl); }catch(_){}
+      pendingPngUrl = null;
+    }
+    pendingPngBlob = null;
+  }
+
+  function closePngPreviewModal(){
+    const modal = getModal();
+    if(modal){
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden','true');
+    }
+    const img = document.getElementById('pngPreviewImg');
+    if(img) img.removeAttribute('src');
+    revokePending();
+    const opener = pendingPngOpener;
+    pendingPngOpener = null;
+    if(opener && opener.isConnected && typeof opener.focus === 'function'){
+      requestAnimationFrame(()=>opener.focus());
+    }
+  }
+
+  function openPngPreviewModal(blob, openerEl){
+    const modal = getModal();
+    const img = document.getElementById('pngPreviewImg');
+    const meta = document.getElementById('pngPreviewMeta');
+    if(!modal || !img || !blob) return;
+    if(modal.parentElement !== document.body) document.body.appendChild(modal);
+    revokePending();
+    pendingPngBlob = blob;
+    pendingPngUrl = URL.createObjectURL(blob);
+    pendingPngOpener = openerEl || document.activeElement;
+    img.src = pendingPngUrl;
+    const w = (window.__oshiBridge && window.__oshiBridge.canvasW) || canvasW;
+    const h = (window.__oshiBridge && window.__oshiBridge.canvasH) || canvasH;
+    const kb = Math.max(1, Math.round(blob.size / 1024));
+    if(meta) meta.textContent = w + ' × ' + h + ' px / ' + kb + ' KB';
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden','false');
+    const exportBtn = document.getElementById('pngPreviewExportBtn');
+    if(exportBtn && typeof exportBtn.focus === 'function') exportBtn.focus();
+  }
+
+  function triggerPngPreview(openerEl){
+    try{
+      const buildFn = window.__oshiBridge && window.__oshiBridge.buildCleanPngBlob;
+      if(typeof buildFn === 'function'){
+        buildFn(blob=>{
+          if(!blob){ status('PNG作成に失敗しました'); return; }
+          openPngPreviewModal(blob, openerEl);
+        });
+        return;
+      }
+      const out = document.createElement('canvas');
+      out.width = canvasW; out.height = canvasH;
+      const c = out.getContext('2d');
+      if(!$('transparent').checked){
+        c.fillStyle = $('bgcolor').value;
+        c.fillRect(0, 0, canvasW, canvasH);
+      }
+      drawBgMedia(c, canvasW, canvasH, false);
+      for(const l of layers){
+        if(l.visible===false)continue;
+        c.save(); c.globalAlpha = l.opacity;
+        c.translate(l.x + l.w/2, l.y + l.h/2);
+        c.rotate((l.angle||0)*Math.PI/180);
+        c.drawImage(layerImage(l), -l.w/2, -l.h/2, l.w, l.h);
+        c.restore();
+      }
+      c.drawImage(ink, 0, 0);
+      out.toBlob(blob=>{
+        if(!blob){ status('PNG作成に失敗しました'); return; }
+        openPngPreviewModal(blob, openerEl);
+      }, 'image/png');
+    }catch(err){
+      status('出力プレビューの作成に失敗しました');
+    }
+  }
+
+  function commitPngExport(){
+    if(!pendingPngBlob){ closePngPreviewModal(); return; }
+    try{
+      if(downloadUrl) URL.revokeObjectURL(downloadUrl);
+      downloadUrl = URL.createObjectURL(pendingPngBlob);
+      const a = $('downloadLink');
+      a.href = downloadUrl;
+      a.download = 'oshiclock.png';
+      a.style.display = 'inline-block';
+      a.click();
+      status('PNGを保存しました');
+    }catch(_){
+      status('PNG保存に失敗しました');
+    }
+    closePngPreviewModal();
+  }
+
+  const exportBtn = $('export');
+  if(exportBtn){
+    exportBtn.onclick = e=>{
+      if(e) e.preventDefault();
+      triggerPngPreview(exportBtn);
+    };
+  }
+  const quickExportBtn = $('quickExportPng');
+  if(quickExportBtn){
+    quickExportBtn.addEventListener('click', e=>{
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      triggerPngPreview(quickExportBtn);
+    }, true);
+  }
+
+  document.addEventListener('click', e=>{
+    const modal = getModal();
+    if(!modal || !modal.classList.contains('is-open')) return;
+    const t = e.target;
+    if(t && t.closest && t.closest('#pngPreviewExportBtn')){
+      e.preventDefault(); e.stopImmediatePropagation();
+      commitPngExport();
+    }else if(t && t.closest && (t.closest('#pngPreviewCancel') || t === modal)){
+      e.preventDefault(); e.stopImmediatePropagation();
+      closePngPreviewModal();
+    }
+  }, true);
+
+  document.addEventListener('keydown', e=>{
+    const modal = getModal();
+    if(e.key === 'Escape' && modal && modal.classList.contains('is-open')){
+      e.preventDefault();
+      closePngPreviewModal();
+    }
+  });
+})();
+
 })();
 
 (function(){
@@ -4629,7 +4843,9 @@ try{
   document.addEventListener('keydown', e=>{
     const delModal = document.getElementById('deleteConfirmModal');
     const shModal = document.getElementById('shareModal');
+    const pngModal = document.getElementById('pngPreviewModal');
     if(delModal?.classList.contains('is-open')) trapFocus(delModal, e);
+    else if(pngModal?.classList.contains('is-open')) trapFocus(pngModal, e);
     else if(shModal?.classList.contains('is-open')) trapFocus(shModal, e);
   });
 })();
@@ -5344,6 +5560,8 @@ try{
     '.mobile-bottom-tab',
     '#shareModal',
     '#shareModal *',
+    '#pngPreviewModal',
+    '#pngPreviewModal *',
     '#deleteConfirmModal',
     '#deleteConfirmModal *',
     '#headerPostPopover',
@@ -5668,15 +5886,10 @@ try{
     activeBaseTarget = target;
     if (img.getAttribute('src') !== src) img.setAttribute('src', src);
     label.textContent = text || target.textContent.trim() || '基本セット';
-    const isMobileNow = window.matchMedia && window.matchMedia('(max-width: 800px)').matches;
-    const calloutW = isMobileNow ? 118 : 148;
-    const left = isMobileNow
-      ? Math.max(12, Math.min(window.innerWidth - calloutW - 12, Math.round(rect.left)))
-      : Math.min(window.innerWidth - calloutW - 16, Math.round(rect.right + 12 + 6));
-    const top = isMobileNow
-      ? Math.max(12, Math.min(window.innerHeight - 170, Math.round(rect.bottom + 26)))
-      : Math.max(12, Math.min(window.innerHeight - 180, Math.round(rect.top)));
-    callout.style.width = calloutW + 'px';
+    const left = Math.min(window.innerWidth - 148 - 16, Math.round(rect.right + 12 + 6));
+    const isMob = window.matchMedia && window.matchMedia('(max-width:800px)').matches;
+    const yOffset = isMob ? Math.min(44, Math.round(rect.height + 10)) : 0;
+    const top = Math.max(12, Math.min(window.innerHeight - 180, Math.round(rect.top + yOffset)));
     callout.style.left = Math.max(12, left) + 'px';
     callout.style.top = top + 'px';
     const legacyCard = document.getElementById('baseSetHoverCard');
@@ -5691,6 +5904,8 @@ try{
       if (callout.classList.contains('is-visible')) scheduleHide();
       return;
     }
+    const isMob = window.matchMedia && window.matchMedia('(max-width:800px)').matches;
+    if (isMob && item.id === 'insertBaseSetBtn') { hideCallout(); return; }
     const targetEl = (item.id === 'baseSetRow' && selEl) ? selEl : item;
     const txt = (targetEl.tagName === 'SELECT' && targetEl.options && targetEl.selectedIndex >= 0)
       ? (targetEl.options[targetEl.selectedIndex].textContent || '').trim()
@@ -5717,11 +5932,8 @@ try{
   }, true);
 
   document.addEventListener('pointerdown', function (e) {
-    const isMobileNow = window.matchMedia && window.matchMedia('(max-width: 800px)').matches;
     const item = e.target && e.target.closest ? e.target.closest('#baseSetSelect, #baseSetRow, #insertBaseSetBtn') : null;
-    if (!item || (isMobileNow && e.target && e.target.closest && e.target.closest('#baseSetSelect'))) {
-      hideCallout();
-    }
+    if (!item) hideCallout();
   }, true);
 
   document.addEventListener('scroll', hideCallout, true);
@@ -5731,68 +5943,59 @@ try{
 </script>
 
 
+<div class="png-preview-backdrop" id="pngPreviewModal" role="dialog" aria-modal="true" aria-labelledby="pngPreviewTitle" aria-hidden="true">
+  <div class="png-preview-dialog">
+    <div class="png-preview-header">
+      <h3 id="pngPreviewTitle">PNG出力プレビュー</h3>
+      <span class="png-preview-meta" id="pngPreviewMeta"></span>
+    </div>
+    <div class="png-preview-stage">
+      <img id="pngPreviewImg" src="" alt="PNG出力プレビュー">
+    </div>
+    <div class="png-preview-actions">
+      <button type="button" class="secondary" id="pngPreviewCancel">キャンセル</button>
+      <button type="button" class="png-export-btn" id="pngPreviewExportBtn">出力</button>
+    </div>
+  </div>
+</div>
+
+
 <script id="oshi-mobile-10pass-patch">
 (function(){
-  const mqMobile = window.matchMedia('(max-width: 800px)');
-
-  function centerMobileStage(){
-    if(!mqMobile.matches) return;
-    const stage = document.querySelector('.preview-panel .stage');
-    const cv = document.getElementById('canvas');
-    if(!stage || !cv) return;
-    const apply = ()=>{
-      const maxL = Math.max(0, stage.scrollWidth - stage.clientWidth);
-      const maxT = Math.max(0, stage.scrollHeight - stage.clientHeight);
-      stage.scrollLeft = maxL > 1 ? Math.round(maxL * 0.5) : 0;
-      stage.scrollTop  = maxT > 1 ? Math.round(maxT * 0.5) : 0;
-    };
-    apply();
-    requestAnimationFrame(()=>{
-      apply();
-      setTimeout(apply, 60);
-    });
+  const mqMobile = window.matchMedia('(max-width:800px)');
+  const insertBtn = document.getElementById('insertBaseSetBtn');
+  if(insertBtn){
+    insertBtn.addEventListener('pointerdown', function(){
+      if(!mqMobile.matches) return;
+      const callout = document.querySelector('.oshi-base-set-callout');
+      if(callout) callout.classList.remove('is-visible');
+      const card = document.getElementById('baseSetHoverCard');
+      if(card){ card.classList.remove('is-open'); card.setAttribute('aria-hidden','true'); }
+    }, true);
   }
-
-  function ensureMobilePreviewIconsVisible(){
+  function syncMobilePreviewIcons(){
     if(!mqMobile.matches) return;
     const toolbar = document.querySelector('.preview-panel .toolbar');
     if(!toolbar) return;
-    toolbar.querySelectorAll('button, svg, .slot-item, .btn-sub, .clock-icon, .fit-btn-state').forEach(el=>{
+    toolbar.querySelectorAll('button, svg, .slot-item, .btn-sub, .fit-btn-label, .fit-btn-state').forEach(el=>{
       el.style.opacity = '1';
       el.style.visibility = 'visible';
     });
-    const outBtn = document.getElementById('outputPreviewBtn');
-    if(outBtn && document.body.classList.contains('output-preview-mode')){
-      const sub = outBtn.querySelector('.btn-sub');
-      if(sub) sub.style.display = 'block';
-    }
   }
-
   const outBtn = document.getElementById('outputPreviewBtn');
   if(outBtn){
-    outBtn.addEventListener('click', ()=>{
+    outBtn.addEventListener('click', function(){
       if(!mqMobile.matches) return;
-      ensureMobilePreviewIconsVisible();
-      centerMobileStage();
-      setTimeout(()=>{
-        ensureMobilePreviewIconsVisible();
-        centerMobileStage();
-      }, 120);
-    }, false);
+      [0, 50, 180, 400].forEach(ms=>setTimeout(()=>{
+        syncMobilePreviewIcons();
+        if(typeof window.__centerStageCanvas === 'function') window.__centerStageCanvas(false);
+      }, ms));
+    });
   }
-
-  const rightTab = document.getElementById('mobileRightIndexTab');
-  if(rightTab){
-    rightTab.addEventListener('click', ()=>{
-      if(!mqMobile.matches) return;
-      requestAnimationFrame(ensureMobilePreviewIconsVisible);
-    }, false);
-  }
-
-  window.addEventListener('load', ()=>{
+  window.addEventListener('load', function(){
     if(!mqMobile.matches) return;
-    centerMobileStage();
-    ensureMobilePreviewIconsVisible();
+    syncMobilePreviewIcons();
+    if(typeof window.__centerStageCanvas === 'function') window.__centerStageCanvas(false);
   });
 })();
 </script>
