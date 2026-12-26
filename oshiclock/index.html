@@ -1754,125 +1754,6 @@ a.fold-mini-btn[aria-disabled="true"],
     width: 100% !important;
     min-width: 0 !important;
   }
-
-  /* --- v4.1: Mobile left menu transparency & global transparent toggle --- */
-  aside.panel .setting-group:not([open]),
-  body.output-preview-mode aside.panel .setting-group:not([open]){
-    opacity:1 !important;
-    background:transparent !important;
-    border-color:transparent !important;
-    box-shadow:none !important;
-  }
-  aside.panel .setting-group:not([open])>summary,
-  body.output-preview-mode aside.panel .setting-group:not([open])>summary{
-    background:transparent !important;
-    border:none !important;
-    box-shadow:none !important;
-  }
-  aside.panel .setting-group[open],
-  body.output-preview-mode aside.panel .setting-group[open]{
-    opacity:1 !important;
-    background:rgba(244,252,255,0.6) !important;
-    border-color:rgba(191,232,247,0.6) !important;
-  }
-  aside.panel .setting-group[open]>summary,
-  body.output-preview-mode aside.panel .setting-group[open]>summary{
-    background:linear-gradient(90deg,rgba(0,82,130,0.6),rgba(0,121,184,0.6)) !important;
-    color:#ffffff !important;
-  }
-  aside.panel .setting-group[open]>.setting-content,
-  body.output-preview-mode aside.panel .setting-group[open]>.setting-content{
-    background:rgba(255,255,255,0.6) !important;
-  }
-
-  .mobile-transparent-btn{
-    position:fixed;
-    top:calc(8px + env(safe-area-inset-top));
-    right:10px;
-    z-index:1350;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    min-width:56px;
-    height:34px;
-    min-height:34px !important;
-    padding:0 12px !important;
-    border-radius:999px !important;
-    border:2px solid #9aa4ad !important;
-    background:linear-gradient(180deg,#8c96a0,#6c7680) !important;
-    color:#ffffff !important;
-    font-family:"Kiwi Maru","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
-    font-size:12px !important;
-    font-weight:900 !important;
-    letter-spacing:.05em;
-    line-height:1;
-    box-shadow:0 4px 12px rgba(0,25,45,.28) !important;
-    cursor:pointer;
-    touch-action:manipulation;
-    transition:box-shadow .18s ease,filter .18s ease,transform .12s ease,background .18s ease,border-color .18s ease;
-  }
-  .mobile-transparent-btn.is-glowing{
-    background:linear-gradient(180deg,#b8c4cf,#8896a3) !important;
-    border-color:#ffffff !important;
-    color:#ffffff !important;
-    box-shadow:
-      0 0 12px rgba(255,255,255,0.98),
-      0 0 24px rgba(175,230,255,0.95),
-      0 0 40px rgba(120,210,255,0.85) !important;
-    filter:brightness(1.12);
-  }
-
-  body.mobile-menus-transparent aside.panel,
-  body.mobile-menus-transparent.output-preview-mode aside.panel,
-  body.mobile-menus-transparent aside.panel *,
-  body.mobile-menus-transparent .preview-panel .toolbar,
-  body.mobile-menus-transparent.output-preview-mode .preview-panel .toolbar,
-  body.mobile-menus-transparent .preview-panel .toolbar *,
-  body.mobile-menus-transparent .quick-actions,
-  body.mobile-menus-transparent.output-preview-mode .quick-actions,
-  body.mobile-menus-transparent .quick-actions *{
-    background:transparent !important;
-    background-color:transparent !important;
-    background-image:none !important;
-    color:transparent !important;
-    -webkit-text-fill-color:transparent !important;
-    border-color:transparent !important;
-    box-shadow:none !important;
-    text-shadow:none !important;
-    backdrop-filter:none !important;
-    -webkit-backdrop-filter:none !important;
-  }
-  body.mobile-menus-transparent aside.panel svg,
-  body.mobile-menus-transparent .preview-panel .toolbar svg,
-  body.mobile-menus-transparent .quick-actions svg{
-    opacity:0 !important;
-  }
-  body.mobile-menus-transparent aside.panel input,
-  body.mobile-menus-transparent aside.panel select,
-  body.mobile-menus-transparent .preview-panel .toolbar select,
-  body.mobile-menus-transparent .preview-panel .toolbar input{
-    opacity:0 !important;
-  }
-  body.mobile-menus-transparent .mobile-index-tab,
-  body.mobile-menus-transparent .mobile-right-tab,
-  body.mobile-menus-transparent .mobile-bottom-tab{
-    background:transparent !important;
-    color:transparent !important;
-    -webkit-text-fill-color:transparent !important;
-    border-color:transparent !important;
-    box-shadow:none !important;
-    text-shadow:none !important;
-  }
-  body.mobile-menus-transparent .mobile-index-tab::before,
-  body.mobile-menus-transparent .mobile-index-tab::after,
-  body.mobile-menus-transparent .mobile-right-tab::before,
-  body.mobile-menus-transparent .mobile-right-tab::after,
-  body.mobile-menus-transparent .mobile-bottom-tab::before,
-  body.mobile-menus-transparent .mobile-bottom-tab::after{
-    color:transparent !important;
-    -webkit-text-fill-color:transparent !important;
-  }
-
   /* --- mobile drawer stacking context fix (<=800px only) --- */
   main {
     position: static !important;
@@ -2246,6 +2127,127 @@ html.oshi-ready .mobile-index-tab,
 html.oshi-ready .mobile-right-tab,
 html.oshi-ready .mobile-bottom-tab,
 html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
+</style>
+
+
+<style id="mobileTransparencyAndHideMenuStyle">
+/* === スマホ版（<=800px）のみ：左メニュー背景透明化 ＋ 右上「メニュー非表示」ボタン === */
+.mobile-menu-hide-btn {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  /* 1. 左側メニュー：選択されていないメニューの背景は100%透明（transparent） */
+  aside.panel .setting-group:not([open]),
+  body.output-preview-mode aside.panel .setting-group:not([open]) {
+    background: transparent !important;
+    background-image: none !important;
+    border-color: rgba(191, 232, 247, 0.35) !important;
+    opacity: 1 !important;
+  }
+  aside.panel .setting-group:not([open]) > summary,
+  body.output-preview-mode aside.panel .setting-group:not([open]) > summary {
+    background: transparent !important;
+    background-image: none !important;
+    color: #073b5c !important;
+    text-shadow: 0 0 4px rgba(255, 255, 255, 0.9), 0 0 2px #fff !important;
+  }
+
+  /* 2. 左側メニュー：選択しているメニューの背景は40%透明（不透明度60% = alpha 0.60） */
+  aside.panel .setting-group[open],
+  body.output-preview-mode aside.panel .setting-group[open] {
+    background: rgba(244, 252, 255, 0.60) !important;
+    opacity: 1 !important;
+  }
+  aside.panel .setting-group[open] > summary,
+  body.output-preview-mode aside.panel .setting-group[open] > summary {
+    background: linear-gradient(90deg, rgba(0, 82, 130, 0.60), rgba(0, 121, 184, 0.60)) !important;
+    color: #ffffff !important;
+  }
+  aside.panel .setting-group[open] > .setting-content,
+  body.output-preview-mode aside.panel .setting-group[open] > .setting-content {
+    background: rgba(255, 255, 255, 0.60) !important;
+    color: #0c3554 !important;
+  }
+
+  /* 3. 右上の白い「メニュー非表示」ボタン */
+  .mobile-menu-hide-btn {
+    position: fixed !important;
+    top: calc(10px + env(safe-area-inset-top)) !important;
+    right: 10px !important;
+    z-index: 1500 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 36px !important;
+    padding: 6px 12px !important;
+    border-radius: 999px !important;
+    background: #ffffff !important;
+    color: #004e7c !important;
+    border: 2px solid #7ec9e6 !important;
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    box-shadow: 0 3px 12px rgba(0, 48, 84, 0.22) !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+  }
+
+  /* ON時：黄色くキラキラ発光 */
+  .mobile-menu-hide-btn.is-active {
+    background: linear-gradient(135deg, #fff59d 0%, #ffe600 45%, #ffca28 100%) !important;
+    color: #5c3a00 !important;
+    border-color: #ffffff !important;
+    box-shadow:
+      0 0 10px rgba(255, 240, 80, 0.95),
+      0 0 22px rgba(255, 214, 0, 0.85),
+      0 0 36px rgba(255, 193, 7, 0.65) !important;
+    animation: mobileMenuHideSparkle 1.35s ease-in-out infinite alternate !important;
+  }
+
+  @keyframes mobileMenuHideSparkle {
+    0% {
+      filter: brightness(1.0);
+      box-shadow:
+        0 0 8px rgba(255, 245, 150, 0.85),
+        0 0 18px rgba(255, 214, 0, 0.72),
+        0 0 28px rgba(255, 193, 7, 0.45);
+    }
+    100% {
+      filter: brightness(1.14);
+      box-shadow:
+        0 0 14px rgba(255, 255, 255, 0.98),
+        0 0 28px rgba(255, 230, 0, 0.95),
+        0 0 46px rgba(255, 200, 0, 0.82);
+    }
+  }
+
+  /* メニュー全非表示モード（左メニュー・プレビューメニュー・クイックメニューと中の全要素を完全透明化） */
+  body.mobile-menus-hidden aside.panel,
+  body.mobile-menus-hidden aside.panel *,
+  body.mobile-menus-hidden .preview-panel .toolbar,
+  body.mobile-menus-hidden .preview-panel .toolbar *,
+  body.mobile-menus-hidden .quick-actions,
+  body.mobile-menus-hidden .quick-actions *,
+  body.mobile-menus-hidden .mobile-index-tab,
+  body.mobile-menus-hidden .mobile-right-tab,
+  body.mobile-menus-hidden .mobile-bottom-tab {
+    opacity: 0 !important;
+    color: transparent !important;
+    background: transparent !important;
+    background-image: none !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    pointer-events: none !important;
+    transition: opacity 0.18s ease !important;
+  }
+}
 </style>
 
 </head>
@@ -6375,45 +6377,35 @@ try{
 </script>
 
 
-<script id="mobileTransparentToggleScript">
+<script id="mobileMenuHideToggleScript">
 (function(){
-  const mq = window.matchMedia('(max-width:800px)');
-  const BTN_ID = 'mobileTransparentBtn';
-  let isTransparent = false;
+  if(document.getElementById('mobileMenuHideBtn')) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'mobileMenuHideBtn';
+  btn.className = 'mobile-menu-hide-btn';
+  btn.textContent = 'メニュー非表示';
+  btn.setAttribute('aria-pressed', 'false');
+  btn.setAttribute('aria-label', 'メニューの表示・非表示を切り替え');
 
-  function ensureBtn(){
-    let btn = document.getElementById(BTN_ID);
-    if(!btn){
-      btn = document.createElement('button');
-      btn.type = 'button';
-      btn.id = BTN_ID;
-      btn.className = 'mobile-transparent-btn';
-      btn.textContent = '透明';
-      btn.setAttribute('aria-pressed', 'false');
-      btn.setAttribute('aria-label', 'メニューをすべて透明にする');
-      btn.addEventListener('click', function(e){
-        e.stopPropagation();
-        isTransparent = !isTransparent;
-        syncState();
-      });
-      document.body.appendChild(btn);
+  let hidden = false;
+  function applyState(){
+    document.body.classList.toggle('mobile-menus-hidden', hidden);
+    btn.classList.toggle('is-active', hidden);
+    btn.setAttribute('aria-pressed', String(hidden));
+    const st = document.getElementById('status');
+    if(st){
+      st.textContent = hidden ? 'メニューを非表示にしました（もう一回押すと戻ります）' : 'メニューを表示に戻しました';
     }
-    return btn;
   }
 
-  function syncState(){
-    const btn = ensureBtn();
-    const active = mq.matches && isTransparent;
-    document.body.classList.toggle('mobile-menus-transparent', active);
-    btn.style.display = mq.matches ? 'inline-flex' : 'none';
-    btn.classList.toggle('is-glowing', active);
-    btn.setAttribute('aria-pressed', String(active));
-  }
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
+    hidden = !hidden;
+    applyState();
+  });
 
-  ensureBtn();
-  syncState();
-  if(mq.addEventListener) mq.addEventListener('change', syncState);
-  window.addEventListener('resize', syncState, { passive: true });
+  document.body.appendChild(btn);
 })();
 </script>
 
