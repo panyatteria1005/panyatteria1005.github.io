@@ -3994,17 +3994,28 @@ setInterval(()=>{if(clockTemplateStage===2)render();},15000);
     probe.onload = function(){
       try{
         if(typeof save === 'function') save();
+        const natW = Math.max(1, probe.naturalWidth || probe.width || 1);
+        const natH = Math.max(1, probe.naturalHeight || probe.height || 1);
+        const aspect = natW / natH;
         const guide = (typeof getClockGuideRect === 'function')
           ? getClockGuideRect(canvasW, canvasH)
           : { fx: 0, fy: 0, fw: canvasW, fh: canvasH };
+        const guideW = Math.max(1, guide.fw);
+        const guideH = Math.max(1, guide.fh);
+        // 基本セットのアスペクト比を維持したまま、推し時計ガイド（出力領域）に収める
+        const fitScale = Math.min(guideW / natW, guideH / natH);
+        const fitW = Math.max(1, Math.round(natW * fitScale));
+        const fitH = Math.max(1, Math.round(fitW / aspect));
+        const fitX = Math.round(guide.fx + (guideW - fitW) / 2);
+        const fitY = Math.round(guide.fy + (guideH - fitH) / 2);
         const layer = {
           id: ++seq,
           name: label + ' (' + fileName + ')',
           img: probe,
-          x: Math.round(guide.fx),
-          y: Math.round(guide.fy),
-          w: Math.max(1, Math.round(guide.fw)),
-          h: Math.max(1, Math.round(guide.fh)),
+          x: fitX,
+          y: fitY,
+          w: fitW,
+          h: fitH,
           folder: '',
           opacity: 1,
           angle: 0,
