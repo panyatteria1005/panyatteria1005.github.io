@@ -3266,6 +3266,22 @@ function toggleOutputPreview(){
       restore(true);
     });
   }
+  if(window.matchMedia&&window.matchMedia('(max-width:800px)').matches){
+    if(window.__oshiMobileDrawer&&typeof window.__oshiMobileDrawer.openRightOnly==='function'){
+      window.__oshiMobileDrawer.openRightOnly();
+    }else{
+      document.body.classList.add('mobile-right-drawer-open');
+      document.body.classList.remove('mobile-left-drawer-open','mobile-bottom-drawer-open');
+    }
+    requestAnimationFrame(()=>{
+      if(window.__oshiMobileDrawer&&typeof window.__oshiMobileDrawer.openRightOnly==='function'){
+        window.__oshiMobileDrawer.openRightOnly();
+      }else{
+        document.body.classList.add('mobile-right-drawer-open');
+        document.body.classList.remove('mobile-left-drawer-open','mobile-bottom-drawer-open');
+      }
+    });
+  }
   if(outputPreviewMode===1&&clockTemplateStage>0){
     status('推し時計ガイドを表示したままプレビューします');
   }else if(outputPreviewMode===2){
@@ -5108,6 +5124,12 @@ try{
       syncClasses();
       return true;
     },
+    openRightOnly: function(){
+      if(!mq.matches) return false;
+      state={left:false,right:true,bottom:false};
+      syncClasses();
+      return true;
+    },
     closeAll: function(){
       state={left:false,right:false,bottom:false};
       syncClasses();
@@ -6622,6 +6644,35 @@ try{
       closeOverlay();
     }
   });
+})();
+</script>
+
+
+<script id="mobileOutputPreviewKeepDrawerScript">
+(function(){
+  const mq = window.matchMedia('(max-width:800px)');
+  const btn = document.getElementById('outputPreviewBtn');
+  if(!btn) return;
+  function keepRightOpen(){
+    if(!mq.matches) return;
+    if(window.__oshiMobileDrawer && typeof window.__oshiMobileDrawer.openRightOnly === 'function'){
+      window.__oshiMobileDrawer.openRightOnly();
+    }else{
+      document.body.classList.add('mobile-right-drawer-open');
+      document.body.classList.remove('mobile-left-drawer-open','mobile-bottom-drawer-open');
+    }
+  }
+  btn.addEventListener('pointerdown', function(e){
+    if(!mq.matches) return;
+    e.stopPropagation();
+    keepRightOpen();
+  }, true);
+  btn.addEventListener('click', function(){
+    if(!mq.matches) return;
+    keepRightOpen();
+    requestAnimationFrame(keepRightOpen);
+    setTimeout(keepRightOpen, 40);
+  }, false);
 })();
 </script>
 
