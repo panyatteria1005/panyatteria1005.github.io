@@ -1622,6 +1622,8 @@ a.fold-mini-btn[aria-disabled="true"],
   aside.panel{transform:translateX(-100%) !important;visibility:hidden;pointer-events:none !important;transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s}
   body.mobile-left-drawer-open aside.panel{transform:translateX(0) !important;visibility:visible !important;pointer-events:auto !important;transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s}
   aside.panel .setting-group, body.output-preview-mode aside.panel .setting-group{background:rgba(244,252,255,.76) !important;border-color:rgba(191,232,247,.85) !important}
+  aside.panel .setting-group:not([open]), body.output-preview-mode aside.panel .setting-group:not([open]){opacity:0.2 !important;transition:opacity .18s ease !important}
+  aside.panel .setting-group[open], body.output-preview-mode aside.panel .setting-group[open]{opacity:1 !important;transition:opacity .18s ease !important}
   aside.panel .setting-group>summary, body.output-preview-mode aside.panel .setting-group>summary{background:linear-gradient(90deg,rgba(224,246,255,.88),rgba(238,250,255,.88)) !important;color:#073b5c !important}
   aside.panel .setting-group[open]>summary, body.output-preview-mode aside.panel .setting-group[open]>summary{background:linear-gradient(90deg,rgba(0,82,130,.9),rgba(0,121,184,.9)) !important;color:#ffffff !important}
   aside.panel .setting-content, body.output-preview-mode aside.panel .setting-content{background:rgba(255,255,255,.72) !important;color:#0c3554 !important}
