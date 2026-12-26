@@ -1589,12 +1589,12 @@ a.fold-mini-btn[aria-disabled="true"],
   .booth-lead{font-size:12px !important;line-height:1.1 !important}
   .booth-title{font-size:9.5px !important;white-space:normal !important;line-height:1.25 !important}
   .booth-cta{display:none}
-  main{display:block;flex-direction:column;gap:10px;padding:8px 34px 16px 34px;min-height:auto !important}
+  main{display:block;flex-direction:column;gap:10px;padding:6px 16px 64px 16px;min-height:auto !important}
   main>.panel{width:100%}
   .panel{border-radius:16px;padding:10px;touch-action:pan-y}
   aside.panel .layers li{touch-action:pan-y}
   .preview-panel{order:0;position:relative;max-height:none;overflow:hidden;padding:8px;border-top:4px solid #00b4d8;width:100% !important;max-width:100% !important;height:auto;border-radius:16px;background:rgba(255,255,255,.96);margin:0 auto}
-  .preview-panel .stage{min-height:46svh;height:50svh;max-height:58svh;padding-top:6px;padding-bottom:14px;padding-inline:max(20px,var(--stage-pad-x,120px));position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:flex-start;width:100% !important;max-width:100% !important;padding:12px !important;visibility:visible;opacity:1 !important;transform:none !important;touch-action:none;overflow:auto}
+  .preview-panel .stage{min-height:56svh;height:62svh;max-height:72svh;padding-top:6px;padding-bottom:14px;padding-inline:max(20px,var(--stage-pad-x,120px));position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:flex-start;width:100% !important;max-width:100% !important;padding:12px !important;visibility:visible;opacity:1 !important;transform:none !important;touch-action:none;overflow:auto}
   .preview-panel>.hint{display:block;margin:6px 0 0}
   .preview-panel .toolbar{position:sticky;top:var(--sticky-top);z-index:35;width:100%;background:#eaf8ff;margin-bottom:6px;padding:7px 10px}
   .quick-actions{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));margin-top:8px;position:relative;z-index:20;background:rgba(234,248,255,.96)}
@@ -1649,8 +1649,8 @@ a.fold-mini-btn[aria-disabled="true"],
   .stage-lock-btn{display:inline-flex;align-items:center;justify-content:center;min-height:24px !important;padding:2px 9px !important;font-size:11px !important;border-radius:999px !important}
   .header-fold-tab{display:flex;align-items:center;justify-content:center;gap:4px;width:min(44vw,180px);margin:-1px auto 0 10px;padding:3px 10px;min-height:24px;border-radius:0 0 12px 12px;border:1.5px solid #7ec9e6;border-top:none;background:rgba(240,250,255,.94);color:#005282;font-family:"Kiwi Maru","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-size:10.5px;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none;box-shadow:0 3px 10px rgba(0,78,124,.14);cursor:pointer;touch-action:manipulation}
   .header-fold-tab:hover{filter:brightness(1.06)}
-  .top-sticky.fold-stage-1 ~ main .preview-panel .stage{height:60svh;max-height:68svh;min-height:54svh}
-  .top-sticky.fold-stage-2 ~ main .preview-panel .stage{height:72svh;max-height:80svh;min-height:64svh}
+  .top-sticky.fold-stage-1 ~ main .preview-panel .stage{height:69svh;max-height:78svh;min-height:62svh}
+  .top-sticky.fold-stage-2 ~ main .preview-panel .stage{height:80svh;max-height:87svh;min-height:72svh}
   /* 左ドロワー：飛び出しすぎ防止 */ body.mobile-left-drawer-open aside.panel, body.mobile-left-drawer-open.output-preview-mode aside.panel, aside.panel{left:0 !important;width:min(82vw,320px) !important;max-width:calc(100vw - 44px) !important}
   /* プレビューメニュー：飛び出し量を抑え、背景90%透明・ボタン不透明 */ .preview-panel .toolbar, body.output-preview-mode .preview-panel .toolbar{background:rgba(255,255,255,0.10) !important;backdrop-filter:blur(4px) !important;-webkit-backdrop-filter:blur(4px) !important;border:1.5px solid rgba(126,201,230,0.45) !important;box-shadow:-6px 8px 24px rgba(0,48,84,0.14) !important;top:48px !important;right:28px !important;width:min(64vw,268px) !important;max-width:calc(100vw - 68px) !important;transform:translateX(calc(100% + 44px)) !important}
   .preview-panel .toolbar button, .preview-panel .toolbar select, .preview-panel .toolbar .preview-title-stack, .preview-panel .toolbar .layer-rotate-dial, .preview-panel .toolbar .layer-scale-shader{opacity:1 !important}
