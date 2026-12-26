@@ -3994,28 +3994,35 @@ setInterval(()=>{if(clockTemplateStage===2)render();},15000);
     probe.onload = function(){
       try{
         if(typeof save === 'function') save();
-        const natW = Math.max(1, probe.naturalWidth || probe.width || 1);
-        const natH = Math.max(1, probe.naturalHeight || probe.height || 1);
-        const aspect = natW / natH;
         const guide = (typeof getClockGuideRect === 'function')
           ? getClockGuideRect(canvasW, canvasH)
-          : { fx: 0, fy: 0, fw: canvasW, fh: canvasH };
-        const guideW = Math.max(1, guide.fw);
-        const guideH = Math.max(1, guide.fh);
-        // 基本セットのアスペクト比を維持したまま、推し時計ガイド（出力領域）に収める
-        const fitScale = Math.min(guideW / natW, guideH / natH);
-        const fitW = Math.max(1, Math.round(natW * fitScale));
-        const fitH = Math.max(1, Math.round(fitW / aspect));
-        const fitX = Math.round(guide.fx + (guideW - fitW) / 2);
-        const fitY = Math.round(guide.fy + (guideH - fitH) / 2);
+          : { dx: 0, dy: 0, dw: canvasW, dh: canvasH };
+        const outRect = (typeof clockCanvasFitEnabled !== 'undefined' && clockCanvasFitEnabled)
+          ? { x: 0, y: 0, w: canvasW, h: canvasH }
+          : { x: guide.dx, y: guide.dy, w: guide.dw, h: guide.dh };
+        const natW = Math.max(1, probe.naturalWidth || probe.width || outRect.w || 1);
+        const natH = Math.max(1, probe.naturalHeight || probe.height || outRect.h || 1);
+        const aspect = natW / natH;
+        const targetW = Math.max(1, outRect.w);
+        const targetH = Math.max(1, outRect.h);
+        let drawW = targetW;
+        let drawH = targetW / aspect;
+        if(drawH > targetH){
+          drawH = targetH;
+          drawW = targetH * aspect;
+        }
+        const w = Math.max(1, Math.round(drawW));
+        const h = Math.max(1, Math.round(drawH));
+        const x = Math.round(outRect.x + (targetW - w) / 2);
+        const y = Math.round(outRect.y + (targetH - h) / 2);
         const layer = {
           id: ++seq,
           name: label + ' (' + fileName + ')',
           img: probe,
-          x: fitX,
-          y: fitY,
-          w: fitW,
-          h: fitH,
+          x,
+          y,
+          w,
+          h,
           folder: '',
           opacity: 1,
           angle: 0,
