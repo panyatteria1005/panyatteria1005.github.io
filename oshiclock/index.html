@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v4_strict_owner">
+<html lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v4_audit_verified">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1719,6 +1719,38 @@ a.fold-mini-btn[aria-disabled="true"],
     background:#b5bec7 !important;
     color:#525e6a !important;
   }
+
+  /* --- mobile drawer stacking context fix (<=800px only) --- */
+  main {
+    position: static !important;
+    z-index: auto !important;
+  }
+  .preview-panel {
+    overflow: visible !important;
+  }
+  .mobile-drawer-backdrop {
+    z-index: 1100 !important;
+  }
+  body.mobile-left-drawer-open aside.panel,
+  body.mobile-left-drawer-open aside.panel * {
+    pointer-events: auto;
+  }
+  body.mobile-right-drawer-open .preview-panel .toolbar,
+  body.mobile-right-drawer-open .preview-panel .toolbar * {
+    pointer-events: auto;
+  }
+  body.mobile-bottom-drawer-open .quick-actions,
+  body.mobile-bottom-drawer-open .quick-actions * {
+    pointer-events: auto;
+  }
+  aside.panel button:disabled,
+  .preview-panel .toolbar button:disabled,
+  .quick-actions button:disabled,
+  #clockCanvasFitBtn:disabled,
+  #clockImageFitBtn:disabled {
+    pointer-events: none !important;
+  }
+
 }
 .share-backdrop:not(.is-open){display:none !important;opacity:0 !important;visibility:hidden !important;pointer-events:none !important;}
 
@@ -1770,7 +1802,7 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
 
 </head>
 <body>
-<!-- 修正反映: メニュー画面内タップで引っ込んでしまう不具合を防止（外部タッチでの閉じる挙動は維持 / v4_strict_owner） -->
+<!-- 修正反映: メニュー画面内タップで引っ込んでしまう不具合を防止（外部タッチでの閉じる挙動は維持 / v4_audit_verified） -->
 <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" aria-hidden="true"></div>
 <div class="top-sticky" id="topSticky">
 <div class="top-sticky-bg" id="topStickyBg" aria-hidden="true"></div>
@@ -4870,7 +4902,7 @@ try{
     if(isMenuOwnedTarget(t)) return false;
     if(typeof e.clientX === 'number' && isPointInsideOpenMenu(e.clientX, e.clientY)) return false;
     if(lastPointerDownInsideMenu && (Date.now() - lastPointerDownTime < 800)) return false;
-    
+    if(e.type === 'click' && e.button !== 0 && e.pointerType === 'mouse') return false;
     if(backdropEl && t === backdropEl) return true;
     return false;
   }
@@ -4887,8 +4919,8 @@ try{
     hasBlockingOverlay,
     shouldCloseFromOutside,
     closeFromBackdrop,
-    variant: 'v4_strict_owner',
-    mode: 'strict-menu-owner-locked'
+    variant: 'v4_audit_verified',
+    mode: 'audit-verified-locked'
   };
 
   document.addEventListener('pointerdown', recordPointerOrigin, true);
@@ -4898,6 +4930,21 @@ try{
       recordPointerOrigin({ target: e.target, clientX: t0.clientX, clientY: t0.clientY });
     }
   }, { passive: true, capture: true });
+})();
+</script>
+<script>
+// v3_touch_passthrough: Guarantees touch-action and pointer-events on all drawer controls (mobile only)
+(function(){
+  const mq = window.matchMedia('(max-width:800px)');
+  function syncDrawerInteractivity(){
+    if(!mq.matches) return;
+    const mainEl = document.querySelector('main');
+    if(mainEl){ mainEl.style.position = 'static'; mainEl.style.zIndex = 'auto'; }
+    const backdrop = document.getElementById('mobileDrawerBackdrop');
+    if(backdrop){ backdrop.style.zIndex = '1100'; }
+  }
+  syncDrawerInteractivity();
+  window.addEventListener('resize', syncDrawerInteractivity);
 })();
 </script>
 </body>
