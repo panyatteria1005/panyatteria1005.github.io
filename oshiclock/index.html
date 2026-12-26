@@ -2130,19 +2130,19 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
 </style>
 
 
-<style id="mobileMenuTransparencyAndHideAllStyle">
-/* Desktop: hide the mobile-only hide-all button */
-#mobileHideAllMenusBtn {
+<style id="mobileTransparencyAndHideMenuStyle">
+/* === スマホ版（<=800px）のみ：左メニュー背景透明化 ＋ 右上「メニュー非表示」ボタン === */
+.mobile-menu-hide-btn {
   display: none;
 }
 
 @media (max-width: 800px) {
-  /* --- 左メニュー背景透明度の調整（スマホ版のみ） --- */
-  /* 選択されていないメニュー：背景100%透明 */
+  /* 1. 左側メニュー：選択されていないメニューの背景は100%透明（transparent） */
   aside.panel .setting-group:not([open]),
   body.output-preview-mode aside.panel .setting-group:not([open]) {
     background: transparent !important;
-    border-color: rgba(126, 201, 230, 0.55) !important;
+    background-image: none !important;
+    border-color: rgba(191, 232, 247, 0.35) !important;
     opacity: 1 !important;
   }
   aside.panel .setting-group:not([open]) > summary,
@@ -2153,11 +2153,10 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
     text-shadow: 0 0 4px rgba(255, 255, 255, 0.9), 0 0 2px #fff !important;
   }
 
-  /* 選択しているメニュー：背景40%透明（= 不透明度60%） */
+  /* 2. 左側メニュー：選択しているメニューの背景は40%透明（不透明度60% = alpha 0.60） */
   aside.panel .setting-group[open],
   body.output-preview-mode aside.panel .setting-group[open] {
     background: rgba(244, 252, 255, 0.60) !important;
-    border-color: rgba(191, 232, 247, 0.75) !important;
     opacity: 1 !important;
   }
   aside.panel .setting-group[open] > summary,
@@ -2165,73 +2164,77 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
     background: linear-gradient(90deg, rgba(0, 82, 130, 0.60), rgba(0, 121, 184, 0.60)) !important;
     color: #ffffff !important;
   }
-  aside.panel .setting-group[open] .setting-content,
-  body.output-preview-mode aside.panel .setting-group[open] .setting-content {
+  aside.panel .setting-group[open] > .setting-content,
+  body.output-preview-mode aside.panel .setting-group[open] > .setting-content {
     background: rgba(255, 255, 255, 0.60) !important;
     color: #0c3554 !important;
   }
-  aside.panel .setting-group[open] .layers li,
-  body.output-preview-mode aside.panel .setting-group[open] .layers li {
-    background: rgba(247, 253, 255, 0.60) !important;
-  }
-  aside.panel .setting-group[open] .color-settings,
-  body.output-preview-mode aside.panel .setting-group[open] .color-settings {
-    background: rgba(247, 253, 255, 0.60) !important;
-  }
-  aside.panel .setting-group[open] .color-body,
-  body.output-preview-mode aside.panel .setting-group[open] .color-body {
-    background: rgba(255, 255, 255, 0.60) !important;
-  }
 
-  /* --- 右上「メニュー非表示」ボタン（スマホ版のみ） --- */
-  #mobileHideAllMenusBtn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    position: fixed;
-    top: calc(8px + env(safe-area-inset-top));
-    right: 10px;
-    z-index: 1450;
-    min-height: 32px !important;
-    padding: 5px 12px !important;
+  /* 3. 右上の白い「メニュー非表示」ボタン */
+  .mobile-menu-hide-btn {
+    position: fixed !important;
+    top: calc(10px + env(safe-area-inset-top)) !important;
+    right: 10px !important;
+    z-index: 1500 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 36px !important;
+    padding: 6px 12px !important;
     border-radius: 999px !important;
     background: #ffffff !important;
-    color: #6b7280 !important;
-    border: 1.5px solid #d1d5db !important;
+    color: #004e7c !important;
+    border: 2px solid #7ec9e6 !important;
     font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif !important;
-    font-size: 11px !important;
+    font-size: 11.5px !important;
     font-weight: 800 !important;
-    letter-spacing: 0.03em;
-    line-height: 1.2 !important;
-    box-shadow: 0 2px 8px rgba(0, 38, 72, 0.16) !important;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    box-shadow: 0 3px 12px rgba(0, 48, 84, 0.22) !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
   }
-  #mobileHideAllMenusBtn.is-active {
-    background: #ffffff !important;
-    color: #0066cc !important;
-    border-color: #ffd700 !important;
-    animation: mobileMenuHideSparkle 1.15s ease-in-out infinite !important;
+
+  /* ON時：黄色くキラキラ発光 */
+  .mobile-menu-hide-btn.is-active {
+    background: linear-gradient(135deg, #fff59d 0%, #ffe600 45%, #ffca28 100%) !important;
+    color: #5c3a00 !important;
+    border-color: #ffffff !important;
+    box-shadow:
+      0 0 10px rgba(255, 240, 80, 0.95),
+      0 0 22px rgba(255, 214, 0, 0.85),
+      0 0 36px rgba(255, 193, 7, 0.65) !important;
+    animation: mobileMenuHideSparkle 1.35s ease-in-out infinite alternate !important;
   }
+
   @keyframes mobileMenuHideSparkle {
-    0%, 100% {
-      text-shadow: 0 0 6px #fff59d, 0 0 12px #ffeb3b, 0 0 18px #ffd700;
-      box-shadow: 0 0 8px rgba(255, 235, 59, 0.9), 0 0 18px rgba(255, 215, 0, 0.75), 0 0 28px rgba(255, 245, 157, 0.65);
+    0% {
+      filter: brightness(1.0);
+      box-shadow:
+        0 0 8px rgba(255, 245, 150, 0.85),
+        0 0 18px rgba(255, 214, 0, 0.72),
+        0 0 28px rgba(255, 193, 7, 0.45);
     }
-    50% {
-      text-shadow: 0 0 10px #ffffff, 0 0 20px #ffe600, 0 0 30px #ffca28;
-      box-shadow: 0 0 14px rgba(255, 255, 255, 0.95), 0 0 26px rgba(255, 230, 0, 0.95), 0 0 40px rgba(255, 202, 40, 0.85);
+    100% {
+      filter: brightness(1.14);
+      box-shadow:
+        0 0 14px rgba(255, 255, 255, 0.98),
+        0 0 28px rgba(255, 230, 0, 0.95),
+        0 0 46px rgba(255, 200, 0, 0.82);
     }
   }
 
-  /* --- メニュー非表示モード：左メニュー・プレビューメニュー（内部含む）・クイックメニューの文字と背景をすべて完全透明 --- */
-  body.mobile-all-menus-hidden aside.panel,
-  body.mobile-all-menus-hidden aside.panel *,
-  body.mobile-all-menus-hidden .preview-panel .toolbar,
-  body.mobile-all-menus-hidden .preview-panel .toolbar *,
-  body.mobile-all-menus-hidden .quick-actions,
-  body.mobile-all-menus-hidden .quick-actions * {
+  /* メニュー全非表示モード（左メニュー・プレビューメニュー・クイックメニューと中の全要素を完全透明化） */
+  body.mobile-menus-hidden aside.panel,
+  body.mobile-menus-hidden aside.panel *,
+  body.mobile-menus-hidden .preview-panel .toolbar,
+  body.mobile-menus-hidden .preview-panel .toolbar *,
+  body.mobile-menus-hidden .quick-actions,
+  body.mobile-menus-hidden .quick-actions *,
+  body.mobile-menus-hidden .mobile-index-tab,
+  body.mobile-menus-hidden .mobile-right-tab,
+  body.mobile-menus-hidden .mobile-bottom-tab {
     opacity: 0 !important;
     color: transparent !important;
     background: transparent !important;
@@ -2239,13 +2242,102 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
     border-color: transparent !important;
     box-shadow: none !important;
     text-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     pointer-events: none !important;
+    transition: opacity 0.18s ease !important;
   }
-  body.mobile-all-menus-hidden #mobileDrawerBackdrop {
-    opacity: 0 !important;
+}
+
+/* === スマホ版（<=800px）のみ：左下「全画面表示」ボタン＆PNG出力全画面オーバーレイ === */
+.mobile-fullscreen-png-btn,
+.mobile-fullscreen-png-overlay {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .mobile-fullscreen-png-btn {
+    position: fixed !important;
+    left: 10px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    z-index: 1500 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 36px !important;
+    padding: 6px 12px !important;
+    border-radius: 999px !important;
+    background: #ffffff !important;
+    color: #004e7c !important;
+    border: 2px solid #7ec9e6 !important;
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    box-shadow: 0 3px 12px rgba(0, 48, 84, 0.22) !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+  }
+
+  .mobile-fullscreen-png-overlay.is-open {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 26000 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #04111c !important;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
+    touch-action: manipulation !important;
+  }
+
+  .mobile-fullscreen-png-overlay img {
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: 100vw !important;
+    max-height: 100dvh !important;
+    object-fit: contain !important;
+    display: block !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+  }
+
+  .mobile-fullscreen-png-close {
+    position: fixed !important;
+    top: calc(12px + env(safe-area-inset-top)) !important;
+    right: 12px !important;
+    z-index: 26010 !important;
+    min-height: 38px !important;
+    padding: 6px 14px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    color: #004e7c !important;
+    border: 2px solid #7ec9e6 !important;
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+    cursor: pointer !important;
+  }
+
+  .mobile-fullscreen-png-status {
+    position: fixed !important;
+    left: 50% !important;
+    bottom: calc(14px + env(safe-area-inset-bottom)) !important;
+    transform: translateX(-50%) !important;
+    z-index: 26010 !important;
+    padding: 6px 14px !important;
+    border-radius: 999px !important;
+    background: rgba(4, 17, 28, 0.78) !important;
+    color: #ffffff !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
     pointer-events: none !important;
   }
 }
+
 </style>
 
 </head>
@@ -6375,27 +6467,161 @@ try{
 </script>
 
 
-<script id="mobileMenuHideAllScript">
+<script id="mobileMenuHideToggleScript">
 (function(){
-  if (document.getElementById('mobileHideAllMenusBtn')) return;
+  if(document.getElementById('mobileMenuHideBtn')) return;
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.id = 'mobileHideAllMenusBtn';
+  btn.id = 'mobileMenuHideBtn';
+  btn.className = 'mobile-menu-hide-btn';
   btn.textContent = 'メニュー非表示';
   btn.setAttribute('aria-pressed', 'false');
   btn.setAttribute('aria-label', 'メニューの表示・非表示を切り替え');
 
+  let hidden = false;
+  function applyState(){
+    document.body.classList.toggle('mobile-menus-hidden', hidden);
+    btn.classList.toggle('is-active', hidden);
+    btn.setAttribute('aria-pressed', String(hidden));
+    const st = document.getElementById('status');
+    if(st){
+      st.textContent = hidden ? 'メニューを非表示にしました（もう一回押すと戻ります）' : 'メニューを表示に戻しました';
+    }
+  }
+
   btn.addEventListener('click', function(e){
     e.stopPropagation();
-    const isHidden = document.body.classList.toggle('mobile-all-menus-hidden');
-    btn.classList.toggle('is-active', isHidden);
-    btn.setAttribute('aria-pressed', String(isHidden));
-    if (window.__oshiBridge && typeof window.__oshiBridge.status === 'function') {
-      window.__oshiBridge.status(isHidden ? 'メニューを非表示にしました（もう一回押すと戻ります）' : 'メニューを表示に戻しました');
-    }
+    hidden = !hidden;
+    applyState();
   });
 
   document.body.appendChild(btn);
+})();
+</script>
+
+
+<script id="mobileFullscreenPngScript">
+(function(){
+  const mq = window.matchMedia('(max-width:800px)');
+  if(document.getElementById('mobileFullscreenPngBtn')) return;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'mobileFullscreenPngBtn';
+  btn.className = 'mobile-fullscreen-png-btn';
+  btn.textContent = '全画面表示';
+  btn.setAttribute('aria-label', 'PNG出力画像を全画面表示');
+
+  const overlay = document.createElement('div');
+  overlay.id = 'mobileFullscreenPngOverlay';
+  overlay.className = 'mobile-fullscreen-png-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'PNG出力の全画面表示');
+  overlay.setAttribute('aria-hidden', 'true');
+
+  const img = document.createElement('img');
+  img.id = 'mobileFullscreenPngImg';
+  img.alt = 'PNG出力の全画面プレビュー';
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.id = 'mobileFullscreenPngClose';
+  closeBtn.className = 'mobile-fullscreen-png-close';
+  closeBtn.textContent = '閉じる';
+
+  const statusBadge = document.createElement('div');
+  statusBadge.id = 'mobileFullscreenPngStatus';
+  statusBadge.className = 'mobile-fullscreen-png-status';
+  statusBadge.textContent = 'PNG生成中...';
+
+  overlay.append(img, closeBtn, statusBadge);
+  document.body.append(btn, overlay);
+
+  let currentUrl = '';
+
+  function revokeUrl(){
+    if(currentUrl){
+      try{ URL.revokeObjectURL(currentUrl); }catch(_){}
+      currentUrl = '';
+    }
+  }
+
+  function closeOverlay(){
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    img.removeAttribute('src');
+    revokeUrl();
+    if(document.fullscreenElement && typeof document.exitFullscreen === 'function'){
+      document.exitFullscreen().catch(()=>{});
+    }
+  }
+
+  function requestNativeFullscreen(){
+    const el = overlay;
+    if(el && typeof el.requestFullscreen === 'function' && !document.fullscreenElement){
+      el.requestFullscreen().catch(()=>{});
+    }
+  }
+
+  function openFullscreenPng(){
+    if(!mq.matches) return;
+    const bridge = window.__oshiBridge;
+    const pngScaleEl = document.getElementById('pngScale');
+    const scale = Math.max(1, Math.min(4, Number(pngScaleEl && pngScaleEl.value) || 1));
+
+    revokeUrl();
+    img.removeAttribute('src');
+    statusBadge.textContent = 'PNG生成中...';
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    requestNativeFullscreen();
+
+    const handleBlob = (blob)=>{
+      if(!overlay.classList.contains('is-open')) return;
+      if(!blob){
+        statusBadge.textContent = 'PNG生成に失敗しました';
+        return;
+      }
+      currentUrl = URL.createObjectURL(blob);
+      img.src = currentUrl;
+      statusBadge.textContent = 'タップで閉じる';
+    };
+
+    if(bridge && typeof bridge.buildCleanPngBlob === 'function'){
+      bridge.buildCleanPngBlob(handleBlob, scale);
+      return;
+    }
+
+    const srcCanvas = document.getElementById('canvas');
+    if(srcCanvas && typeof srcCanvas.toBlob === 'function'){
+      srcCanvas.toBlob(handleBlob, 'image/png');
+    }else{
+      statusBadge.textContent = 'PNG生成に失敗しました';
+    }
+  }
+
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
+    openFullscreenPng();
+  });
+
+  closeBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    closeOverlay();
+  });
+
+  overlay.addEventListener('click', function(e){
+    if(e.target === closeBtn) return;
+    closeOverlay();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && overlay.classList.contains('is-open')){
+      e.preventDefault();
+      closeOverlay();
+    }
+  });
 })();
 </script>
 
