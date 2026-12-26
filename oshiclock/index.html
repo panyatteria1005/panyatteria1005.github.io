@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v4_audit_verified" data-canvas-quick-fix="v1_clean_stack">
+<html data-pen-fix="v2_soft_cute" lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v4_audit_verified" data-canvas-quick-fix="v1_clean_stack">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1824,35 +1824,34 @@ a.fold-mini-btn[aria-disabled="true"],
 }
 
 
-/* --- Mobile Pen Mode Overlay Badge (fixed to stage viewport, not scrolled) --- */
-.pen-mode-badge{
-  position:sticky;
-  top:10px;
-  left:10px;
+/* --- Mobile Pen Mode Overlay Badge (v2_soft_cute) --- */
+.pen-mode-overlay{
+  position:absolute;
+  top:0;
+  left:0;
   z-index:42;
   display:none;
-  align-self:flex-start;
-  padding:5px 12px;
+  align-items:center;
+  gap:5px;
+  padding:6px 13px;
   border-radius:999px;
   font-family:"Kiwi Maru","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
-  font-size:12px;
+  font-size:12.5px;
   font-weight:700;
-  letter-spacing:.04em;
-  color:#004e7c;
-  background:rgba(255,255,255,0.62);
-  border:1.5px solid rgba(0,127,184,0.38);
-  box-shadow:0 3px 10px rgba(0,78,124,0.16);
+  letter-spacing:.05em;
+  line-height:1.2;
+  white-space:nowrap;
+  writing-mode:horizontal-tb;
+  color:rgba(0,95,150,0.85);
+  background:rgba(235,250,255,0.68);
+  border:1.5px solid rgba(110,200,235,0.72);
   backdrop-filter:blur(4px);
   -webkit-backdrop-filter:blur(4px);
+  box-shadow:0 2px 10px rgba(0,119,182,0.14);
   pointer-events:none;
   user-select:none;
-  white-space:nowrap;
 }
-.pen-mode-badge.is-visible{
-  display:inline-flex;
-  align-items:center;
-  gap:4px;
-}
+.pen-mode-overlay.is-visible{display:inline-flex;}
 
 </style>
 
@@ -2162,7 +2161,6 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
       </div>
     </div>
     <div class="stage">
-      <div id="penModeBadge" class="pen-mode-badge" aria-live="polite">✏️ 手書きペンモード</div>
       <canvas id="canvas" width="1000" height="700" style="width:605px;height:455px" aria-label="画像合成プレビュー"></canvas>
     </div>
 
@@ -2341,21 +2339,12 @@ if(typeof ResizeObserver!=='undefined'){
   if(tb)ro.observe(tb);
 }
 
-function syncPenModeBadge(){
-  const badge=$('penModeBadge');
-  if(!badge)return;
-  const isMobile=window.matchMedia&&window.matchMedia('(max-width:800px)').matches;
-  const active=Boolean(isMobile&&$('drawMode')&&$('drawMode').checked);
-  badge.classList.toggle('is-visible',active);
-  badge.setAttribute('aria-hidden',String(!active));
-}
 function syncPenQuickBtn(){
   const penBtn=$('quickTogglePen');
   if(!penBtn)return;
   const active=$('drawMode').checked;
   penBtn.classList.toggle('is-active',active);
   penBtn.setAttribute('aria-pressed',String(active));
-  syncPenModeBadge();
 }
 quickBtns.forEach(btn=>{
   btn.addEventListener('click',()=>{
@@ -2392,20 +2381,24 @@ quickBtns.forEach(btn=>{
     }
     if(action==='toggle-pen'){
       const dm=$('drawMode');
-      const nextChecked = (window.matchMedia && window.matchMedia('(max-width:800px)').matches) ? true : !dm.checked;
-      dm.checked=nextChecked;
+      const nextPen=!dm.checked;
+      dm.checked=nextPen;
       dm.dispatchEvent(new Event('change'));
-      openOnlySection('secPen','');
+      const isMobile=Boolean(window.matchMedia && window.matchMedia('(max-width:800px)').matches);
+      if(isMobile){
+        if(window.__oshiMobileDrawer && typeof window.__oshiMobileDrawer.closeAll === 'function'){
+          window.__oshiMobileDrawer.closeAll();
+        }else{
+          document.body.classList.remove('mobile-bottom-drawer-open','mobile-left-drawer-open','mobile-right-drawer-open');
+        }
+      }else{
+        openOnlySection('secPen','');
+      }
       quickBtns.forEach(b=>{
         if(b.dataset.action==='toggle-pen'){syncPenQuickBtn();return;}
         b.classList.remove('is-active');
       });
-      if(window.__oshiMobileDrawer && typeof window.__oshiMobileDrawer.closeAll === 'function'){
-        window.__oshiMobileDrawer.closeAll();
-      }else{
-        document.body.classList.remove('mobile-bottom-drawer-open','mobile-left-drawer-open','mobile-right-drawer-open');
-      }
-      syncPenModeBadge();
+      if(typeof window.__syncPenModeOverlay === 'function') window.__syncPenModeOverlay();
       syncStickyOffset();
       return;
     }
@@ -3347,9 +3340,9 @@ $('applypreset').addEventListener('click',()=>{$('resize').click()});
 $('resize').onclick=()=>{const w=Math.round(num('cw',canvasW)),h=Math.round(num('ch',canvasH));if(w<1||h<1||w>12000||h>12000||w*h>30000000){status('各辺1～12000px、3000万画素以内にしてください');return}save();canvasW=w;canvasH=h;clockCanvasFitEnabled=false;prevCanvasSize=null;syncClockFitBtn();render();status('キャンバスサイズを変更しました')};
 $('fit').onclick=()=>{if(!layers.length){status('画像を追加してください');return}let minX=Math.floor(Math.min(...layers.map(l=>l.x))),minY=Math.floor(Math.min(...layers.map(l=>l.y))),maxX=Math.ceil(Math.max(...layers.map(l=>l.x+l.w))),maxY=Math.ceil(Math.max(...layers.map(l=>l.y+l.h)));let w=maxX-minX,h=maxY-minY;if(w>12000||h>12000||w*h>30000000){status('画像全体が大きすぎます');return}save();for(const l of layers){l.x-=minX;l.y-=minY}canvasW=w;canvasH=h;$('cw').value=w;$('ch').value=h;update();status('画像全体に合わせました')};
 function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width-editPad,y:(e.clientY-r.top)*canvas.height/r.height-editPad}}
-canvas.addEventListener('pointerdown',e=>{if(e.target!==canvas||(e.target.closest&&e.target.closest('.toolbar,.quick-actions')))return;if(activeInteractionMode==='pinch')return;if((window.__oshiBridge&&window.__oshiBridge.imageMoveLocked)&&!$('drawMode').checked)return;if($('drawMode').checked){if(activeInteractionMode==='pinch'||activeInteractionMode==='scroll'||(e.pointerType==='touch'&&window.__oshiPinchActive))return;if(!claimInteraction('draw'))return;save();syncInk();saveInk();inkPointer=e.pointerId;inkLastWidth=null;inkLast=inkPoint(e);inkStroke(inkLast,inkLast,e);try{canvas.setPointerCapture(e.pointerId)}catch(err){}render();return}const p=point(e),z=Number($('zoom').value);let target=null,mode='move';const current=sel();if(current){const a=(current.angle||0)*Math.PI/180,cx=current.x+current.w/2,cy=current.y+current.h/2,rx=cx+(current.h/2+48/z)*Math.sin(a),ry=cy-(current.h/2+48/z)*Math.cos(a);if(Math.hypot(p.x-rx,p.y-ry)<14/z){if(!claimInteraction('image'))return;selected=current.id;drag={id:current.id,mode:'rotate',cx,cy,lastAngle:Math.atan2(p.y-cy,p.x-cx),moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update();return}}if(current&&Math.hypot(p.x-(current.x+current.w/2+(current.w/2)*Math.cos((current.angle||0)*Math.PI/180)-(current.h/2)*Math.sin((current.angle||0)*Math.PI/180)),p.y-(current.y+current.h/2+(current.w/2)*Math.sin((current.angle||0)*Math.PI/180)+(current.h/2)*Math.cos((current.angle||0)*Math.PI/180)))<10/z){target=current;mode='resize'}else for(let i=layers.length-1;i>=0;i--){const l=layers[i],a=-(l.angle||0)*Math.PI/180,cx=l.x+l.w/2,cy=l.y+l.h/2,rx=(p.x-cx)*Math.cos(a)-(p.y-cy)*Math.sin(a),ry=(p.x-cx)*Math.sin(a)+(p.y-cy)*Math.cos(a);if(Math.abs(rx)<=l.w/2&&Math.abs(ry)<=l.h/2){target=l;break}}if(!target){selected=null;update();return}if(!claimInteraction('image'))return;selected=target.id;drag={id:target.id,mode,start:p,x:target.x,y:target.y,w:target.w,h:target.h,moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update()});
+canvas.addEventListener('pointerdown',e=>{if(e.target!==canvas||(e.target.closest&&e.target.closest('.toolbar,.quick-actions')))return;if(activeInteractionMode==='pinch')return;if((window.__oshiBridge&&window.__oshiBridge.imageMoveLocked)&&!$('drawMode').checked)return;if($('drawMode').checked){if(activeInteractionMode==='pinch')return;if(!claimInteraction('draw'))return;save();syncInk();saveInk();inkPointer=e.pointerId;inkLastWidth=null;inkLast=inkPoint(e);if(e.pointerType==='touch'){window.__pendingTouchInk={pointerId:e.pointerId,startedAt:Date.now(),hasUndoSnapshot:true,hasHistSnapshot:true};}else{window.__pendingTouchInk=null;}inkStroke(inkLast,inkLast,e);try{canvas.setPointerCapture(e.pointerId)}catch(err){}render();return}const p=point(e),z=Number($('zoom').value);let target=null,mode='move';const current=sel();if(current){const a=(current.angle||0)*Math.PI/180,cx=current.x+current.w/2,cy=current.y+current.h/2,rx=cx+(current.h/2+48/z)*Math.sin(a),ry=cy-(current.h/2+48/z)*Math.cos(a);if(Math.hypot(p.x-rx,p.y-ry)<14/z){if(!claimInteraction('image'))return;selected=current.id;drag={id:current.id,mode:'rotate',cx,cy,lastAngle:Math.atan2(p.y-cy,p.x-cx),moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update();return}}if(current&&Math.hypot(p.x-(current.x+current.w/2+(current.w/2)*Math.cos((current.angle||0)*Math.PI/180)-(current.h/2)*Math.sin((current.angle||0)*Math.PI/180)),p.y-(current.y+current.h/2+(current.w/2)*Math.sin((current.angle||0)*Math.PI/180)+(current.h/2)*Math.cos((current.angle||0)*Math.PI/180)))<10/z){target=current;mode='resize'}else for(let i=layers.length-1;i>=0;i--){const l=layers[i],a=-(l.angle||0)*Math.PI/180,cx=l.x+l.w/2,cy=l.y+l.h/2,rx=(p.x-cx)*Math.cos(a)-(p.y-cy)*Math.sin(a),ry=(p.x-cx)*Math.sin(a)+(p.y-cy)*Math.cos(a);if(Math.abs(rx)<=l.w/2&&Math.abs(ry)<=l.h/2){target=l;break}}if(!target){selected=null;update();return}if(!claimInteraction('image'))return;selected=target.id;drag={id:target.id,mode,start:p,x:target.x,y:target.y,w:target.w,h:target.h,moved:false};if(canvas.setPointerCapture){try{canvas.setPointerCapture(e.pointerId)}catch(err){}}update()});
 canvas.addEventListener('pointermove',e=>{if(inkPointer===e.pointerId){const evs=(typeof e.getCoalescedEvents==='function'&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];for(const ce of evs){const p=inkPoint(ce);inkStroke(inkLast,p,ce);inkLast=p;}if(e.pointerType==='pen'&&$('pressure').checked){status('手書き中（筆圧 '+Math.round((e.pressure||0)*100)+'%）')}render();return}if(!drag)return;try{const l=sel();if(!l)return;if(!drag.moved){save();drag.moved=true}const p=point(e);if(drag.mode==='rotate'){const a=Math.atan2(p.y-drag.cy,p.x-drag.cx);let d=a-drag.lastAngle;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;l.angle=((l.angle+d*180/Math.PI)%360+360)%360;drag.lastAngle=a}else if(drag.mode==='move'){l.x=Math.round(drag.x+p.x-drag.start.x);l.y=Math.round(drag.y+p.y-drag.start.y)}else{const dx=p.x-drag.start.x,dy=p.y-drag.start.y;let w=Math.max(1,drag.w+dx),h=Math.max(1,drag.h+dy);if($('lock').checked){const r=drag.w/drag.h;if(Math.abs(dx)>Math.abs(dy))h=w/r;else w=h*r}l.w=Math.round(w);l.h=Math.round(h)}controls();render()}catch(err){drag=null;status('エラー: '+(err&&err.message?err.message:String(err)))}});
-for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>{drag=null;inkPointer=null;inkLast=null;inkLastWidth=null;releaseInteraction('image');releaseInteraction('draw');});
+for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>{window.__pendingTouchInk=null;drag=null;inkPointer=null;inkLast=null;inkLastWidth=null;releaseInteraction('image');releaseInteraction('draw');});
 $('export').onclick=()=>{try{const out=document.createElement('canvas');out.width=canvasW;out.height=canvasH;const c=out.getContext('2d');if(!$('transparent').checked){c.fillStyle=$('bgcolor').value;c.fillRect(0,0,canvasW,canvasH)}drawBgMedia(c,canvasW,canvasH,false);for(const l of layers){c.save();c.globalAlpha=l.opacity;c.translate(l.x+l.w/2,l.y+l.h/2);c.rotate((l.angle||0)*Math.PI/180);c.drawImage(layerImage(l),-l.w/2,-l.h/2,l.w,l.h);c.restore()}c.drawImage(ink,0,0);out.toBlob(blob=>{if(!blob){status('PNG作成に失敗しました');return}if(downloadUrl)URL.revokeObjectURL(downloadUrl);downloadUrl=URL.createObjectURL(blob);const a=$('downloadLink');a.href=downloadUrl;a.download='oshiclock.png';a.style.display='inline-block';a.click();status('PNGを保存しました')},'image/png')}catch(err){status('出力に失敗しました')}};
 async function loadVideoBg(file){try{status('動画読込中...');if(gifTimer){clearTimeout(gifTimer);gifTimer=null;}gifFrames=[];gifDelays=[];gifIndex=0;gifName='';stopBgVideo();const url=URL.createObjectURL(file);const vid=document.createElement('video');vid.src=url;vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload='auto';await new Promise((res,rej)=>{vid.onloadedmetadata=res;vid.onerror=()=>rej(new Error('動画のデコードに失敗しました'));});bgVideo=vid;bgVideoUrl=url;bgVideoName=file.name;$('gifInfo').textContent='動画: '+bgVideoName+' ('+(vid.videoWidth||0)+'×'+(vid.videoHeight||0)+')';const onFrame=()=>{if(!bgVideo)return;render();bgVideoRaf=requestAnimationFrame(onFrame);};await vid.play().catch(()=>{});bgVideoRaf=requestAnimationFrame(onFrame);render();status('動画を背景に読み込みました');}catch(err){stopBgVideo();status('動画読込失敗: '+(err&&err.message?err.message:String(err)));}}async function loadGif(file){if(typeof ImageDecoder==='undefined'){status('非対応ブラウザです');return}try{status('GIF読込中...');stopBgVideo();const decoder=new ImageDecoder({data:await file.arrayBuffer(),type:'image/gif'});await decoder.tracks.ready;const count=Math.min(decoder.tracks.selectedTrack.frameCount||1,100),frames=[],delays=[];for(let i=0;i<count;i++){const res=await decoder.decode({frameIndex:i,completeFramesOnly:true}),fr=res.image,cv=document.createElement('canvas');cv.width=fr.displayWidth;cv.height=fr.displayHeight;cv.getContext('2d').drawImage(fr,0,0);frames.push(cv);delays.push(Math.max(20,Math.round((fr.duration||100000)/1000)));fr.close()}decoder.close();gifFrames=frames;gifDelays=delays;gifIndex=0;gifName=file.name;$('gifInfo').textContent=gifName+' ('+count+'フレーム)';if(gifTimer)clearTimeout(gifTimer);function tick(){if(!gifFrames.length)return;gifIndex=(gifIndex+1)%gifFrames.length;render();gifTimer=setTimeout(tick,gifDelays[gifIndex]||100)}gifTimer=setTimeout(tick,gifDelays[0]||100);render();status('GIFを読み込みました')}catch(err){status('GIF読込失敗: '+(err.message||String(err)))}}
 $('gifFile').addEventListener('change',e=>{const f=e.target.files[0];if(f){const isVid=(f.type&&f.type.startsWith('video/'))||/\.(mp4|webm|mov|m4v)$/i.test(f.name);if(isVid)loadVideoBg(f);else loadGif(f);}e.target.value=''});
@@ -4139,6 +4132,25 @@ try{
     setActiveInteractionMode(v){ activeInteractionMode = v; },
     get imageMoveLocked(){ return Boolean(imageMoveLocked); },
     set imageMoveLocked(v){ imageMoveLocked = Boolean(v); },
+    cancelPendingTouchInk(){
+      const pending = window.__pendingTouchInk;
+      if(!pending) return;
+      window.__pendingTouchInk = null;
+      try{
+        if(pending.hasUndoSnapshot && inkHistory.length > 0){
+          syncInk();
+          inkCtx.putImageData(inkHistory.pop(), 0, 0);
+        }
+        if(pending.hasHistSnapshot && hist.length > 0){
+          hist.pop();
+          syncUndo();
+        }
+      }catch(_){}
+      inkPointer = null;
+      inkLast = null;
+      inkLastWidth = null;
+      try{ render(); }catch(_){}
+    },
     clearActiveGestures(){
       drag = null;
       inkPointer = null;
@@ -4633,7 +4645,7 @@ try{
       if(getActiveMode()==='pinch'){
         setActiveMode(null);
       }
-      window.__oshiPinchActive = false;releaseInteraction('pinch');
+      releaseInteraction('pinch');
 
       if(commitZoom){
         const optValue=String(targetZoom);
@@ -4680,12 +4692,15 @@ try{
       if(e.touches.length>=2){
         if(e.cancelable)e.preventDefault();
         e.stopPropagation();
-        // 描画・ドラッグ・スクロールを確実に解除し、ピンチを最優先で開始
+        // 描画・ドラッグ・スクロールを確実に解除し、ピンチを最優先で開始（直前の1本指タッチ描画も巻き戻す）
+        if(window.__oshiBridge && typeof window.__oshiBridge.cancelPendingTouchInk === 'function'){
+          window.__oshiBridge.cancelPendingTouchInk();
+        }
         if(window.__oshiBridge && typeof window.__oshiBridge.clearActiveGestures === 'function'){
           window.__oshiBridge.clearActiveGestures();
         }
 
-        window.__oshiPinchActive = true;setActiveMode('pinch');
+        setActiveMode('pinch');
         panActive=false;
         pinchStartDist=Math.max(10,dist(e.touches[0],e.touches[1]));
         pinchStartZoom=Number(zoomSelect.value)||0.5;
@@ -5059,5 +5074,46 @@ try{
   window.addEventListener('resize', syncDrawerInteractivity);
 })();
 </script>
+
+<script>
+(function(){
+  const previewPanel = document.querySelector('.preview-panel');
+  const stage = document.querySelector('.stage');
+  const drawMode = document.getElementById('drawMode');
+  if(!previewPanel || !stage || !drawMode) return;
+
+  let badge = document.getElementById('penModeOverlay');
+  if(!badge){
+    badge = document.createElement('div');
+    badge.id = 'penModeOverlay';
+    badge.className = 'pen-mode-overlay';
+    badge.setAttribute('aria-live', 'polite');
+    badge.textContent = '手書きペンモード';
+    previewPanel.appendChild(badge);
+  }
+
+  function positionPenBadge(){
+    if(!badge || !stage) return;
+    badge.style.top = (stage.offsetTop + 10) + 'px';
+    badge.style.left = (stage.offsetLeft + 10) + 'px';
+  }
+
+  function syncPenModeOverlay(){
+    const active = Boolean(drawMode.checked);
+    badge.classList.toggle('is-visible', active);
+    if(active) positionPenBadge();
+  }
+
+  window.__syncPenModeOverlay = syncPenModeOverlay;
+  drawMode.addEventListener('change', syncPenModeOverlay);
+  window.addEventListener('resize', positionPenBadge);
+  if(typeof ResizeObserver !== 'undefined'){
+    const ro = new ResizeObserver(positionPenBadge);
+    ro.observe(stage);
+  }
+  syncPenModeOverlay();
+})();
+</script>
+
 </body>
 </html>
