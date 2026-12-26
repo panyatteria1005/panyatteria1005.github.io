@@ -1618,21 +1618,17 @@ a.fold-mini-btn[aria-disabled="true"],
   .banner-share-btn{width:72px !important;min-height:40px !important;font-size:10px !important;padding:3px 5px !important;border-radius:12px !important;height:40px !important;white-space:nowrap !important}
   :root{--mobile-drawer-w:min(84vw,344px);--mobile-right-drawer-w:min(92vw,420px)}
   .preview-panel .stage canvas{max-width:none !important;max-height:none;margin:auto;flex-shrink:0;touch-action:none !important}
-  /* 左ドロワー（スマホ版のみ：未選択メニューは背景100%透明、選択中メニューは背景70%透明） */ body.mobile-left-drawer-open aside.panel, body.mobile-left-drawer-open.output-preview-mode aside.panel, aside.panel{position:fixed !important;top:0 !important;left:0 !important;bottom:0 !important;z-index:1200 !important;width:var(--mobile-drawer-w) !important;height:100dvh !important;overflow-y:auto !important;border-radius:0 18px 18px 0 !important;background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background-image:none !important;filter:none !important;border:2px solid rgba(126,201,230,.55) !important;color:#0c3554 !important;box-shadow:none !important}
+  /* 左ドロワー（半透明でキャンバスが透ける） */ body.mobile-left-drawer-open aside.panel, body.mobile-left-drawer-open.output-preview-mode aside.panel, aside.panel{position:fixed !important;top:0 !important;left:0 !important;bottom:0 !important;z-index:1200 !important;width:var(--mobile-drawer-w) !important;height:100dvh !important;overflow-y:auto !important;border-radius:0 18px 18px 0 !important;background:rgba(255,255,255,.10) !important;backdrop-filter:blur(4px) !important;-webkit-backdrop-filter:blur(4px) !important;background-image:none !important;filter:none !important;border:2px solid rgba(126,201,230,.85) !important;color:#0c3554 !important;box-shadow:10px 0 32px rgba(0,38,72,.18) !important}
   aside.panel{transform:translateX(-100%) !important;visibility:hidden;pointer-events:none !important;transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s}
   body.mobile-left-drawer-open aside.panel{transform:translateX(0) !important;visibility:visible !important;pointer-events:auto !important;transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s}
-  aside.panel .setting-group, body.output-preview-mode aside.panel .setting-group{background:transparent !important;border-color:rgba(191,232,247,.55) !important}
-  aside.panel .setting-group:not([open]), body.output-preview-mode aside.panel .setting-group:not([open]){background:transparent !important;opacity:0.45 !important;transition:opacity .18s ease !important}
-  aside.panel .setting-group:not([open])>summary, body.output-preview-mode aside.panel .setting-group:not([open])>summary{background:transparent !important;color:#073b5c !important;border:1px solid rgba(126,201,230,.55) !important;border-radius:14px !important}
-  aside.panel .setting-group[open], body.output-preview-mode aside.panel .setting-group[open]{background:rgba(244,252,255,0.30) !important;opacity:1 !important;transition:opacity .18s ease !important}
-  aside.panel .setting-group[open]>summary, body.output-preview-mode aside.panel .setting-group[open]>summary{background:linear-gradient(90deg,rgba(0,82,130,0.30),rgba(0,121,184,0.30)) !important;color:#ffffff !important}
-  aside.panel .setting-content, body.output-preview-mode aside.panel .setting-content{background:rgba(255,255,255,0.30) !important;color:#0c3554 !important}
-  aside.panel .color-settings, body.output-preview-mode aside.panel .color-settings{background:rgba(247,253,255,0.30) !important;border-color:rgba(191,232,247,.65) !important}
-  aside.panel .color-settings:not([open]) summary, body.output-preview-mode aside.panel .color-settings:not([open]) summary{background:transparent !important;color:#073b5c !important}
-  aside.panel .color-settings[open] summary, body.output-preview-mode aside.panel .color-settings[open] summary{background:rgba(0,121,184,0.30) !important;color:#ffffff !important}
-  aside.panel .color-body, body.output-preview-mode aside.panel .color-body{background:rgba(255,255,255,0.30) !important}
-  aside.panel .layers li, body.output-preview-mode aside.panel .layers li{background:rgba(247,253,255,0.30) !important;border-color:rgba(198,235,248,.75) !important;color:#0c3554 !important}
-  aside.panel input[type=number], aside.panel input[type=text], aside.panel select, body.output-preview-mode aside.panel input[type=number], body.output-preview-mode aside.panel input[type=text], body.output-preview-mode aside.panel select{background:rgba(245,252,255,0.30) !important;color:#0c3554 !important;border-color:#aedcf0 !important}
+  aside.panel .setting-group, body.output-preview-mode aside.panel .setting-group{background:rgba(244,252,255,.76) !important;border-color:rgba(191,232,247,.85) !important}
+  aside.panel .setting-group:not([open]), body.output-preview-mode aside.panel .setting-group:not([open]){opacity:0.2 !important;transition:opacity .18s ease !important}
+  aside.panel .setting-group[open], body.output-preview-mode aside.panel .setting-group[open]{opacity:1 !important;transition:opacity .18s ease !important}
+  aside.panel .setting-group>summary, body.output-preview-mode aside.panel .setting-group>summary{background:linear-gradient(90deg,rgba(224,246,255,.88),rgba(238,250,255,.88)) !important;color:#073b5c !important}
+  aside.panel .setting-group[open]>summary, body.output-preview-mode aside.panel .setting-group[open]>summary{background:linear-gradient(90deg,rgba(0,82,130,.9),rgba(0,121,184,.9)) !important;color:#ffffff !important}
+  aside.panel .setting-content, body.output-preview-mode aside.panel .setting-content{background:rgba(255,255,255,.72) !important;color:#0c3554 !important}
+  aside.panel .layers li, body.output-preview-mode aside.panel .layers li{background:rgba(247,253,255,.82) !important;border-color:rgba(198,235,248,.85) !important;color:#0c3554 !important}
+  aside.panel input[type=number], aside.panel input[type=text], aside.panel select, body.output-preview-mode aside.panel input[type=number], body.output-preview-mode aside.panel input[type=text], body.output-preview-mode aside.panel select{background:rgba(245,252,255,.88) !important;color:#0c3554 !important;border-color:#aedcf0 !important}
   /* 右ドロワー：プレビューメニュー（半透明＋画面内に収める） */ .preview-panel .toolbar{position:fixed !important;top:48px;right:34px;z-index:1206 !important;width:min(82vw,340px) !important;max-width:calc(100vw - 76px) !important;max-height:calc(100dvh - 156px);overflow-y:auto;flex-direction:column !important;align-items:stretch !important;gap:10px !important;margin-bottom:0;padding:14px !important;border-radius:18px !important;background:rgba(255,255,255,.78) !important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid rgba(126,201,230,.85) !important;box-shadow:-8px 8px 28px rgba(0,48,84,.2) !important;transform:translateX(calc(100% + 48px)) !important;visibility:hidden;pointer-events:none !important;transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s}
   body.mobile-right-drawer-open .preview-panel .toolbar{transform:translateX(0) !important;visibility:visible !important;pointer-events:auto !important;transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s}
   .preview-panel .toolbar .zoom-control{margin-left:0;width:100%;justify-content:space-between;background:rgba(255,255,255,.82)}
@@ -1758,6 +1754,125 @@ a.fold-mini-btn[aria-disabled="true"],
     width: 100% !important;
     min-width: 0 !important;
   }
+
+  /* --- v4.1: Mobile left menu transparency & global transparent toggle --- */
+  aside.panel .setting-group:not([open]),
+  body.output-preview-mode aside.panel .setting-group:not([open]){
+    opacity:1 !important;
+    background:transparent !important;
+    border-color:transparent !important;
+    box-shadow:none !important;
+  }
+  aside.panel .setting-group:not([open])>summary,
+  body.output-preview-mode aside.panel .setting-group:not([open])>summary{
+    background:transparent !important;
+    border:none !important;
+    box-shadow:none !important;
+  }
+  aside.panel .setting-group[open],
+  body.output-preview-mode aside.panel .setting-group[open]{
+    opacity:1 !important;
+    background:rgba(244,252,255,0.6) !important;
+    border-color:rgba(191,232,247,0.6) !important;
+  }
+  aside.panel .setting-group[open]>summary,
+  body.output-preview-mode aside.panel .setting-group[open]>summary{
+    background:linear-gradient(90deg,rgba(0,82,130,0.6),rgba(0,121,184,0.6)) !important;
+    color:#ffffff !important;
+  }
+  aside.panel .setting-group[open]>.setting-content,
+  body.output-preview-mode aside.panel .setting-group[open]>.setting-content{
+    background:rgba(255,255,255,0.6) !important;
+  }
+
+  .mobile-transparent-btn{
+    position:fixed;
+    top:calc(8px + env(safe-area-inset-top));
+    right:10px;
+    z-index:1350;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:56px;
+    height:34px;
+    min-height:34px !important;
+    padding:0 12px !important;
+    border-radius:999px !important;
+    border:2px solid #9aa4ad !important;
+    background:linear-gradient(180deg,#8c96a0,#6c7680) !important;
+    color:#ffffff !important;
+    font-family:"Kiwi Maru","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+    font-size:12px !important;
+    font-weight:900 !important;
+    letter-spacing:.05em;
+    line-height:1;
+    box-shadow:0 4px 12px rgba(0,25,45,.28) !important;
+    cursor:pointer;
+    touch-action:manipulation;
+    transition:box-shadow .18s ease,filter .18s ease,transform .12s ease,background .18s ease,border-color .18s ease;
+  }
+  .mobile-transparent-btn.is-glowing{
+    background:linear-gradient(180deg,#b8c4cf,#8896a3) !important;
+    border-color:#ffffff !important;
+    color:#ffffff !important;
+    box-shadow:
+      0 0 12px rgba(255,255,255,0.98),
+      0 0 24px rgba(175,230,255,0.95),
+      0 0 40px rgba(120,210,255,0.85) !important;
+    filter:brightness(1.12);
+  }
+
+  body.mobile-menus-transparent aside.panel,
+  body.mobile-menus-transparent.output-preview-mode aside.panel,
+  body.mobile-menus-transparent aside.panel *,
+  body.mobile-menus-transparent .preview-panel .toolbar,
+  body.mobile-menus-transparent.output-preview-mode .preview-panel .toolbar,
+  body.mobile-menus-transparent .preview-panel .toolbar *,
+  body.mobile-menus-transparent .quick-actions,
+  body.mobile-menus-transparent.output-preview-mode .quick-actions,
+  body.mobile-menus-transparent .quick-actions *{
+    background:transparent !important;
+    background-color:transparent !important;
+    background-image:none !important;
+    color:transparent !important;
+    -webkit-text-fill-color:transparent !important;
+    border-color:transparent !important;
+    box-shadow:none !important;
+    text-shadow:none !important;
+    backdrop-filter:none !important;
+    -webkit-backdrop-filter:none !important;
+  }
+  body.mobile-menus-transparent aside.panel svg,
+  body.mobile-menus-transparent .preview-panel .toolbar svg,
+  body.mobile-menus-transparent .quick-actions svg{
+    opacity:0 !important;
+  }
+  body.mobile-menus-transparent aside.panel input,
+  body.mobile-menus-transparent aside.panel select,
+  body.mobile-menus-transparent .preview-panel .toolbar select,
+  body.mobile-menus-transparent .preview-panel .toolbar input{
+    opacity:0 !important;
+  }
+  body.mobile-menus-transparent .mobile-index-tab,
+  body.mobile-menus-transparent .mobile-right-tab,
+  body.mobile-menus-transparent .mobile-bottom-tab{
+    background:transparent !important;
+    color:transparent !important;
+    -webkit-text-fill-color:transparent !important;
+    border-color:transparent !important;
+    box-shadow:none !important;
+    text-shadow:none !important;
+  }
+  body.mobile-menus-transparent .mobile-index-tab::before,
+  body.mobile-menus-transparent .mobile-index-tab::after,
+  body.mobile-menus-transparent .mobile-right-tab::before,
+  body.mobile-menus-transparent .mobile-right-tab::after,
+  body.mobile-menus-transparent .mobile-bottom-tab::before,
+  body.mobile-menus-transparent .mobile-bottom-tab::after{
+    color:transparent !important;
+    -webkit-text-fill-color:transparent !important;
+  }
+
   /* --- mobile drawer stacking context fix (<=800px only) --- */
   main {
     position: static !important;
@@ -6256,6 +6371,49 @@ try{
     new MutationObserver(refreshEstimate).observe(sizeLabel, { childList: true, characterData: true, subtree: true });
   }
   refreshEstimate();
+})();
+</script>
+
+
+<script id="mobileTransparentToggleScript">
+(function(){
+  const mq = window.matchMedia('(max-width:800px)');
+  const BTN_ID = 'mobileTransparentBtn';
+  let isTransparent = false;
+
+  function ensureBtn(){
+    let btn = document.getElementById(BTN_ID);
+    if(!btn){
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = BTN_ID;
+      btn.className = 'mobile-transparent-btn';
+      btn.textContent = '透明';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', 'メニューをすべて透明にする');
+      btn.addEventListener('click', function(e){
+        e.stopPropagation();
+        isTransparent = !isTransparent;
+        syncState();
+      });
+      document.body.appendChild(btn);
+    }
+    return btn;
+  }
+
+  function syncState(){
+    const btn = ensureBtn();
+    const active = mq.matches && isTransparent;
+    document.body.classList.toggle('mobile-menus-transparent', active);
+    btn.style.display = mq.matches ? 'inline-flex' : 'none';
+    btn.classList.toggle('is-glowing', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+
+  ensureBtn();
+  syncState();
+  if(mq.addEventListener) mq.addEventListener('change', syncState);
+  window.addEventListener('resize', syncState, { passive: true });
 })();
 </script>
 
