@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v4_audit_verified">
+<html lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v4_audit_verified" data-canvas-quick-fix="v3_flex_wrap">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1720,6 +1720,19 @@ a.fold-mini-btn[aria-disabled="true"],
     color:#525e6a !important;
   }
 
+  /* --- v3: Canvas preset explicit block layout + horizontal writing-mode (<=800px only) --- */
+  #secCanvas .preset-field-label {
+    display: block !important;
+    width: 100% !important;
+    writing-mode: horizontal-tb !important;
+    text-orientation: mixed !important;
+    line-height: 1.5 !important;
+  }
+  #secCanvas .preset-field-label select#preset {
+    display: block !important;
+    width: 100% !important;
+    margin-top: 6px !important;
+  }
   /* --- mobile drawer stacking context fix (<=800px only) --- */
   main {
     position: static !important;
@@ -1897,7 +1910,7 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
           <label>背景色 <input id="bgcolor" type="color" value="#ffffff" disabled></label>
         </div>
         <div class="row">
-          <label>サイズのプリセット <select id="preset">
+          <label class="preset-field-label">サイズのプリセット <select id="preset">
             <option value="custom">カスタム</option>
             <option value="1080x1920">スマホ縦 9:16（1080 × 1920）</option>
             <option value="1920x1080">スマホ横 16:9（1920 × 1080）</option>
@@ -2350,6 +2363,20 @@ quickBtns.forEach(btn=>{
     const targetId=btn.dataset.target;
     const subId=btn.dataset.sub||'';
     openOnlySection(targetId,subId);
+    if(window.matchMedia && window.matchMedia('(max-width:800px)').matches){
+      if(window.__oshiMobileDrawer && typeof window.__oshiMobileDrawer.openLeftAndCloseQuick === 'function'){
+        window.__oshiMobileDrawer.openLeftAndCloseQuick();
+      }else{
+        document.body.classList.add('mobile-left-drawer-open');
+        document.body.classList.remove('mobile-bottom-drawer-open','mobile-right-drawer-open');
+      }
+      requestAnimationFrame(()=>{
+        const secEl=$(targetId);
+        if(secEl && typeof secEl.scrollIntoView === 'function'){
+          secEl.scrollIntoView({block:'nearest',behavior:'auto'});
+        }
+      });
+    }
     quickBtns.forEach(b=>{
       if(b.dataset.action==='toggle-pen'){syncPenQuickBtn();return;}
       b.classList.toggle('is-active',b===btn);
@@ -4304,6 +4331,18 @@ try{
     state[which]=next;
     syncClasses();
   }
+  window.__oshiMobileDrawer = {
+    openLeftAndCloseQuick: function(){
+      if(!mq.matches) return false;
+      state={left:true,right:false,bottom:false};
+      syncClasses();
+      return true;
+    },
+    closeAll: function(){
+      state={left:false,right:false,bottom:false};
+      syncClasses();
+    }
+  };
 
   leftTab.addEventListener('click',e=>{e.stopPropagation();toggleDrawer('left');});
   rightTab.addEventListener('click',e=>{e.stopPropagation();toggleDrawer('right');});
