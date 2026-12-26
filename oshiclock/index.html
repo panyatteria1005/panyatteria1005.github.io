@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v4_audit_verified" data-canvas-quick-fix="v3_flex_wrap">
+<html lang="ja" data-hover-variant="v1_standard" data-menu-close-variant="v4_audit_verified" data-canvas-quick-fix="v1_clean_stack">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1546,6 +1546,7 @@ body.output-preview-mode .banner-share-btn{
 .header-fold-bar{
   display:none;
 }
+.fold-undo-btn{display:none;}
 
 /* --- Header/Banner compact fold & share/author/BOOTH refinements --- */
 .banner-share-btn .share-label{
@@ -1674,6 +1675,27 @@ a.fold-mini-btn[aria-disabled="true"],
   #clockCanvasFitBtn[aria-pressed="true"] .fit-btn-state{background:#007fb8;color:#ffffff}
   .header-fold-bar{display:flex;align-items:center;gap:6px;padding:0 10px 4px;margin-top:-1px}
   .header-fold-bar .header-fold-tab{margin:0;flex:0 0 auto;width:auto;min-width:96px}
+  .header-fold-bar .fold-undo-btn{
+    display:inline-flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:36px !important;
+    height:36px !important;
+    min-width:36px !important;
+    min-height:36px !important;
+    padding:0 !important;
+    margin:0 !important;
+    border-radius:50% !important;
+    font-size:9px !important;
+    font-weight:800 !important;
+    line-height:1.05 !important;
+    text-align:center !important;
+    flex:0 0 auto !important;
+    box-shadow:0 2px 6px rgba(0,78,124,.18) !important;
+    touch-action:manipulation;
+  }
+  .header-fold-bar .fold-undo-btn span{display:block;line-height:1.05;}
   .fold-mini-actions{display:none;align-items:center;gap:6px;margin-left:auto}
   .top-sticky.fold-stage-2 .fold-mini-actions{display:inline-flex}
   .fold-mini-btn{display:inline-flex;align-items:center;justify-content:center;height:24px;min-height:24px !important;padding:0 8px !important;border-radius:6px !important;border:1.5px solid #7ec9e6 !important;background:rgba(255,255,255,.95) !important;color:#005282 !important;font-family:"Kiwi Maru","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-size:10px !important;font-weight:800 !important;line-height:1 !important;text-decoration:none;white-space:nowrap;box-shadow:0 2px 6px rgba(0,78,124,.14) !important}
@@ -1720,18 +1742,19 @@ a.fold-mini-btn[aria-disabled="true"],
     color:#525e6a !important;
   }
 
-  /* --- v3: Canvas preset explicit block layout + horizontal writing-mode (<=800px only) --- */
+  /* --- v1: Canvas preset horizontal label + dropdown below (<=800px only) --- */
   #secCanvas .preset-field-label {
-    display: block !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
     width: 100% !important;
     writing-mode: horizontal-tb !important;
-    text-orientation: mixed !important;
-    line-height: 1.5 !important;
+    white-space: normal !important;
   }
   #secCanvas .preset-field-label select#preset {
-    display: block !important;
     width: 100% !important;
-    margin-top: 6px !important;
+    min-width: 0 !important;
   }
   /* --- mobile drawer stacking context fix (<=800px only) --- */
   main {
@@ -1878,6 +1901,7 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
 </div>
 <div class="header-fold-bar">
   <button type="button" class="header-fold-tab" id="headerFoldTab" aria-label="ヘッダーとバナーを折りたたむ" aria-expanded="true" title="1回目：Xの素材リンクを折りたたむ / 2回目：バナーも折りたたむ / 3回目：戻す">▾ 折りたたむ</button>
+  <button type="button" id="foldUndoBtn" class="secondary fold-undo-btn" disabled aria-disabled="true" aria-label="戻す (Ctrl+Z)" title="元に戻す"><span>↩</span><span>戻す</span></button>
   <div class="fold-mini-actions" id="foldMiniActions">
     <a class="fold-mini-btn is-author" href="https://x.com/panyatteria" target="_blank" rel="noopener noreferrer" data-preview-img="https://booth.pximg.net/fe95c5a0-10dc-4214-8217-f9340bd4f8ba/i/8890036/9d7a1876-1456-4de4-a48b-bd84afc99160.jpg" data-preview-label="@Panyatteria / 作者X">作者（X）</a>
     <button type="button" class="fold-mini-btn is-share js-share-site-btn" id="foldShareBtn">シェア</button>
@@ -2395,9 +2419,10 @@ syncPenQuickBtn();
 
 function copyInk(){syncInk();const c=document.createElement('canvas');c.width=ink.width;c.height=ink.height;c.getContext('2d').drawImage(ink,0,0);return c}
 function save(){try{hist.push({layers:layers.map(l=>({...l})),folders:folders.map(f=>({collapsed:false,...f})),folderSeq,selected,canvasW,canvasH,seq,transparent:$('transparent').checked,bgcolor:$('bgcolor').value,ink:copyInk()});if(hist.length>20)hist.shift();syncUndo()}catch(e){}}
-function syncUndo(){$('undoBtn').disabled=!hist.length}
+function syncUndo(){const dis=!hist.length;$('undoBtn').disabled=dis;const fb=$('foldUndoBtn');if(fb){fb.disabled=dis;fb.setAttribute('aria-disabled',String(dis));}}
 function undo(){if(!hist.length){status('戻せる操作がありません');return}const s=hist.pop();layers=s.layers.map(l=>({...l}));folders=s.folders.map(f=>({collapsed:false,...f}));folderSeq=s.folderSeq;selected=s.selected;canvasW=s.canvasW;canvasH=s.canvasH;seq=s.seq;$('cw').value=canvasW;$('ch').value=canvasH;$('transparent').checked=s.transparent;$('bgcolor').disabled=s.transparent;$('bgcolor').value=s.bgcolor;ink.width=canvasW;ink.height=canvasH;inkCtx=ink.getContext('2d');inkCtx.clearRect(0,0,ink.width,ink.height);if(s.ink&&s.ink.width&&s.ink.height)inkCtx.drawImage(s.ink,0,0);syncUndo();update();status('元に戻しました')}
 $('undoBtn').onclick=undo;
+if($('foldUndoBtn'))$('foldUndoBtn').onclick=undo;
 let clockCanvasFitEnabled=false,prevCanvasSize=null;
 let clockImageFitEnabled=false,prevLayerRect=null;
 function syncClockFitAvailability(){
