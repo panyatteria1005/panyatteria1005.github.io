@@ -7319,5 +7319,76 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
 })();
 </script>
 
+
+<script id="mobileEyedropperCloseMenuScript">
+(function(){
+  'use strict';
+  const mq = window.matchMedia('(max-width:800px)');
+
+  function closeAllMobileMenus(){
+    if(!mq.matches) return;
+    if(window.__oshiMobileDrawer && typeof window.__oshiMobileDrawer.closeAll === 'function'){
+      window.__oshiMobileDrawer.closeAll();
+    }else{
+      document.body.classList.remove(
+        'mobile-left-drawer-open',
+        'mobile-right-drawer-open',
+        'mobile-bottom-drawer-open'
+      );
+      const backdrop = document.getElementById('mobileDrawerBackdrop');
+      if(backdrop){
+        backdrop.style.display = 'none';
+        backdrop.style.opacity = '0';
+        backdrop.style.pointerEvents = 'none';
+      }
+    }
+  }
+
+  // Expose helper for custom eyedropper flows
+  window.__closeMobileMenusForEyedropper = closeAllMobileMenus;
+
+  // Wrap EyeDropper API if supported by the browser so opening it always closes mobile menus
+  if(typeof window.EyeDropper === 'function' && !window.EyeDropper.__oshiWrapped){
+    const OriginalEyeDropper = window.EyeDropper;
+    function WrappedEyeDropper(){
+      const instance = new OriginalEyeDropper();
+      const origOpen = instance.open.bind(instance);
+      instance.open = function(options){
+        closeAllMobileMenus();
+        return origOpen(options);
+      };
+      return instance;
+    }
+    WrappedEyeDropper.prototype = OriginalEyeDropper.prototype;
+    WrappedEyeDropper.__oshiWrapped = true;
+    window.EyeDropper = WrappedEyeDropper;
+  }
+
+  function isEyedropperTrigger(target){
+    if(!target || !target.closest) return false;
+    // Standard color pickers (which include the OS/browser eyedropper on mobile/desktop)
+    const colorInput = target.closest('input[type="color"], #penColor, #bgcolor');
+    if(colorInput && !colorInput.disabled) return true;
+    // Explicit eyedropper buttons/controls (if present or added)
+    const customBtn = target.closest('[data-eyedropper], .eyedropper-btn, [id*="eyedropper" i], [id*="spoit" i]');
+    if(customBtn && !customBtn.disabled) return true;
+    const btn = target.closest('button');
+    if(btn && !btn.disabled && (btn.textContent || '').includes('スポイト')) return true;
+    return false;
+  }
+
+  function onTrigger(e){
+    if(!mq.matches) return;
+    if(isEyedropperTrigger(e.target)){
+      closeAllMobileMenus();
+    }
+  }
+
+  document.addEventListener('pointerdown', onTrigger, true);
+  document.addEventListener('click', onTrigger, true);
+  document.addEventListener('focusin', onTrigger, true);
+})();
+</script>
+
 </body>
 </html>
