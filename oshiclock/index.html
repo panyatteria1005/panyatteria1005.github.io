@@ -2260,6 +2260,20 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
     }
   }
 
+  /* スポイト状態中はメニューを「非表示（透明＋操作不可）」にし、選択後に復帰させる */
+  body.mobile-eyedropper-hidden aside.panel,
+  body.mobile-eyedropper-hidden .preview-panel .toolbar,
+  body.mobile-eyedropper-hidden .quick-actions,
+  body.mobile-eyedropper-hidden .mobile-index-tab,
+  body.mobile-eyedropper-hidden .mobile-right-tab,
+  body.mobile-eyedropper-hidden .mobile-bottom-tab,
+  body.mobile-eyedropper-hidden .header-fold-bar,
+  body.mobile-eyedropper-hidden .top-sticky {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity 0.16s ease !important;
+  }
+
   /* メニュー全非表示モード（左メニュー・プレビューメニュー・クイックメニューと中の全要素を完全透明化） */
   body.mobile-menus-hidden aside.panel,
   body.mobile-menus-hidden aside.panel *,
@@ -7325,7 +7339,8 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
   'use strict';
   const mq = window.matchMedia('(max-width:800px)');
 
-  // メニューを閉じた後に元のドロワー状態へ戻せるよう保持
+  let eyedropperActive = false;
+  let reopenGuardUntil = 0;
   let savedDrawerState = null;
 
   function captureDrawerState(){
@@ -7336,12 +7351,8 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
     };
   }
 
-  function restoreDrawerState(){
-    if(!mq.matches || !savedDrawerState) return;
-    const st = savedDrawerState;
-    savedDrawerState = null;
-    if(!st.left && !st.right && !st.bottom) return;
-
+  function applyDrawerState(st){
+    if(!st) return;
     if(st.left && window.__oshiMobileDrawer && typeof window.__oshiMobileDrawer.openLeftAndCloseQuick === 'function'){
       window.__oshiMobileDrawer.openLeftAndCloseQuick();
     }else if(st.right && window.__oshiMobileDrawer && typeof window.__oshiMobileDrawer.openRightOnly === 'function'){
@@ -7353,12 +7364,14 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
     }
   }
 
-  function closeAllMobileMenus(){
+  function hideMenusForEyedropper(){
     if(!mq.matches) return;
     const cur = captureDrawerState();
     if(cur.left || cur.right || cur.bottom){
       savedDrawerState = cur;
     }
+    eyedropperActive = true;
+    document.body.classList.add('mobile-eyedropper-hidden');
     if(window.__oshiMobileDrawer && typeof window.__oshiMobileDrawer.closeAll === 'function'){
       window.__oshiMobileDrawer.closeAll();
     }else{
@@ -7376,20 +7389,34 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
     }
   }
 
-  // スポイト状態になった時だけメニューを閉じるヘルパー
-  window.__closeMobileMenusForEyedropper = closeAllMobileMenus;
-  window.__restoreMobileMenusAfterEyedropper = restoreDrawerState;
+  function showMenusAfterEyedropper(restoreState){
+    eyedropperActive = false;
+    reopenGuardUntil = Date.now() + 900;
+    document.body.classList.remove('mobile-eyedropper-hidden');
+    if(restoreState && savedDrawerState){
+      const st = savedDrawerState;
+      savedDrawerState = null;
+      requestAnimationFrame(()=>{
+        if(mq.matches) applyDrawerState(st);
+      });
+    }else{
+      savedDrawerState = null;
+    }
+  }
 
-  // Web EyeDropper API が実際に起動（open()）された時のみメニューを閉じる
+  window.__closeMobileMenusForEyedropper = hideMenusForEyedropper;
+  window.__restoreMobileMenusAfterEyedropper = function(){ showMenusAfterEyedropper(true); };
+
+  // Web EyeDropper API が起動された時のみ非表示 → 完了後に復帰
   if(typeof window.EyeDropper === 'function' && !window.EyeDropper.__oshiWrapped){
     const OriginalEyeDropper = window.EyeDropper;
     function WrappedEyeDropper(){
       const instance = new OriginalEyeDropper();
       const origOpen = instance.open.bind(instance);
       instance.open = function(options){
-        closeAllMobileMenus();
+        hideMenusForEyedropper();
         return origOpen(options).finally(function(){
-          restoreDrawerState();
+          showMenusAfterEyedropper(true);
         });
       };
       return instance;
@@ -7399,8 +7426,7 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
     window.EyeDropper = WrappedEyeDropper;
   }
 
-  // 明示的なスポイト専用ボタン（[data-eyedropper] / .eyedropper-btn / 「スポイト」文言ボタン）のみ検知
-  // ※ input[type="color"]（カラーサークル段階）では閉じない
+  // 明示的なスポイト専用ボタンのみ検知
   function isExplicitEyedropperButton(target){
     if(!target || !target.closest) return false;
     const customBtn = target.closest('[data-eyedropper], .eyedropper-btn, [id*="eyedropper" i], [id*="spoit" i]');
@@ -7413,25 +7439,17 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
   function onExplicitEyedropperClick(e){
     if(!mq.matches) return;
     if(isExplicitEyedropperButton(e.target)){
-      closeAllMobileMenus();
+      hideMenusForEyedropper();
     }
   }
 
   // カラーピッカーの「スポイト状態」遷移を検知（カラーサークル段階では閉じない）
   const colorWatchers = new WeakMap();
 
-  function enterEyedropperState(reason){
-    if(!mq.matches) return;
-    closeAllMobileMenus();
-    if(typeof status === 'function' && reason){
-      try{ status(reason); }catch(_){}
-    }
-  }
-
   function attachColorPickerWatcher(input){
     if(!input || input.type !== 'color' || colorWatchers.has(input)) return;
     const watcher = {
-      active: false,
+      armed: false,
       lastValue: input.value,
       timer: null,
       cleanup: null
@@ -7439,7 +7457,7 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
     colorWatchers.set(input, watcher);
 
     function clearWatcher(){
-      watcher.active = false;
+      watcher.armed = false;
       if(watcher.timer){
         clearTimeout(watcher.timer);
         watcher.timer = null;
@@ -7450,48 +7468,83 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
       }
     }
 
-    function armEyedropperWatch(){
+    function armWatch(){
       clearWatcher();
-      watcher.active = true;
+      watcher.armed = true;
       watcher.lastValue = input.value;
 
       const onInput = ()=>{
-        if(!watcher.active) return;
+        if(!watcher.armed) return;
         if(input.value !== watcher.lastValue){
           watcher.lastValue = input.value;
-          // 実際に色がサンプリングされ始めた＝スポイト状態
-          enterEyedropperState('スポイト操作中のためメニューを閉じました');
+          if(!eyedropperActive){
+            hideMenusForEyedropper();
+            if(typeof status === 'function'){
+              try{ status('スポイト操作中のためメニューを非表示にしました'); }catch(_){}
+            }
+          }
         }
       };
+
       const onChange = ()=>{
+        const wasActive = eyedropperActive;
         clearWatcher();
-        restoreDrawerState();
+        // 選択完了後にカラーピッカーの自動再オープンを防ぐため blur で一旦確定
+        try{ input.blur(); }catch(_){}
+        showMenusAfterEyedropper(wasActive);
+        if(wasActive && typeof status === 'function'){
+          try{ status('色を選択したためメニューを表示しました'); }catch(_){}
+        }
       };
+
       const onVisibility = ()=>{
-        if(watcher.active && document.hidden){
-          enterEyedropperState('スポイト起動中のためメニューを閉じました');
+        if(!watcher.armed) return;
+        if(document.hidden){
+          hideMenusForEyedropper();
+        }else if(eyedropperActive){
+          // 画面復帰時：少し待って change が来なければ復帰
+          setTimeout(()=>{
+            if(eyedropperActive){
+              clearWatcher();
+              try{ input.blur(); }catch(_){}
+              showMenusAfterEyedropper(true);
+            }
+          }, 120);
+        }
+      };
+
+      const onFocusIn = (e)=>{
+        // 選択直後にカラーサークルがもう一度開くのをブロック
+        if(Date.now() < reopenGuardUntil && e.target === input){
+          e.preventDefault();
+          try{ input.blur(); }catch(_){}
         }
       };
 
       input.addEventListener('input', onInput);
       input.addEventListener('change', onChange);
       document.addEventListener('visibilitychange', onVisibility);
+      document.addEventListener('focusin', onFocusIn, true);
 
       watcher.cleanup = ()=>{
         input.removeEventListener('input', onInput);
         input.removeEventListener('change', onChange);
         document.removeEventListener('visibilitychange', onVisibility);
+        document.removeEventListener('focusin', onFocusIn, true);
       };
 
       watcher.timer = setTimeout(()=>{
         clearWatcher();
-      }, 2500);
+        if(eyedropperActive){
+          showMenusAfterEyedropper(true);
+        }
+      }, 4500);
     }
 
-    // クリック/フォーカス時点ではメニューを閉じない（カラーサークルを先に開かせる）
     input.addEventListener('click', ()=>{
       if(!mq.matches || input.disabled) return;
-      armEyedropperWatch();
+      if(Date.now() < reopenGuardUntil) return;
+      armWatch();
     });
   }
 
@@ -7499,7 +7552,6 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
     document.querySelectorAll('input[type="color"]').forEach(attachColorPickerWatcher);
   }
 
-  // スポイト専用ボタンのクリック時のみ閉じる（pointerdown/focusinでは閉じない）
   document.addEventListener('click', onExplicitEyedropperClick, true);
 
   if(document.readyState === 'loading'){
