@@ -2260,18 +2260,26 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
     }
   }
 
-  /* スポイト状態中はメニューを「非表示（透明＋操作不可）」にし、選択後に復帰させる */
+  /* スポイト状態中は左メニュー・クイックメニュー・プレビューメニューと関連UIを完全非表示（色が選択されるまで復帰しない） */
   body.mobile-eyedropper-hidden aside.panel,
+  body.mobile-eyedropper-hidden aside.panel *,
   body.mobile-eyedropper-hidden .preview-panel .toolbar,
+  body.mobile-eyedropper-hidden .preview-panel .toolbar *,
   body.mobile-eyedropper-hidden .quick-actions,
+  body.mobile-eyedropper-hidden .quick-actions *,
   body.mobile-eyedropper-hidden .mobile-index-tab,
   body.mobile-eyedropper-hidden .mobile-right-tab,
   body.mobile-eyedropper-hidden .mobile-bottom-tab,
   body.mobile-eyedropper-hidden .header-fold-bar,
-  body.mobile-eyedropper-hidden .top-sticky {
+  body.mobile-eyedropper-hidden .top-sticky,
+  body.mobile-eyedropper-hidden .mobile-menu-hide-btn,
+  body.mobile-eyedropper-hidden .mobile-fullscreen-png-btn,
+  body.mobile-eyedropper-hidden .mobile-drawer-backdrop {
+    display: none !important;
+    visibility: hidden !important;
     opacity: 0 !important;
     pointer-events: none !important;
-    transition: opacity 0.16s ease !important;
+    transition: none !important;
   }
 
   /* メニュー全非表示モード（左メニュー・プレビューメニュー・クイックメニューと中の全要素を完全透明化） */
@@ -7380,18 +7388,18 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
         'mobile-right-drawer-open',
         'mobile-bottom-drawer-open'
       );
-      const backdrop = document.getElementById('mobileDrawerBackdrop');
-      if(backdrop){
-        backdrop.style.display = 'none';
-        backdrop.style.opacity = '0';
-        backdrop.style.pointerEvents = 'none';
-      }
+    }
+    const backdrop = document.getElementById('mobileDrawerBackdrop');
+    if(backdrop){
+      backdrop.style.display = 'none';
+      backdrop.style.opacity = '0';
+      backdrop.style.pointerEvents = 'none';
     }
   }
 
   function showMenusAfterEyedropper(restoreState){
     eyedropperActive = false;
-    reopenGuardUntil = Date.now() + 500;
+    reopenGuardUntil = Date.now() + 400;
     document.body.classList.remove('mobile-eyedropper-hidden');
     if(restoreState && savedDrawerState){
       const st = savedDrawerState;
@@ -7406,6 +7414,7 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
 
   window.__closeMobileMenusForEyedropper = hideMenusForEyedropper;
   window.__restoreMobileMenusAfterEyedropper = function(){ showMenusAfterEyedropper(true); };
+  window.__isMobileEyedropperActive = function(){ return eyedropperActive; };
 
   if(typeof window.EyeDropper === 'function' && !window.EyeDropper.__oshiWrapped){
     const OriginalEyeDropper = window.EyeDropper;
@@ -7447,7 +7456,9 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
     if(!input || input.type !== 'color' || colorWatchers.has(input)) return;
     const watcher = {
       armed: false,
+      initialValue: input.value,
       lastValue: input.value,
+      colorPicked: false,
       settleTimer: null,
       cleanup: null
     };
@@ -7455,6 +7466,7 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
 
     function clearWatcher(){
       watcher.armed = false;
+      watcher.colorPicked = false;
       if(watcher.settleTimer){
         clearTimeout(watcher.settleTimer);
         watcher.settleTimer = null;
@@ -7479,28 +7491,35 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
     function armWatch(){
       clearWatcher();
       watcher.armed = true;
+      watcher.initialValue = input.value;
       watcher.lastValue = input.value;
+      watcher.colorPicked = false;
 
-      const scheduleFinish = (reason)=>{
+      hideMenusForEyedropper();
+      if(typeof status === 'function'){
+        try{ status('スポイト操作中のためメニューを非表示にしています（色を選択すると復帰します）'); }catch(_){}
+      }
+
+      const scheduleFinishAfterPick = (reason)=>{
         if(watcher.settleTimer) clearTimeout(watcher.settleTimer);
-        watcher.settleTimer = setTimeout(()=>finishPicker(reason), 260);
+        watcher.settleTimer = setTimeout(()=>finishPicker(reason), 220);
       };
 
       const onInput = ()=>{
         if(!watcher.armed) return;
         if(input.value !== watcher.lastValue){
           watcher.lastValue = input.value;
+          watcher.colorPicked = true;
           if(!eyedropperActive){
             hideMenusForEyedropper();
-            if(typeof status === 'function'){
-              try{ status('スポイト操作中のためメニューを非表示にしました'); }catch(_){}
-            }
           }
-          scheduleFinish('色を選択したためメニューを表示しました');
+          scheduleFinishAfterPick('色を選択したためメニューを表示しました');
         }
       };
 
       const onChange = ()=>{
+        if(!watcher.armed) return;
+        watcher.colorPicked = true;
         finishPicker('色を選択したためメニューを表示しました');
       };
 
@@ -7508,14 +7527,16 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
         if(!watcher.armed) return;
         if(document.hidden){
           hideMenusForEyedropper();
-        }else if(eyedropperActive){
-          scheduleFinish('画面復帰後にメニューを表示しました');
+        }else if(eyedropperActive && watcher.colorPicked){
+          scheduleFinishAfterPick('色を選択したためメニューを表示しました');
         }
       };
 
       const onWindowFocus = ()=>{
         if(!watcher.armed || !eyedropperActive) return;
-        scheduleFinish('画面復帰後にメニューを表示しました');
+        if(watcher.colorPicked || input.value !== watcher.initialValue){
+          scheduleFinishAfterPick('色を選択したためメニューを表示しました');
+        }
       };
 
       input.addEventListener('input', onInput);
@@ -7531,11 +7552,15 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
       };
     }
 
-    input.addEventListener('click', ()=>{
+    const onTrigger = (e)=>{
       if(!mq.matches || input.disabled) return;
       if(Date.now() < reopenGuardUntil) return;
+      if(e && e.type === 'pointerdown' && e.pointerType === 'mouse' && e.button !== 0) return;
       armWatch();
-    });
+    };
+
+    input.addEventListener('pointerdown', onTrigger, true);
+    input.addEventListener('click', onTrigger, true);
   }
 
   function scanColorPickers(){
@@ -7550,7 +7575,6 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
     scanColorPickers();
   }
 })();
-</script></script>
-
+</script>
 </body>
 </html>
