@@ -4417,15 +4417,18 @@ setInterval(()=>{if(clockTemplateStage===2)render();},15000);
     'base_clock_03.png': '基本セット３'
   };
 
-  const GITHUB_RAW_BASE = 'https://panyatteria1005.github.io/oshiclock/';
+  const BASE_SET_DIR = 'images/';
+  const GITHUB_RAW_BASE = 'https://panyatteria1005.github.io/oshiclock/' + BASE_SET_DIR;
   function resolveBaseUrl(fileName){
+    const cleanName = String(fileName || '').replace(/^\.?\/?images\//i, '');
+    const relPath = BASE_SET_DIR + cleanName;
     try{
       const loc = window.location && window.location.href ? window.location.href : '';
       if(loc && /^https?:/i.test(loc)){
-        return new URL(fileName, loc).href;
+        return new URL(relPath, loc).href;
       }
     }catch(_){}
-    return GITHUB_RAW_BASE + fileName;
+    return GITHUB_RAW_BASE + cleanName;
   }
 
   function positionCard(){
@@ -5938,7 +5941,7 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
 
 
 <div class="base-set-hover-card" id="baseSetHoverCard" role="tooltip" aria-hidden="true">
-  <img id="baseSetHoverImg" src="base_clock_01.png" alt="基本セットプレビュー">
+  <img id="baseSetHoverImg" src="images/base_clock_01.png" alt="基本セットプレビュー">
   <div class="base-set-hover-caption" id="baseSetHoverCaption">基本セット１（base_clock_01.png）</div>
 </div>
 
@@ -6056,11 +6059,13 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
   let hideTimer = null;
 
   function resolveBaseSetUrl(fileName) {
+    const cleanName = String(fileName || '').replace(/^\.?\/?images\//i, '');
+    const relPath = 'images/' + cleanName;
     try {
       const loc = window.location && window.location.href ? window.location.href : '';
-      if (loc && /^https?:/i.test(loc)) return new URL(fileName, loc).href;
+      if (loc && /^https?:/i.test(loc)) return new URL(relPath, loc).href;
     } catch (_) {}
-    return 'https://panyatteria1005.github.io/oshiclock/' + fileName;
+    return 'https://panyatteria1005.github.io/oshiclock/images/' + cleanName;
   }
   function resolvePreviewSrc(el) {
     if (!el) return '';
@@ -6925,6 +6930,392 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
     setTimeout(keepRightOpen, 150);
     setTimeout(keepRightOpen, 320);
   }, false);
+})();
+</script>
+
+
+<script id="oshiAutosaveAndBeforeUnloadScript">
+(function(){
+  'use strict';
+
+  const DB_NAME = 'oshiClockAutosaveDB';
+  const DB_VERSION = 1;
+  const STORE_NAME = 'workspace';
+  const STATE_KEY = 'latestState';
+  const SAVE_DEBOUNCE_MS = 1200;
+
+  let dbPromise = null;
+  let saveTimer = null;
+  let isRestoring = false;
+  let hasUnsavedChanges = false;
+  let lastSavedHash = '';
+
+  function openDB(){
+    if(dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      if(!('indexedDB' in window)){
+        reject(new Error('IndexedDB is not supported'));
+        return;
+      }
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = function(e){
+        const db = e.target.result;
+        if(!db.objectStoreNames.contains(STORE_NAME)){
+          db.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
+    });
+    return dbPromise;
+  }
+
+  function idbGet(key){
+    return openDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    }));
+  }
+
+  function idbPut(key, val){
+    return openDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.put(val, key);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    }));
+  }
+
+  function idbDelete(key){
+    return openDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.delete(key);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    }));
+  }
+
+  function serializeCanvasDataUrl(el){
+    if(!el) return null;
+    try{
+      if(el instanceof HTMLCanvasElement && el.width > 0 && el.height > 0){
+        return el.toDataURL('image/png');
+      }
+    }catch(_e){}
+    return null;
+  }
+
+  function serializeImageSrc(img){
+    if(!img) return null;
+    try{
+      if(typeof img.src === 'string' && img.src.startsWith('data:')) return img.src;
+      if(img.complete && img.naturalWidth > 0 && img.naturalHeight > 0){
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        return c.toDataURL('image/png');
+      }
+      if(typeof img.src === 'string' && img.src) return img.src;
+    }catch(_e){}
+    return null;
+  }
+
+  function loadImageFromSrc(src){
+    return new Promise((resolve) => {
+      if(!src){ resolve(null); return; }
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function loadCanvasFromDataUrl(dataUrl){
+    return new Promise((resolve) => {
+      if(!dataUrl){ resolve(null); return; }
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth || 1;
+        c.height = img.naturalHeight || 1;
+        c.getContext('2d').drawImage(img, 0, 0);
+        resolve(c);
+      };
+      img.onerror = () => resolve(null);
+      img.src = dataUrl;
+    });
+  }
+
+  function collectFormState(){
+    const data = {};
+    const els = document.querySelectorAll('input[id], select[id], textarea[id]');
+    els.forEach(el => {
+      if(el.type === 'file' || el.type === 'password') return;
+      if(el.type === 'checkbox' || el.type === 'radio'){
+        data[el.id] = { type: el.type, checked: !!el.checked, value: el.value };
+      }else{
+        data[el.id] = { type: el.type || el.tagName.toLowerCase(), value: el.value };
+      }
+    });
+    return data;
+  }
+
+  function applyFormState(data){
+    if(!data || typeof data !== 'object') return;
+    Object.keys(data).forEach(id => {
+      const el = document.getElementById(id);
+      if(!el) return;
+      const entry = data[id];
+      if(entry.type === 'checkbox' || entry.type === 'radio'){
+        el.checked = !!entry.checked;
+      }else if(entry.value !== undefined){
+        el.value = entry.value;
+      }
+    });
+  }
+
+  function serializeLayer(l){
+    const copy = {};
+    Object.keys(l).forEach(k => {
+      const v = l[k];
+      if(k === 'img' || k === 'canvas' || k === 'ink' || k === 'mask' || k === '_cache' || k === 'thumb' || k === 'el') return;
+      if(typeof v === 'function' || v instanceof HTMLElement || v instanceof ImageBitmap) return;
+      if(v && typeof v === 'object' && v.nodeType) return;
+      copy[k] = v;
+    });
+    if(l.img instanceof HTMLImageElement) copy._imgData = serializeImageSrc(l.img);
+    else if(l.img instanceof HTMLCanvasElement) copy._imgData = serializeCanvasDataUrl(l.img);
+    if(l.canvas instanceof HTMLCanvasElement) copy._canvasData = serializeCanvasDataUrl(l.canvas);
+    if(l.ink instanceof HTMLCanvasElement) copy._inkData = serializeCanvasDataUrl(l.ink);
+    if(l.mask instanceof HTMLCanvasElement) copy._maskData = serializeCanvasDataUrl(l.mask);
+    return copy;
+  }
+
+  async function deserializeLayer(raw){
+    const obj = {};
+    Object.keys(raw).forEach(k => {
+      if(k === '_imgData' || k === '_canvasData' || k === '_inkData' || k === '_maskData') return;
+      obj[k] = raw[k];
+    });
+    if(raw._imgData){
+      obj.img = await loadImageFromSrc(raw._imgData);
+    }
+    if(raw._canvasData){
+      obj.canvas = await loadCanvasFromDataUrl(raw._canvasData);
+    }
+    if(raw._inkData){
+      obj.ink = await loadCanvasFromDataUrl(raw._inkData);
+    }
+    if(raw._maskData){
+      obj.mask = await loadCanvasFromDataUrl(raw._maskData);
+    }
+    return obj;
+  }
+
+  function buildSnapshot(){
+    const hasGlobalLayers = (typeof layers !== 'undefined' && Array.isArray(layers));
+    const hasGlobalFolders = (typeof folders !== 'undefined' && Array.isArray(folders));
+    const payload = {
+      savedAt: Date.now(),
+      version: 1,
+      canvasW: (typeof canvasW !== 'undefined') ? canvasW : 1000,
+      canvasH: (typeof canvasH !== 'undefined') ? canvasH : 700,
+      seq: (typeof seq !== 'undefined') ? seq : 0,
+      folderSeq: (typeof folderSeq !== 'undefined') ? folderSeq : 0,
+      selected: (typeof selected !== 'undefined') ? selected : null,
+      folders: hasGlobalFolders ? folders.map(f => ({ ...f })) : [],
+      layers: hasGlobalLayers ? layers.map(serializeLayer) : [],
+      form: collectFormState()
+    };
+    return payload;
+  }
+
+  function hasMeaningfulContent(snapshot){
+    if(!snapshot) return false;
+    if(Array.isArray(snapshot.layers) && snapshot.layers.length > 0) return true;
+    if(Array.isArray(snapshot.folders) && snapshot.folders.length > 0) return true;
+    return false;
+  }
+
+  async function saveNow(reason){
+    if(isRestoring) return;
+    try{
+      const snap = buildSnapshot();
+      const quickHash = JSON.stringify({
+        c: [snap.canvasW, snap.canvasH, snap.seq, snap.folderSeq, snap.selected],
+        l: snap.layers.length,
+        f: snap.folders.length,
+        t: snap.form
+      });
+      await idbPut(STATE_KEY, snap);
+      lastSavedHash = quickHash;
+      hasUnsavedChanges = false;
+      updateAutosaveIndicator('自動保存済み ' + new Date().toLocaleTimeString('ja-JP', { hour:'2-digit', minute:'2-digit', second:'2-digit' }));
+      if(reason === 'manual' && typeof status === 'function'){
+        status('IndexedDBに自動保存しました');
+      }
+    }catch(err){
+      console.warn('[oshiAutosave] save error:', err);
+      updateAutosaveIndicator('自動保存エラー');
+    }
+  }
+
+  function scheduleSave(){
+    if(isRestoring) return;
+    hasUnsavedChanges = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { saveNow('auto'); }, SAVE_DEBOUNCE_MS);
+  }
+
+  function updateAutosaveIndicator(text){
+    const badge = document.getElementById('oshiAutosaveBadge');
+    if(badge) badge.textContent = text;
+  }
+
+  async function restoreFromDB(){
+    try{
+      const snap = await idbGet(STATE_KEY);
+      if(!snap || !hasMeaningfulContent(snap)) return false;
+
+      isRestoring = true;
+      if(typeof snap.canvasW === 'number' && typeof canvasW !== 'undefined') canvasW = snap.canvasW;
+      if(typeof snap.canvasH === 'number' && typeof canvasH !== 'undefined') canvasH = snap.canvasH;
+      if(typeof snap.seq === 'number' && typeof seq !== 'undefined') seq = snap.seq;
+      if(typeof snap.folderSeq === 'number' && typeof folderSeq !== 'undefined') folderSeq = snap.folderSeq;
+
+      applyFormState(snap.form);
+
+      if(Array.isArray(snap.folders) && typeof folders !== 'undefined'){
+        folders = snap.folders.map(f => ({ ...f }));
+      }
+      if(Array.isArray(snap.layers) && typeof layers !== 'undefined'){
+        const restored = [];
+        for(const raw of snap.layers){
+          restored.push(await deserializeLayer(raw));
+        }
+        layers = restored;
+      }
+      if(typeof selected !== 'undefined'){
+        selected = snap.selected;
+      }
+
+      if(typeof syncCanvasSize === 'function') try{ syncCanvasSize(); }catch(_e){}
+      if(typeof renderLayerList === 'function') try{ renderLayerList(); }catch(_e){}
+      if(typeof refreshLayerList === 'function') try{ refreshLayerList(); }catch(_e){}
+      if(typeof updateUI === 'function') try{ updateUI(); }catch(_e){}
+      if(typeof render === 'function') try{ render(); }catch(_e){}
+      if(typeof draw === 'function') try{ draw(); }catch(_e){}
+
+      const timeStr = snap.savedAt
+        ? new Date(snap.savedAt).toLocaleString('ja-JP', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' })
+        : '';
+      updateAutosaveIndicator('復元済み' + (timeStr ? ' (' + timeStr + ')' : ''));
+      if(typeof status === 'function'){
+        status('前回の編集データを自動復元しました' + (timeStr ? '（' + timeStr + '）' : ''));
+      }
+      hasUnsavedChanges = false;
+      isRestoring = false;
+      return true;
+    }catch(err){
+      isRestoring = false;
+      console.warn('[oshiAutosave] restore error:', err);
+      return false;
+    }
+  }
+
+  async function clearSavedData(){
+    try{
+      await idbDelete(STATE_KEY);
+      hasUnsavedChanges = false;
+      updateAutosaveIndicator('保存データ消去済み');
+      if(typeof status === 'function'){
+        status('IndexedDBの自動保存データを消去しました');
+      }
+    }catch(err){
+      console.warn('[oshiAutosave] clear error:', err);
+    }
+  }
+
+  function injectBadgeAndClearButton(){
+    if(document.getElementById('oshiAutosaveBadge')) return;
+    const statusEl = document.getElementById('status');
+    const host = (statusEl && statusEl.parentElement) || document.body;
+    const wrap = document.createElement('span');
+    wrap.id = 'oshiAutosaveWrap';
+    wrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:11px;vertical-align:middle;flex-wrap:wrap;';
+
+    const badge = document.createElement('span');
+    badge.id = 'oshiAutosaveBadge';
+    badge.textContent = '自動保存待機中';
+    badge.style.cssText = 'padding:2px 8px;border-radius:999px;background:rgba(15,23,42,.08);color:#334155;border:1px solid rgba(15,23,42,.12);white-space:nowrap;';
+
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.id = 'oshiAutosaveClearBtn';
+    clearBtn.textContent = '保存消去';
+    clearBtn.title = 'IndexedDBに自動保存された編集データを消去します';
+    clearBtn.style.cssText = 'padding:2px 8px;border-radius:999px;border:1px solid rgba(220,38,38,.35);background:rgba(254,242,242,.95);color:#b91c1c;font-size:11px;cursor:pointer;white-space:nowrap;';
+    clearBtn.addEventListener('click', function(){
+      if(confirm('ブラウザに自動保存されている編集データを消去しますか？（現在の画面の内容はそのまま残ります）')){
+        clearSavedData();
+      }
+    });
+
+    wrap.appendChild(badge);
+    wrap.appendChild(clearBtn);
+    if(statusEl && statusEl.nextSibling){
+      host.insertBefore(wrap, statusEl.nextSibling);
+    }else{
+      host.appendChild(wrap);
+    }
+  }
+
+  // beforeunload warning (prevents accidental tab close / reload / same-tab navigation)
+  window.addEventListener('beforeunload', function(e){
+    const hasLayersNow = (typeof layers !== 'undefined' && Array.isArray(layers) && layers.length > 0);
+    if(hasUnsavedChanges || hasLayersNow){
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
+    }
+  });
+
+  // Save on visibility hidden / pagehide as a safety net
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'hidden' && hasUnsavedChanges){
+      saveNow('hidden');
+    }
+  });
+  window.addEventListener('pagehide', function(){
+    if(hasUnsavedChanges){
+      saveNow('pagehide');
+    }
+  });
+
+  // Listen for UI / canvas interactions to schedule autosave
+  document.addEventListener('input', scheduleSave, true);
+  document.addEventListener('change', scheduleSave, true);
+  document.addEventListener('pointerup', scheduleSave, true);
+  document.addEventListener('keyup', scheduleSave, true);
+
+  window.addEventListener('DOMContentLoaded', function(){
+    injectBadgeAndClearButton();
+    setTimeout(() => { restoreFromDB(); }, 180);
+  });
+
+  window.__oshiAutosave = {
+    saveNow,
+    restoreFromDB,
+    clearSavedData,
+    scheduleSave
+  };
 })();
 </script>
 
