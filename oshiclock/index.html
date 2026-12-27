@@ -2260,26 +2260,24 @@ html.oshi-ready .header-fold-bar{opacity:1;transition:opacity .12s ease}
     }
   }
 
-  /* スポイト状態中は左メニュー・クイックメニュー・プレビューメニューと関連UIを完全非表示（色が選択されるまで復帰しない） */
+  /* スポイト状態中（色が選択されるまで）：左メニュー・クイックメニュー・プレビューメニューの3つを透明化（非表示にはしない） */
   body.mobile-eyedropper-hidden aside.panel,
   body.mobile-eyedropper-hidden aside.panel *,
   body.mobile-eyedropper-hidden .preview-panel .toolbar,
   body.mobile-eyedropper-hidden .preview-panel .toolbar *,
   body.mobile-eyedropper-hidden .quick-actions,
-  body.mobile-eyedropper-hidden .quick-actions *,
-  body.mobile-eyedropper-hidden .mobile-index-tab,
-  body.mobile-eyedropper-hidden .mobile-right-tab,
-  body.mobile-eyedropper-hidden .mobile-bottom-tab,
-  body.mobile-eyedropper-hidden .header-fold-bar,
-  body.mobile-eyedropper-hidden .top-sticky,
-  body.mobile-eyedropper-hidden .mobile-menu-hide-btn,
-  body.mobile-eyedropper-hidden .mobile-fullscreen-png-btn,
-  body.mobile-eyedropper-hidden .mobile-drawer-backdrop {
-    display: none !important;
-    visibility: hidden !important;
+  body.mobile-eyedropper-hidden .quick-actions * {
     opacity: 0 !important;
+    color: transparent !important;
+    background: transparent !important;
+    background-image: none !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     pointer-events: none !important;
-    transition: none !important;
+    transition: opacity 0.15s ease !important;
   }
 
   /* メニュー全非表示モード（左メニュー・プレビューメニュー・クイックメニューと中の全要素を完全透明化） */
@@ -7349,71 +7347,21 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
 
   let eyedropperActive = false;
   let reopenGuardUntil = 0;
-  let savedDrawerState = null;
 
-  function captureDrawerState(){
-    return {
-      left: document.body.classList.contains('mobile-left-drawer-open'),
-      right: document.body.classList.contains('mobile-right-drawer-open'),
-      bottom: document.body.classList.contains('mobile-bottom-drawer-open')
-    };
-  }
-
-  function applyDrawerState(st){
-    if(!st) return;
-    if(st.left && window.__oshiMobileDrawer && typeof window.__oshiMobileDrawer.openLeftAndCloseQuick === 'function'){
-      window.__oshiMobileDrawer.openLeftAndCloseQuick();
-    }else if(st.right && window.__oshiMobileDrawer && typeof window.__oshiMobileDrawer.openRightOnly === 'function'){
-      window.__oshiMobileDrawer.openRightOnly();
-    }else{
-      document.body.classList.toggle('mobile-left-drawer-open', !!st.left);
-      document.body.classList.toggle('mobile-right-drawer-open', !!st.right);
-      document.body.classList.toggle('mobile-bottom-drawer-open', !!st.bottom);
-    }
-  }
-
-  function hideMenusForEyedropper(){
+  function transparentizeMenusForEyedropper(){
     if(!mq.matches) return;
-    const cur = captureDrawerState();
-    if(cur.left || cur.right || cur.bottom){
-      savedDrawerState = cur;
-    }
     eyedropperActive = true;
     document.body.classList.add('mobile-eyedropper-hidden');
-    if(window.__oshiMobileDrawer && typeof window.__oshiMobileDrawer.closeAll === 'function'){
-      window.__oshiMobileDrawer.closeAll();
-    }else{
-      document.body.classList.remove(
-        'mobile-left-drawer-open',
-        'mobile-right-drawer-open',
-        'mobile-bottom-drawer-open'
-      );
-    }
-    const backdrop = document.getElementById('mobileDrawerBackdrop');
-    if(backdrop){
-      backdrop.style.display = 'none';
-      backdrop.style.opacity = '0';
-      backdrop.style.pointerEvents = 'none';
-    }
   }
 
-  function showMenusAfterEyedropper(restoreState){
+  function clearEyedropperTransparency(){
     eyedropperActive = false;
-    reopenGuardUntil = Date.now() + 400;
+    reopenGuardUntil = Date.now() + 350;
     document.body.classList.remove('mobile-eyedropper-hidden');
-    if(restoreState && savedDrawerState){
-      const st = savedDrawerState;
-      savedDrawerState = null;
-      requestAnimationFrame(()=>{
-        if(mq.matches) applyDrawerState(st);
-      });
-    }else{
-      savedDrawerState = null;
-    }
   }
 
-  window.__closeMobileMenusForEyedropper = hideMenusForEyedropper;
-  window.__restoreMobileMenusAfterEyedropper = function(){ showMenusAfterEyedropper(true); };
+  window.__closeMobileMenusForEyedropper = transparentizeMenusForEyedropper;
+  window.__restoreMobileMenusAfterEyedropper = clearEyedropperTransparency;
   window.__isMobileEyedropperActive = function(){ return eyedropperActive; };
 
   if(typeof window.EyeDropper === 'function' && !window.EyeDropper.__oshiWrapped){
@@ -7422,9 +7370,9 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
       const instance = new OriginalEyeDropper();
       const origOpen = instance.open.bind(instance);
       instance.open = function(options){
-        hideMenusForEyedropper();
+        transparentizeMenusForEyedropper();
         return origOpen(options).finally(function(){
-          showMenusAfterEyedropper(true);
+          clearEyedropperTransparency();
         });
       };
       return instance;
@@ -7446,7 +7394,7 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
   function onExplicitEyedropperClick(e){
     if(!mq.matches) return;
     if(isExplicitEyedropperButton(e.target)){
-      hideMenusForEyedropper();
+      transparentizeMenusForEyedropper();
     }
   }
 
@@ -7458,7 +7406,6 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
       armed: false,
       initialValue: input.value,
       lastValue: input.value,
-      colorPicked: false,
       settleTimer: null,
       cleanup: null
     };
@@ -7466,7 +7413,6 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
 
     function clearWatcher(){
       watcher.armed = false;
-      watcher.colorPicked = false;
       if(watcher.settleTimer){
         clearTimeout(watcher.settleTimer);
         watcher.settleTimer = null;
@@ -7477,13 +7423,13 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
       }
     }
 
-    function finishPicker(reason){
+    function finishColorSelection(reason){
       const wasActive = eyedropperActive;
       clearWatcher();
       if(wasActive){
-        showMenusAfterEyedropper(true);
+        clearEyedropperTransparency();
         if(typeof status === 'function'){
-          try{ status(reason || '色を選択したためメニューを表示しました'); }catch(_){}
+          try{ status(reason || '色が選択されたためメニューの透明化を解除しました'); }catch(_){}
         }
       }
     }
@@ -7493,62 +7439,32 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
       watcher.armed = true;
       watcher.initialValue = input.value;
       watcher.lastValue = input.value;
-      watcher.colorPicked = false;
 
-      hideMenusForEyedropper();
+      transparentizeMenusForEyedropper();
       if(typeof status === 'function'){
-        try{ status('スポイト操作中のためメニューを非表示にしています（色を選択すると復帰します）'); }catch(_){}
+        try{ status('色選択中のため3つのメニューを透明化しています（色を選ぶと解除されます）'); }catch(_){}
       }
-
-      const scheduleFinishAfterPick = (reason)=>{
-        if(watcher.settleTimer) clearTimeout(watcher.settleTimer);
-        watcher.settleTimer = setTimeout(()=>finishPicker(reason), 220);
-      };
 
       const onInput = ()=>{
         if(!watcher.armed) return;
         if(input.value !== watcher.lastValue){
           watcher.lastValue = input.value;
-          watcher.colorPicked = true;
-          if(!eyedropperActive){
-            hideMenusForEyedropper();
-          }
-          scheduleFinishAfterPick('色を選択したためメニューを表示しました');
+          if(watcher.settleTimer) clearTimeout(watcher.settleTimer);
+          watcher.settleTimer = setTimeout(()=>finishColorSelection('色が選択されたためメニューの透明化を解除しました'), 180);
         }
       };
 
       const onChange = ()=>{
         if(!watcher.armed) return;
-        watcher.colorPicked = true;
-        finishPicker('色を選択したためメニューを表示しました');
-      };
-
-      const onVisibility = ()=>{
-        if(!watcher.armed) return;
-        if(document.hidden){
-          hideMenusForEyedropper();
-        }else if(eyedropperActive && watcher.colorPicked){
-          scheduleFinishAfterPick('色を選択したためメニューを表示しました');
-        }
-      };
-
-      const onWindowFocus = ()=>{
-        if(!watcher.armed || !eyedropperActive) return;
-        if(watcher.colorPicked || input.value !== watcher.initialValue){
-          scheduleFinishAfterPick('色を選択したためメニューを表示しました');
-        }
+        finishColorSelection('色が選択されたためメニューの透明化を解除しました');
       };
 
       input.addEventListener('input', onInput);
       input.addEventListener('change', onChange);
-      document.addEventListener('visibilitychange', onVisibility);
-      window.addEventListener('focus', onWindowFocus);
 
       watcher.cleanup = ()=>{
         input.removeEventListener('input', onInput);
         input.removeEventListener('change', onChange);
-        document.removeEventListener('visibilitychange', onVisibility);
-        window.removeEventListener('focus', onWindowFocus);
       };
     }
 
