@@ -7319,11 +7319,15 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
 })();
 </script>
 
-
 <script id="mobileEyedropperCloseMenuScript">
 (function(){
   'use strict';
   const mq = window.matchMedia('(max-width:800px)');
+
+  let eyedropperActive = false;
+  let armedColorInput = null;
+  let armTimer = null;
+  let activeSessionToken = 0;
 
   function closeAllMobileMenus(){
     if(!mq.matches) return;
@@ -7344,18 +7348,48 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
     }
   }
 
-  // Expose helper for custom eyedropper flows
-  window.__closeMobileMenusForEyedropper = closeAllMobileMenus;
+  function clearArmTimer(){
+    if(armTimer){
+      clearTimeout(armTimer);
+      armTimer = null;
+    }
+  }
 
-  // Wrap EyeDropper API if supported by the browser so opening it always closes mobile menus
+  function enterEyedropperState(){
+    if(!mq.matches) return;
+    clearArmTimer();
+    const token = ++activeSessionToken;
+    eyedropperActive = true;
+    document.body.classList.add('mobile-eyedropper-active');
+    closeAllMobileMenus();
+
+    setTimeout(function(){
+      if(activeSessionToken === token && eyedropperActive){
+        exitEyedropperState();
+      }
+    }, 15000);
+  }
+
+  function exitEyedropperState(){
+    clearArmTimer();
+    armedColorInput = null;
+    eyedropperActive = false;
+    document.body.classList.remove('mobile-eyedropper-active');
+  }
+
+  window.__closeMobileMenusForEyedropper = enterEyedropperState;
+  window.__exitMobileEyedropperMode = exitEyedropperState;
+
   if(typeof window.EyeDropper === 'function' && !window.EyeDropper.__oshiWrapped){
     const OriginalEyeDropper = window.EyeDropper;
     function WrappedEyeDropper(){
       const instance = new OriginalEyeDropper();
       const origOpen = instance.open.bind(instance);
       instance.open = function(options){
-        closeAllMobileMenus();
-        return origOpen(options);
+        enterEyedropperState();
+        return origOpen(options).finally(function(){
+          exitEyedropperState();
+        });
       };
       return instance;
     }
@@ -7364,12 +7398,8 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
     window.EyeDropper = WrappedEyeDropper;
   }
 
-  function isEyedropperTrigger(target){
+  function isExplicitEyedropperButton(target){
     if(!target || !target.closest) return false;
-    // Standard color pickers (which include the OS/browser eyedropper on mobile/desktop)
-    const colorInput = target.closest('input[type="color"], #penColor, #bgcolor');
-    if(colorInput && !colorInput.disabled) return true;
-    // Explicit eyedropper buttons/controls (if present or added)
     const customBtn = target.closest('[data-eyedropper], .eyedropper-btn, [id*="eyedropper" i], [id*="spoit" i]');
     if(customBtn && !customBtn.disabled) return true;
     const btn = target.closest('button');
@@ -7377,18 +7407,48 @@ syncClockBtn(true);syncClockFitAvailability();render();controls();syncUndo();
     return false;
   }
 
-  function onTrigger(e){
+  // 明示的なスポイトボタン操作時のみメニューを閉じる
+  document.addEventListener('click', function(e){
     if(!mq.matches) return;
-    if(isEyedropperTrigger(e.target)){
-      closeAllMobileMenus();
+    if(isExplicitEyedropperButton(e.target)){
+      enterEyedropperState();
     }
-  }
+  }, true);
 
-  document.addEventListener('pointerdown', onTrigger, true);
-  document.addEventListener('click', onTrigger, true);
-  document.addEventListener('focusin', onTrigger, true);
+  // カラーサークル（<input type="color">）をタップした段階では閉じず、待機状態にする
+  document.addEventListener('pointerdown', function(e){
+    if(!mq.matches) return;
+    const colorInput = e.target && e.target.closest ? e.target.closest('input[type="color"]') : null;
+    if(!colorInput || colorInput.disabled) return;
+    armedColorInput = colorInput;
+    clearArmTimer();
+    armTimer = setTimeout(function(){
+      armedColorInput = null;
+    }, 4000);
+  }, true);
+
+  // カラーピッカー起動後、画面上へポインタを移してスポイト状態に入った時のみ閉じる
+  document.addEventListener('pointermove', function(e){
+    if(!mq.matches || !armedColorInput || eyedropperActive) return;
+    const onColorInput = e.target && e.target.closest ? e.target.closest('input[type="color"]') : null;
+    if(onColorInput === armedColorInput) return;
+    if(e.buttons > 0 || e.pointerType === 'touch' || e.pointerType === 'pen'){
+      enterEyedropperState();
+    }
+  }, true);
+
+  document.addEventListener('change', function(e){
+    if(e.target && e.target.matches && e.target.matches('input[type="color"]')){
+      exitEyedropperState();
+    }
+  }, true);
+
+  window.addEventListener('focus', function(){
+    if(eyedropperActive){
+      setTimeout(exitEyedropperState, 250);
+    }
+  });
 })();
 </script>
-
 </body>
 </html>
